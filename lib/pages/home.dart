@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:karaoke/views/home/categories.dart';
 import 'package:karaoke/views/home/home.dart';
 import 'package:karaoke/views/home/saved.dart';
 import 'package:karaoke/views/home/singers.dart';
-import 'package:karaoke/views/home/categories.dart';
 import 'package:karaoke/views/home/songs.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {
   int tabIdx = 0;
+  var pageController = PageController(keepPage: true);
 
   void changeTab(int e) {
+    pageController.jumpToPage(e);
+
     tabIdx = e;
     notifyListeners();
   }
@@ -39,12 +42,14 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return IndexedStack(
-      index: context.select((_Model v) => v.tabIdx),
+    return PageView(
+      onPageChanged: (e) => _v(context).changeTab(e),
+      controller: _v(context).pageController,
+      physics: const NeverScrollableScrollPhysics(),
       children: const [
         HomeTabSectionView(),
         HomeTabCategoriesView(),
-        HomeTabSingerView(),
+        HomeTabSingersView(),
         HomeTabSongsView(),
         HomeTabSavedView(),
       ],
@@ -64,7 +69,9 @@ class HomePage extends StatelessWidget {
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicNote, solid: true), label: 'c'),
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: true), label: 'b'),
       ],
-      onTap: (e) => context.read<_Model>().changeTab(e),
+      onTap: (e) => _v(context).changeTab(e),
     );
   }
+
+  _Model _v(BuildContext context) => context.read<_Model>();
 }
