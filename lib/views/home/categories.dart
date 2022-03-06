@@ -61,7 +61,7 @@ class HomeTabCategoriesView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: MongolText(
               items.data[index].nameScript,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
             ),
             alignment: Alignment.center,
           );

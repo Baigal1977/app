@@ -89,7 +89,7 @@ class HomeTabSingersView extends StatelessWidget {
                             children: [
                               MongolText(
                                 items.data[index].nameScript,
-                                style: Theme.of(context).textTheme.titleSmall,
+                                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
                               ),
                             ],
                           ),
