@@ -3,6 +3,10 @@ class CategoryListEntity {
 
   CategoryListEntity({required this.data});
 
+  CategoryListEntity.empty() {
+    data = [];
+  }
+
   CategoryListEntity.fromJson(Map<String, dynamic> json) {
     data = <CategoryEntity>[];
 

@@ -3,6 +3,10 @@ class SingerListEntity {
 
   SingerListEntity({required this.data});
 
+  SingerListEntity.empty() {
+    data = [];
+  }
+
   SingerListEntity.fromJson(Map<String, dynamic> json) {
     data = <SingerEntity>[];
 

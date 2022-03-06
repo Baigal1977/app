@@ -3,6 +3,7 @@ import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/category.dart';
+import 'package:karaoke/views/empty/empty_state.dart';
 import 'package:karaoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
@@ -46,6 +47,8 @@ class HomeTabCategoriesView extends StatelessWidget {
     if (loading) return const Loading(key: ValueKey(0));
 
     final total = context.select((_Model v) => v.items.data.length);
+    if (total <= 0) return const EmptyState('Мэдээлэл олдсонгүй');
+
     final items = context.select((_Model v) => v.items);
     return Scrollbar(
       controller: _v(context).controller,
