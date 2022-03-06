@@ -20,9 +20,7 @@ class ApiService {
   Future<String?> get token => SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));
 
   Future<CategoryListEntity> categories() {
-    return http.get(Uri.parse('$baseUrl/categories'), headers: {
-      'accept': 'application/json',
-    }).then((response) {
+    return _get('/categories').then((response) {
       return CategoryListEntity.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
@@ -31,9 +29,7 @@ class ApiService {
   }
 
   Future<SingerListEntity> singers() {
-    return http.get(Uri.parse('$baseUrl/singers'), headers: {
-      'accept': 'application/json',
-    }).then((response) {
+    return _get('/singers').then((response) {
       return SingerListEntity.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
@@ -42,13 +38,16 @@ class ApiService {
   }
 
   Future<SongListEntity> songs() {
-    return http.get(Uri.parse('$baseUrl/songs'), headers: {
-      'accept': 'application/json',
-    }).then((response) {
+    return _get('/songs').then((response) {
       return SongListEntity.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
       return SongListEntity.empty();
     });
   }
+
+  Future<http.Response> _get(String url) => http.get(
+        Uri.parse('$baseUrl$url'),
+        headers: {'accept': 'application/json'},
+      );
 }

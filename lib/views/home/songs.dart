@@ -106,6 +106,8 @@ class HomeTabSongsView extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                             child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: data[index]
                                       .singers
                                       ?.map(
