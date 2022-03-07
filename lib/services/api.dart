@@ -13,7 +13,7 @@ class ApiService {
 
   ApiService() {
     if (MyApp.debug) {
-      baseUrl = 'https://7721-64-119-19-215.ngrok.io/api/v1';
+      //baseUrl = 'https://7721-64-119-19-215.ngrok.io/api/v1';
     }
   }
 
@@ -28,12 +28,13 @@ class ApiService {
     });
   }
 
-  Future<SingerListEntity> singers() {
-    return _get('/singers').then((response) {
+  Future<SingerListEntity> singers({int page = 1}) {
+    return _get('/singers?page=$page').then((response) {
+      info(response.body);
       return SingerListEntity.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
-      return SingerListEntity.empty();
+      return SingerListEntity();
     });
   }
 

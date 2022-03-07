@@ -1,50 +1,53 @@
+import 'package:karaoke/services/entities/common.dart';
+
 class SingerListEntity {
-  late List<SingerEntity> data;
+  List<SingerListEntityData>? data;
+  Links? links;
+  Meta? meta;
 
-  SingerListEntity({required this.data});
-
-  SingerListEntity.empty() {
-    data = [];
-  }
+  SingerListEntity({this.data, this.links, this.meta});
 
   SingerListEntity.fromJson(Map<String, dynamic> json) {
-    data = <SingerEntity>[];
-
     if (json['data'] != null) {
+      data = <SingerListEntityData>[];
       json['data'].forEach((v) {
-        data.add(SingerEntity.fromJson(v));
+        data!.add(SingerListEntityData.fromJson(v));
       });
     }
+    links = json['links'] != null ? Links.fromJson(json['links']) : null;
+    meta = json['meta'] != null ? Meta.fromJson(json['meta']) : null;
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['data'] = this.data.map((v) => v.toJson()).toList();
+    if (this.data != null) {
+      data['data'] = this.data!.map((v) => v.toJson()).toList();
+    }
+    if (links != null) {
+      data['links'] = links!.toJson();
+    }
+    if (meta != null) {
+      data['meta'] = meta!.toJson();
+    }
     return data;
   }
 }
 
-class SingerEntity {
-  late int id;
-  late String nameScript;
-  late String smallImageUrl;
-  late int songsCount;
-  late int categoriesCount;
+class SingerListEntityData {
+  int? id;
+  String? nameScript;
+  String? smallImageUrl;
+  int? songsCount;
+  int? categoriesCount;
 
-  SingerEntity({
-    required this.id,
-    required this.nameScript,
-    required this.smallImageUrl,
-    required this.songsCount,
-    required this.categoriesCount,
-  });
+  SingerListEntityData({this.id, this.nameScript, this.smallImageUrl, this.songsCount, this.categoriesCount});
 
-  SingerEntity.fromJson(Map<String, dynamic> json) {
-    id = json['id'] ?? 0;
-    nameScript = json['name_script'] ?? '';
-    smallImageUrl = json['small_image_url'] ?? '';
-    songsCount = json['songs_count'] ?? '';
-    categoriesCount = json['categories_count'] ?? '';
+  SingerListEntityData.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    nameScript = json['name_script'];
+    smallImageUrl = json['small_image_url'];
+    songsCount = json['songs_count'];
+    categoriesCount = json['categories_count'];
   }
 
   Map<String, dynamic> toJson() {
