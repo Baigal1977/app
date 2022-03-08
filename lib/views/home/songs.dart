@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
@@ -11,6 +12,7 @@ import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   bool loading = true;
+  bool fetching = false;
   late SongListEntity items;
   final controller = ScrollController();
 
@@ -23,6 +25,28 @@ class _Model extends ChangeNotifier {
       items = value;
     }).whenComplete(() {
       loading = false;
+      notifyListeners();
+    });
+
+    controller.addListener(_listScrollEvent);
+  }
+
+  void _listScrollEvent() {
+    if (controller.position.maxScrollExtent > controller.offset + 400) return;
+    if (fetching) return;
+
+    fetching = true;
+    notifyListeners();
+
+    final api = service<ApiService>();
+    final currentPage = items.meta?.currentPage ?? 1;
+    api.songs(page: currentPage + 1).then((value) {
+      info(value.toJson());
+      items.data?.addAll(value.data ?? []);
+      items.meta = value.meta;
+      items.links = value.links;
+
+      fetching = false;
       notifyListeners();
     });
   }
@@ -58,20 +82,26 @@ class HomeTabSongsView extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           return GridView.builder(
-            padding: pagePadding(context),
+            // padding: const EdgeInsets.all(pagePaddingVal / 2),
             controller: _v(context).controller,
             scrollDirection: Axis.horizontal,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
+              // crossAxisSpacing: pagePaddingVal,
+              // mainAxisSpacing: pagePaddingVal,
               maxCrossAxisExtent: constraints.maxHeight / 3,
-              mainAxisExtent: constraints.maxWidth / 3,
+              mainAxisExtent: constraints.maxWidth / 4,
               childAspectRatio: 1,
             ),
             itemCount: total,
             itemBuilder: (context, index) => Container(
               //color: index % 2 == 0 ? Colors.blue : Colors.yellow,
-              margin: const EdgeInsets.all(pagePaddingVal / 2),
+              padding: const EdgeInsets.all(pagePaddingVal / 2),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Colors.grey,
+                  width: 0.1,
+                ),
+              ),
               child: Column(
                 children: [
                   Text(
@@ -79,28 +109,22 @@ class HomeTabSongsView extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.w200,
+                          overflow: TextOverflow.fade,
                         ),
                   ),
-                  h12(),
+                  h6(),
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          flex: 1,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              MongolText(
-                                data[index].nameScript,
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
-                              ),
-                            ],
-                          ),
+                        MongolText(
+                          data[index].nameScript,
+                          overflow: TextOverflow.fade,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
+                          maxLines: 1,
                         ),
-                        w12(),
+                        w6(),
                         Expanded(
                           flex: 2,
                           child: ClipRRect(

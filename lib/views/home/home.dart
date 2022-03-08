@@ -15,17 +15,7 @@ class HomeTabSectionView extends StatelessWidget {
           const SizedBox(height: 24),
           _renderSection2(context),
           const SizedBox(height: 24),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const MongolText('Хамтлаг дуучид'),
-                for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 8),
-              ],
-            ),
-          )
+          _renderSection3(context),
         ],
       ),
     );
@@ -39,9 +29,12 @@ class HomeTabSectionView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const MongolText('Шинээр нэмэгдсэн'),
+          MongolText(
+            'ᠰᠢᠨ᠎ᠡ',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+          ),
           const SizedBox(width: 12),
-          for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 4),
+          for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 3),
         ],
       ),
     );
@@ -55,9 +48,29 @@ class HomeTabSectionView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const MongolText('Хамгийн их дуулагдсан дуу'),
+          MongolText(
+            'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+          ),
           const SizedBox(width: 12),
           for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 4),
+        ],
+      ),
+    );
+  }
+
+  Widget _renderSection3(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MongolText(
+            'ᠬᠠᠮᠲᠤᠯᠢᠭ ᠳᠠᠭᠤᠴᠢᠳ',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+          ),
+          for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 8),
         ],
       ),
     );

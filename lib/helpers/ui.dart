@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const pagePaddingVal = 24.0;
+const textScaleFactor = 1.6;
 
 EdgeInsets pagePadding(BuildContext context) {
   return const EdgeInsets.all(pagePaddingVal).copyWith(

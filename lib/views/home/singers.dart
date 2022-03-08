@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
@@ -31,6 +30,7 @@ class _Model extends ChangeNotifier {
   void _listScrollEvent() {
     if (controller.position.maxScrollExtent > controller.offset + 400) return;
     if (fetching) return;
+    if ((items.meta?.currentPage ?? 1) == (items.meta?.lastPage ?? -1)) return;
 
     fetching = true;
     notifyListeners();
@@ -38,10 +38,12 @@ class _Model extends ChangeNotifier {
     final api = service<ApiService>();
     final currentPage = items.meta?.currentPage ?? 1;
     api.singers(page: currentPage + 1).then((value) {
-      info(value.toJson());
-      items.data?.addAll(value.data ?? []);
-      items.meta = value.meta;
-      items.links = value.links;
+      final itemsToAdd = value.data ?? [];
+      if (itemsToAdd.isNotEmpty) {
+        items.data?.addAll(value.data ?? []);
+        items.meta = value.meta;
+        items.links = value.links;
+      }
 
       fetching = false;
       notifyListeners();
@@ -78,19 +80,19 @@ class HomeTabSingersView extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           return GridView.builder(
-            padding: const EdgeInsets.symmetric(vertical: pagePaddingVal / 2).copyWith(right: pagePaddingVal / 2),
             controller: _v(context).controller,
             scrollDirection: Axis.horizontal,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              crossAxisSpacing: pagePaddingVal / 2,
-              mainAxisSpacing: pagePaddingVal / 2,
               maxCrossAxisExtent: constraints.maxHeight / 3,
               mainAxisExtent: constraints.maxWidth / 2,
               childAspectRatio: 1,
             ),
             itemCount: total,
             itemBuilder: (context, index) => Container(
-              // color: index % 2 == 0 ? Colors.blue : Colors.yellow,
+              padding: const EdgeInsets.all(pagePaddingVal / 2),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey, width: 0.1),
+              ),
               child: Column(
                 children: [
                   Text(

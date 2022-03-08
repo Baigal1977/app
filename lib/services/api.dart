@@ -13,7 +13,7 @@ class ApiService {
 
   ApiService() {
     if (MyApp.debug) {
-      //baseUrl = 'https://7721-64-119-19-215.ngrok.io/api/v1';
+      //baseUrl = 'https://fd0a-64-119-19-215.ngrok.io/api/v1';
     }
   }
 
@@ -38,8 +38,8 @@ class ApiService {
     });
   }
 
-  Future<SongListEntity> songs() {
-    return _get('/songs').then((response) {
+  Future<SongListEntity> songs({int page = 1}) {
+    return _get('/songs?page=1').then((response) {
       return SongListEntity.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
@@ -47,8 +47,11 @@ class ApiService {
     });
   }
 
-  Future<http.Response> _get(String url) => http.get(
-        Uri.parse('$baseUrl$url'),
-        headers: {'accept': 'application/json'},
-      );
+  Future<http.Response> _get(String url) {
+    info('GET: $baseUrl$url');
+    return http.get(
+      Uri.parse('$baseUrl$url'),
+      headers: {'accept': 'application/json'},
+    );
+  }
 }

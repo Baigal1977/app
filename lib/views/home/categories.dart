@@ -50,32 +50,41 @@ class HomeTabCategoriesView extends StatelessWidget {
     if (total <= 0) return const EmptyState('Мэдээлэл олдсонгүй');
 
     final items = context.select((_Model v) => v.items);
-    return Scrollbar(
-      controller: _v(context).controller,
-      child: ListView.separated(
-        controller: _v(context).controller,
-        padding: pagePadding(context),
-        scrollDirection: Axis.horizontal,
-        itemBuilder: (context, index) {
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: MongolText(
-              items.data[index].nameScript,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-            ),
-            alignment: Alignment.center,
-          );
-        },
-        separatorBuilder: (context, index) {
-          return Container(
-            width: 1,
-            color: Theme.of(context).primaryColor.withOpacity(0.1),
-          );
-        },
-        itemCount: total,
-      ),
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.center,
+      runAlignment: WrapAlignment.center,
+      children: items.data
+          .asMap()
+          .entries
+          .map(
+            (e) => _renderItem(context, e.key, e.value),
+          )
+          .toList(),
     );
   }
 
-  _Model _v(BuildContext context) => context.read<_Model>();
+  Widget _renderItem(BuildContext context, int index, CategoryEntity data) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            '${index + 1}',
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(fontStyle: FontStyle.italic, fontWeight: FontWeight.w200),
+          ),
+          h12(),
+          MongolText(
+            data.nameScript,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -11,7 +11,6 @@ import 'package:provider/provider.dart';
 class MyApp extends StatelessWidget {
   static bool debug = false;
   static final appKey = GlobalKey();
-
   static final routeObserver = RouteObserver<PageRoute>();
 
   static Future init() async {

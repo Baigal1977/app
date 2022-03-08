@@ -47,3 +47,93 @@ flutter:
     - family: MongolianScript
       fonts:
         - asset: assets/fonts/MongolianScript.ttf
+    - family: Oyun
+      fonts:
+        - asset: assets/fonts/LD-MONG-BT.ttf
+    - family: "Oyun Black"
+      fonts:
+        - asset: assets/fonts/LD-MONG-HT.ttf
+    - family: 'Menk-MAM8102'
+      fonts:
+        - asset: assets/fonts/Menk/MAM8102.ttf
+    - family: 'Menk-MBD8102'
+      fonts:
+        - asset: assets/fonts/Menk/MBD8102.ttf
+    - family: 'Menk-MBJ8102'
+      fonts:
+        - asset: assets/fonts/Menk/MBJ8102.ttf
+    - family: 'Menk-MBN8102'
+      fonts:
+        - asset: assets/fonts/Menk/MBN8102.ttf
+    - family: 'Menk-MER8102'
+      fonts:
+        - asset: assets/fonts/Menk/MER8102.ttf
+    - family: 'Menk-MGQ8102'
+      fonts:
+        - asset: assets/fonts/Menk/MGQ8102.ttf
+    - family: 'Menk-MHL8102'
+      fonts:
+        - asset: assets/fonts/Menk/MHL8102.ttf
+    - family: 'Menk-MHR8102'
+      fonts:
+        - asset: assets/fonts/Menk/MHR8102.ttf
+    - family: 'Menk-MHW8102'
+      fonts:
+        - asset: assets/fonts/Menk/MHW8102.ttf
+    - family: 'Menk-MLD8102'
+      fonts:
+        - asset: assets/fonts/Menk/MLD8102.ttf
+    - family: 'Menk-MLU8102'
+      fonts:
+        - asset: assets/fonts/Menk/MLU8102.ttf
+    - family: 'Menk-MMB8102'
+      fonts:
+        - asset: assets/fonts/Menk/MMB8102.ttf
+    - family: 'Menk-MMD8102'
+      fonts:
+        - asset: assets/fonts/Menk/MMD8102.ttf
+    - family: 'Menk-MNR8102'
+      fonts:
+        - asset: assets/fonts/Menk/MNR8102.ttf
+    - family: 'Menk-MPB8102'
+      fonts:
+        - asset: assets/fonts/Menk/MPB8102.ttf
+    - family: 'Menk-MQD8102'
+      fonts:
+        - asset: assets/fonts/Menk/MQD8102.ttf
+    - family: 'Menk-MQG8F02'
+      fonts:
+        - asset: assets/fonts/Menk/MQG8F02.ttf
+    - family: 'Menk-MQI8102'
+      fonts:
+        - asset: assets/fonts/Menk/MQI8102.ttf
+    - family: 'Menk-MQM8102'
+      fonts:
+        - asset: assets/fonts/Menk/MQM8102.ttf
+    - family: 'Menk-MSH8102'
+      fonts:
+        - asset: assets/fonts/Menk/MSH8102.ttf
+    - family: 'Menk-MSN8102'
+      fonts:
+        - asset: assets/fonts/Menk/MSN8102.ttf
+    - family: 'Menk-MSO8102'
+      fonts:
+        - asset: assets/fonts/Menk/MSO8102.ttf
+    - family: 'Menk-MTH8102'
+      fonts:
+        - asset: assets/fonts/Menk/MTH8102.ttf
+    - family: 'Menk-MTR8102'
+      fonts:
+        - asset: assets/fonts/Menk/MTR8102.ttf
+    - family: 'Menk-MVR8102'
+      fonts:
+        - asset: assets/fonts/Menk/MVR8102.ttf
+    - family: 'Menk-MVY8102'
+      fonts:
+        - asset: assets/fonts/Menk/MVY8102.ttf
+    - family: 'Menk-MWJ8102'
+      fonts:
+        - asset: assets/fonts/Menk/MWJ8102.ttf
+    - family: 'Menk-MYN8102'
+      fonts:
+        - asset: assets/fonts/Menk/MYN8102.ttf
