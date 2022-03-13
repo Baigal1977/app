@@ -44,13 +44,17 @@ class HomeTabSectionView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
+          h24(),
+          _renderSlider(context),
+          h36(),
+          _renderSection1(context),
+          h36(),
+          _renderSection2(context),
+          h36(),
+          _renderSection3(context),
+          h36(),
           _renderSlider(context),
           h24(),
-          _renderSection1(context),
-          h24(),
-          _renderSection2(context),
-          h24(),
-          _renderSection3(context),
         ],
       ),
     );
@@ -61,13 +65,13 @@ class HomeTabSectionView extends StatelessWidget {
     info(items);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: pagePadding(context).copyWith(top: 0),
+      padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _renderHeader('ᠰᠢᠨ᠎ᠡ', context),
-          const SizedBox(width: 12),
+          w24(),
           ...items
               .map((e) => CardImageView(
                     width: MediaQuery.of(context).size.width / 3,
@@ -85,13 +89,13 @@ class HomeTabSectionView extends StatelessWidget {
     final items = context.select((_Model v) => v.response.songs.popular);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: pagePadding(context).copyWith(top: 0),
+      padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _renderHeader('ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
-          const SizedBox(width: 12),
+          w24(),
           ...items
               .map((e) => CardImageView(
                     width: MediaQuery.of(context).size.width / 3,
@@ -109,17 +113,17 @@ class HomeTabSectionView extends StatelessWidget {
     final items = context.select((_Model v) => v.response.songs.popular);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: pagePadding(context).copyWith(top: 0),
+      padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _renderHeader('ᠬᠠᠮᠲᠤᠯᠢᠭ ᠳᠠᠭᠤᠴᠢᠳ', context),
+          w24(),
           ...items
               .map((e) => CardImageView(
                     width: MediaQuery.of(context).size.width / 3,
                     name: e.nameScript,
-                    singerName: e.singers.first.nameScript,
                     imageUrl: e.singers.first.smallImageUrl,
                   ))
               .toList(),
@@ -140,7 +144,7 @@ class HomeTabSectionView extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 2,
       child: Container(
-        margin: pagePadding(context),
+        margin: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
         decoration: BoxDecoration(
           color: Colors.grey.shade100,
           borderRadius: BorderRadius.circular(pagePaddingVal / 2),
@@ -158,6 +162,7 @@ class HomeTabSectionView extends StatelessWidget {
                   size: 24,
                 );
               },
+              errorBuilder: (context, err, stackTrace) => Container(),
             ),
             itemCount: response.sliders.length,
           ),

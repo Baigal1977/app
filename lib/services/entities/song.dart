@@ -81,7 +81,7 @@ class Singers {
   Singers.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     nameScript = json['name_script'];
-    smallImageUrl = json['small_image_url'];
+    smallImageUrl = json['small_img_url'];
     songsCount = json['songs_count'];
     categoriesCount = json['categories_count'];
   }
@@ -90,7 +90,7 @@ class Singers {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
     data['name_script'] = nameScript;
-    data['small_image_url'] = smallImageUrl;
+    data['small_img_url'] = smallImageUrl;
     data['songs_count'] = songsCount;
     data['categories_count'] = categoriesCount;
     return data;

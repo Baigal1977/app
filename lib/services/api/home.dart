@@ -7,6 +7,7 @@ import 'package:karaoke/services/entities/home.dart';
 mixin ApiHomeMixin {
   Future<HomeResponse> home() {
     return ApiService.get('').then((response) {
+      info(response.body);
       return HomeResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);

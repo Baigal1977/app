@@ -25,8 +25,8 @@ class _$HomeResponseTearOff {
   _HomeResponse call(
       {String name = 'GerKaraoke',
       List<String> sliders = const [],
-      required Songs songs,
-      List<Singer> singers = const []}) {
+      required HomeSongs songs,
+      List<HomeSinger> singers = const []}) {
     return _HomeResponse(
       name: name,
       sliders: sliders,
@@ -47,8 +47,8 @@ const $HomeResponse = _$HomeResponseTearOff();
 mixin _$HomeResponse {
   String get name => throw _privateConstructorUsedError;
   List<String> get sliders => throw _privateConstructorUsedError;
-  Songs get songs => throw _privateConstructorUsedError;
-  List<Singer> get singers => throw _privateConstructorUsedError;
+  HomeSongs get songs => throw _privateConstructorUsedError;
+  List<HomeSinger> get singers => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -62,9 +62,12 @@ abstract class $HomeResponseCopyWith<$Res> {
           HomeResponse value, $Res Function(HomeResponse) then) =
       _$HomeResponseCopyWithImpl<$Res>;
   $Res call(
-      {String name, List<String> sliders, Songs songs, List<Singer> singers});
+      {String name,
+      List<String> sliders,
+      HomeSongs songs,
+      List<HomeSinger> singers});
 
-  $SongsCopyWith<$Res> get songs;
+  $HomeSongsCopyWith<$Res> get songs;
 }
 
 /// @nodoc
@@ -94,17 +97,17 @@ class _$HomeResponseCopyWithImpl<$Res> implements $HomeResponseCopyWith<$Res> {
       songs: songs == freezed
           ? _value.songs
           : songs // ignore: cast_nullable_to_non_nullable
-              as Songs,
+              as HomeSongs,
       singers: singers == freezed
           ? _value.singers
           : singers // ignore: cast_nullable_to_non_nullable
-              as List<Singer>,
+              as List<HomeSinger>,
     ));
   }
 
   @override
-  $SongsCopyWith<$Res> get songs {
-    return $SongsCopyWith<$Res>(_value.songs, (value) {
+  $HomeSongsCopyWith<$Res> get songs {
+    return $HomeSongsCopyWith<$Res>(_value.songs, (value) {
       return _then(_value.copyWith(songs: value));
     });
   }
@@ -118,10 +121,13 @@ abstract class _$HomeResponseCopyWith<$Res>
       __$HomeResponseCopyWithImpl<$Res>;
   @override
   $Res call(
-      {String name, List<String> sliders, Songs songs, List<Singer> singers});
+      {String name,
+      List<String> sliders,
+      HomeSongs songs,
+      List<HomeSinger> singers});
 
   @override
-  $SongsCopyWith<$Res> get songs;
+  $HomeSongsCopyWith<$Res> get songs;
 }
 
 /// @nodoc
@@ -153,11 +159,11 @@ class __$HomeResponseCopyWithImpl<$Res> extends _$HomeResponseCopyWithImpl<$Res>
       songs: songs == freezed
           ? _value.songs
           : songs // ignore: cast_nullable_to_non_nullable
-              as Songs,
+              as HomeSongs,
       singers: singers == freezed
           ? _value.singers
           : singers // ignore: cast_nullable_to_non_nullable
-              as List<Singer>,
+              as List<HomeSinger>,
     ));
   }
 }
@@ -181,10 +187,10 @@ class _$_HomeResponse implements _HomeResponse {
   @override
   final List<String> sliders;
   @override
-  final Songs songs;
+  final HomeSongs songs;
   @JsonKey()
   @override
-  final List<Singer> singers;
+  final List<HomeSinger> singers;
 
   @override
   String toString() {
@@ -225,8 +231,8 @@ abstract class _HomeResponse implements HomeResponse {
   const factory _HomeResponse(
       {String name,
       List<String> sliders,
-      required Songs songs,
-      List<Singer> singers}) = _$_HomeResponse;
+      required HomeSongs songs,
+      List<HomeSinger> singers}) = _$_HomeResponse;
 
   factory _HomeResponse.fromJson(Map<String, dynamic> json) =
       _$_HomeResponse.fromJson;
@@ -236,30 +242,30 @@ abstract class _HomeResponse implements HomeResponse {
   @override
   List<String> get sliders;
   @override
-  Songs get songs;
+  HomeSongs get songs;
   @override
-  List<Singer> get singers;
+  List<HomeSinger> get singers;
   @override
   @JsonKey(ignore: true)
   _$HomeResponseCopyWith<_HomeResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
-Singer _$SingerFromJson(Map<String, dynamic> json) {
-  return _Singer.fromJson(json);
+HomeSinger _$HomeSingerFromJson(Map<String, dynamic> json) {
+  return _HomeSinger.fromJson(json);
 }
 
 /// @nodoc
-class _$SingerTearOff {
-  const _$SingerTearOff();
+class _$HomeSingerTearOff {
+  const _$HomeSingerTearOff();
 
-  _Singer call(
+  _HomeSinger call(
       {int id = 0,
       String nameScript = '',
       String smallImageUrl = _defaultImgUrl,
       int songsCount = 0,
       int categoriesCount = 0}) {
-    return _Singer(
+    return _HomeSinger(
       id: id,
       nameScript: nameScript,
       smallImageUrl: smallImageUrl,
@@ -268,16 +274,16 @@ class _$SingerTearOff {
     );
   }
 
-  Singer fromJson(Map<String, Object?> json) {
-    return Singer.fromJson(json);
+  HomeSinger fromJson(Map<String, Object?> json) {
+    return HomeSinger.fromJson(json);
   }
 }
 
 /// @nodoc
-const $Singer = _$SingerTearOff();
+const $HomeSinger = _$HomeSingerTearOff();
 
 /// @nodoc
-mixin _$Singer {
+mixin _$HomeSinger {
   int get id => throw _privateConstructorUsedError;
   String get nameScript => throw _privateConstructorUsedError;
   String get smallImageUrl => throw _privateConstructorUsedError;
@@ -286,13 +292,15 @@ mixin _$Singer {
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
-  $SingerCopyWith<Singer> get copyWith => throw _privateConstructorUsedError;
+  $HomeSingerCopyWith<HomeSinger> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $SingerCopyWith<$Res> {
-  factory $SingerCopyWith(Singer value, $Res Function(Singer) then) =
-      _$SingerCopyWithImpl<$Res>;
+abstract class $HomeSingerCopyWith<$Res> {
+  factory $HomeSingerCopyWith(
+          HomeSinger value, $Res Function(HomeSinger) then) =
+      _$HomeSingerCopyWithImpl<$Res>;
   $Res call(
       {int id,
       String nameScript,
@@ -302,12 +310,12 @@ abstract class $SingerCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$SingerCopyWithImpl<$Res> implements $SingerCopyWith<$Res> {
-  _$SingerCopyWithImpl(this._value, this._then);
+class _$HomeSingerCopyWithImpl<$Res> implements $HomeSingerCopyWith<$Res> {
+  _$HomeSingerCopyWithImpl(this._value, this._then);
 
-  final Singer _value;
+  final HomeSinger _value;
   // ignore: unused_field
-  final $Res Function(Singer) _then;
+  final $Res Function(HomeSinger) _then;
 
   @override
   $Res call({
@@ -343,9 +351,10 @@ class _$SingerCopyWithImpl<$Res> implements $SingerCopyWith<$Res> {
 }
 
 /// @nodoc
-abstract class _$SingerCopyWith<$Res> implements $SingerCopyWith<$Res> {
-  factory _$SingerCopyWith(_Singer value, $Res Function(_Singer) then) =
-      __$SingerCopyWithImpl<$Res>;
+abstract class _$HomeSingerCopyWith<$Res> implements $HomeSingerCopyWith<$Res> {
+  factory _$HomeSingerCopyWith(
+          _HomeSinger value, $Res Function(_HomeSinger) then) =
+      __$HomeSingerCopyWithImpl<$Res>;
   @override
   $Res call(
       {int id,
@@ -356,13 +365,14 @@ abstract class _$SingerCopyWith<$Res> implements $SingerCopyWith<$Res> {
 }
 
 /// @nodoc
-class __$SingerCopyWithImpl<$Res> extends _$SingerCopyWithImpl<$Res>
-    implements _$SingerCopyWith<$Res> {
-  __$SingerCopyWithImpl(_Singer _value, $Res Function(_Singer) _then)
-      : super(_value, (v) => _then(v as _Singer));
+class __$HomeSingerCopyWithImpl<$Res> extends _$HomeSingerCopyWithImpl<$Res>
+    implements _$HomeSingerCopyWith<$Res> {
+  __$HomeSingerCopyWithImpl(
+      _HomeSinger _value, $Res Function(_HomeSinger) _then)
+      : super(_value, (v) => _then(v as _HomeSinger));
 
   @override
-  _Singer get _value => super._value as _Singer;
+  _HomeSinger get _value => super._value as _HomeSinger;
 
   @override
   $Res call({
@@ -372,7 +382,7 @@ class __$SingerCopyWithImpl<$Res> extends _$SingerCopyWithImpl<$Res>
     Object? songsCount = freezed,
     Object? categoriesCount = freezed,
   }) {
-    return _then(_Singer(
+    return _then(_HomeSinger(
       id: id == freezed
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -400,16 +410,16 @@ class __$SingerCopyWithImpl<$Res> extends _$SingerCopyWithImpl<$Res>
 /// @nodoc
 
 @JsonSerializable(fieldRename: FieldRename.snake)
-class _$_Singer implements _Singer {
-  const _$_Singer(
+class _$_HomeSinger implements _HomeSinger {
+  const _$_HomeSinger(
       {this.id = 0,
       this.nameScript = '',
       this.smallImageUrl = _defaultImgUrl,
       this.songsCount = 0,
       this.categoriesCount = 0});
 
-  factory _$_Singer.fromJson(Map<String, dynamic> json) =>
-      _$$_SingerFromJson(json);
+  factory _$_HomeSinger.fromJson(Map<String, dynamic> json) =>
+      _$$_HomeSingerFromJson(json);
 
   @JsonKey()
   @override
@@ -429,14 +439,14 @@ class _$_Singer implements _Singer {
 
   @override
   String toString() {
-    return 'Singer(id: $id, nameScript: $nameScript, smallImageUrl: $smallImageUrl, songsCount: $songsCount, categoriesCount: $categoriesCount)';
+    return 'HomeSinger(id: $id, nameScript: $nameScript, smallImageUrl: $smallImageUrl, songsCount: $songsCount, categoriesCount: $categoriesCount)';
   }
 
   @override
   bool operator ==(dynamic other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _Singer &&
+            other is _HomeSinger &&
             const DeepCollectionEquality().equals(other.id, id) &&
             const DeepCollectionEquality()
                 .equals(other.nameScript, nameScript) &&
@@ -459,24 +469,25 @@ class _$_Singer implements _Singer {
 
   @JsonKey(ignore: true)
   @override
-  _$SingerCopyWith<_Singer> get copyWith =>
-      __$SingerCopyWithImpl<_Singer>(this, _$identity);
+  _$HomeSingerCopyWith<_HomeSinger> get copyWith =>
+      __$HomeSingerCopyWithImpl<_HomeSinger>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_SingerToJson(this);
+    return _$$_HomeSingerToJson(this);
   }
 }
 
-abstract class _Singer implements Singer {
-  const factory _Singer(
+abstract class _HomeSinger implements HomeSinger {
+  const factory _HomeSinger(
       {int id,
       String nameScript,
       String smallImageUrl,
       int songsCount,
-      int categoriesCount}) = _$_Singer;
+      int categoriesCount}) = _$_HomeSinger;
 
-  factory _Singer.fromJson(Map<String, dynamic> json) = _$_Singer.fromJson;
+  factory _HomeSinger.fromJson(Map<String, dynamic> json) =
+      _$_HomeSinger.fromJson;
 
   @override
   int get id;
@@ -490,56 +501,59 @@ abstract class _Singer implements Singer {
   int get categoriesCount;
   @override
   @JsonKey(ignore: true)
-  _$SingerCopyWith<_Singer> get copyWith => throw _privateConstructorUsedError;
+  _$HomeSingerCopyWith<_HomeSinger> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
-Songs _$SongsFromJson(Map<String, dynamic> json) {
-  return _Songs.fromJson(json);
+HomeSongs _$HomeSongsFromJson(Map<String, dynamic> json) {
+  return _HomeSongs.fromJson(json);
 }
 
 /// @nodoc
-class _$SongsTearOff {
-  const _$SongsTearOff();
+class _$HomeSongsTearOff {
+  const _$HomeSongsTearOff();
 
-  _Songs call({List<Song> latest = const [], List<Song> popular = const []}) {
-    return _Songs(
+  _HomeSongs call(
+      {List<HomeSong> latest = const [], List<HomeSong> popular = const []}) {
+    return _HomeSongs(
       latest: latest,
       popular: popular,
     );
   }
 
-  Songs fromJson(Map<String, Object?> json) {
-    return Songs.fromJson(json);
+  HomeSongs fromJson(Map<String, Object?> json) {
+    return HomeSongs.fromJson(json);
   }
 }
 
 /// @nodoc
-const $Songs = _$SongsTearOff();
+const $HomeSongs = _$HomeSongsTearOff();
 
 /// @nodoc
-mixin _$Songs {
-  List<Song> get latest => throw _privateConstructorUsedError;
-  List<Song> get popular => throw _privateConstructorUsedError;
+mixin _$HomeSongs {
+  List<HomeSong> get latest => throw _privateConstructorUsedError;
+  List<HomeSong> get popular => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
-  $SongsCopyWith<Songs> get copyWith => throw _privateConstructorUsedError;
+  $HomeSongsCopyWith<HomeSongs> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $SongsCopyWith<$Res> {
-  factory $SongsCopyWith(Songs value, $Res Function(Songs) then) =
-      _$SongsCopyWithImpl<$Res>;
-  $Res call({List<Song> latest, List<Song> popular});
+abstract class $HomeSongsCopyWith<$Res> {
+  factory $HomeSongsCopyWith(HomeSongs value, $Res Function(HomeSongs) then) =
+      _$HomeSongsCopyWithImpl<$Res>;
+  $Res call({List<HomeSong> latest, List<HomeSong> popular});
 }
 
 /// @nodoc
-class _$SongsCopyWithImpl<$Res> implements $SongsCopyWith<$Res> {
-  _$SongsCopyWithImpl(this._value, this._then);
+class _$HomeSongsCopyWithImpl<$Res> implements $HomeSongsCopyWith<$Res> {
+  _$HomeSongsCopyWithImpl(this._value, this._then);
 
-  final Songs _value;
+  final HomeSongs _value;
   // ignore: unused_field
-  final $Res Function(Songs) _then;
+  final $Res Function(HomeSongs) _then;
 
   @override
   $Res call({
@@ -550,75 +564,76 @@ class _$SongsCopyWithImpl<$Res> implements $SongsCopyWith<$Res> {
       latest: latest == freezed
           ? _value.latest
           : latest // ignore: cast_nullable_to_non_nullable
-              as List<Song>,
+              as List<HomeSong>,
       popular: popular == freezed
           ? _value.popular
           : popular // ignore: cast_nullable_to_non_nullable
-              as List<Song>,
+              as List<HomeSong>,
     ));
   }
 }
 
 /// @nodoc
-abstract class _$SongsCopyWith<$Res> implements $SongsCopyWith<$Res> {
-  factory _$SongsCopyWith(_Songs value, $Res Function(_Songs) then) =
-      __$SongsCopyWithImpl<$Res>;
+abstract class _$HomeSongsCopyWith<$Res> implements $HomeSongsCopyWith<$Res> {
+  factory _$HomeSongsCopyWith(
+          _HomeSongs value, $Res Function(_HomeSongs) then) =
+      __$HomeSongsCopyWithImpl<$Res>;
   @override
-  $Res call({List<Song> latest, List<Song> popular});
+  $Res call({List<HomeSong> latest, List<HomeSong> popular});
 }
 
 /// @nodoc
-class __$SongsCopyWithImpl<$Res> extends _$SongsCopyWithImpl<$Res>
-    implements _$SongsCopyWith<$Res> {
-  __$SongsCopyWithImpl(_Songs _value, $Res Function(_Songs) _then)
-      : super(_value, (v) => _then(v as _Songs));
+class __$HomeSongsCopyWithImpl<$Res> extends _$HomeSongsCopyWithImpl<$Res>
+    implements _$HomeSongsCopyWith<$Res> {
+  __$HomeSongsCopyWithImpl(_HomeSongs _value, $Res Function(_HomeSongs) _then)
+      : super(_value, (v) => _then(v as _HomeSongs));
 
   @override
-  _Songs get _value => super._value as _Songs;
+  _HomeSongs get _value => super._value as _HomeSongs;
 
   @override
   $Res call({
     Object? latest = freezed,
     Object? popular = freezed,
   }) {
-    return _then(_Songs(
+    return _then(_HomeSongs(
       latest: latest == freezed
           ? _value.latest
           : latest // ignore: cast_nullable_to_non_nullable
-              as List<Song>,
+              as List<HomeSong>,
       popular: popular == freezed
           ? _value.popular
           : popular // ignore: cast_nullable_to_non_nullable
-              as List<Song>,
+              as List<HomeSong>,
     ));
   }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$_Songs implements _Songs {
-  const _$_Songs({this.latest = const [], this.popular = const []});
+class _$_HomeSongs implements _HomeSongs {
+  const _$_HomeSongs({this.latest = const [], this.popular = const []});
 
-  factory _$_Songs.fromJson(Map<String, dynamic> json) =>
-      _$$_SongsFromJson(json);
+  factory _$_HomeSongs.fromJson(Map<String, dynamic> json) =>
+      _$$_HomeSongsFromJson(json);
 
   @JsonKey()
   @override
-  final List<Song> latest;
+  final List<HomeSong> latest;
   @JsonKey()
   @override
-  final List<Song> popular;
+  final List<HomeSong> popular;
 
   @override
   String toString() {
-    return 'Songs(latest: $latest, popular: $popular)';
+    return 'HomeSongs(latest: $latest, popular: $popular)';
   }
 
   @override
   bool operator ==(dynamic other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _Songs &&
+            other is _HomeSongs &&
             const DeepCollectionEquality().equals(other.latest, latest) &&
             const DeepCollectionEquality().equals(other.popular, popular));
   }
@@ -631,43 +646,46 @@ class _$_Songs implements _Songs {
 
   @JsonKey(ignore: true)
   @override
-  _$SongsCopyWith<_Songs> get copyWith =>
-      __$SongsCopyWithImpl<_Songs>(this, _$identity);
+  _$HomeSongsCopyWith<_HomeSongs> get copyWith =>
+      __$HomeSongsCopyWithImpl<_HomeSongs>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_SongsToJson(this);
+    return _$$_HomeSongsToJson(this);
   }
 }
 
-abstract class _Songs implements Songs {
-  const factory _Songs({List<Song> latest, List<Song> popular}) = _$_Songs;
+abstract class _HomeSongs implements HomeSongs {
+  const factory _HomeSongs({List<HomeSong> latest, List<HomeSong> popular}) =
+      _$_HomeSongs;
 
-  factory _Songs.fromJson(Map<String, dynamic> json) = _$_Songs.fromJson;
+  factory _HomeSongs.fromJson(Map<String, dynamic> json) =
+      _$_HomeSongs.fromJson;
 
   @override
-  List<Song> get latest;
+  List<HomeSong> get latest;
   @override
-  List<Song> get popular;
+  List<HomeSong> get popular;
   @override
   @JsonKey(ignore: true)
-  _$SongsCopyWith<_Songs> get copyWith => throw _privateConstructorUsedError;
+  _$HomeSongsCopyWith<_HomeSongs> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
-Song _$SongFromJson(Map<String, dynamic> json) {
-  return _Song.fromJson(json);
+HomeSong _$HomeSongFromJson(Map<String, dynamic> json) {
+  return _HomeSong.fromJson(json);
 }
 
 /// @nodoc
-class _$SongTearOff {
-  const _$SongTearOff();
+class _$HomeSongTearOff {
+  const _$HomeSongTearOff();
 
-  _Song call(
+  _HomeSong call(
       {int id = 0,
       String nameScript = '',
-      List<Singer> singers = const [],
+      List<HomeSinger> singers = const [],
       int viewCount = 0}) {
-    return _Song(
+    return _HomeSong(
       id: id,
       nameScript: nameScript,
       singers: singers,
@@ -675,40 +693,42 @@ class _$SongTearOff {
     );
   }
 
-  Song fromJson(Map<String, Object?> json) {
-    return Song.fromJson(json);
+  HomeSong fromJson(Map<String, Object?> json) {
+    return HomeSong.fromJson(json);
   }
 }
 
 /// @nodoc
-const $Song = _$SongTearOff();
+const $HomeSong = _$HomeSongTearOff();
 
 /// @nodoc
-mixin _$Song {
+mixin _$HomeSong {
   int get id => throw _privateConstructorUsedError;
   String get nameScript => throw _privateConstructorUsedError;
-  List<Singer> get singers => throw _privateConstructorUsedError;
+  List<HomeSinger> get singers => throw _privateConstructorUsedError;
   int get viewCount => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
-  $SongCopyWith<Song> get copyWith => throw _privateConstructorUsedError;
+  $HomeSongCopyWith<HomeSong> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $SongCopyWith<$Res> {
-  factory $SongCopyWith(Song value, $Res Function(Song) then) =
-      _$SongCopyWithImpl<$Res>;
-  $Res call({int id, String nameScript, List<Singer> singers, int viewCount});
+abstract class $HomeSongCopyWith<$Res> {
+  factory $HomeSongCopyWith(HomeSong value, $Res Function(HomeSong) then) =
+      _$HomeSongCopyWithImpl<$Res>;
+  $Res call(
+      {int id, String nameScript, List<HomeSinger> singers, int viewCount});
 }
 
 /// @nodoc
-class _$SongCopyWithImpl<$Res> implements $SongCopyWith<$Res> {
-  _$SongCopyWithImpl(this._value, this._then);
+class _$HomeSongCopyWithImpl<$Res> implements $HomeSongCopyWith<$Res> {
+  _$HomeSongCopyWithImpl(this._value, this._then);
 
-  final Song _value;
+  final HomeSong _value;
   // ignore: unused_field
-  final $Res Function(Song) _then;
+  final $Res Function(HomeSong) _then;
 
   @override
   $Res call({
@@ -729,7 +749,7 @@ class _$SongCopyWithImpl<$Res> implements $SongCopyWith<$Res> {
       singers: singers == freezed
           ? _value.singers
           : singers // ignore: cast_nullable_to_non_nullable
-              as List<Singer>,
+              as List<HomeSinger>,
       viewCount: viewCount == freezed
           ? _value.viewCount
           : viewCount // ignore: cast_nullable_to_non_nullable
@@ -739,21 +759,22 @@ class _$SongCopyWithImpl<$Res> implements $SongCopyWith<$Res> {
 }
 
 /// @nodoc
-abstract class _$SongCopyWith<$Res> implements $SongCopyWith<$Res> {
-  factory _$SongCopyWith(_Song value, $Res Function(_Song) then) =
-      __$SongCopyWithImpl<$Res>;
+abstract class _$HomeSongCopyWith<$Res> implements $HomeSongCopyWith<$Res> {
+  factory _$HomeSongCopyWith(_HomeSong value, $Res Function(_HomeSong) then) =
+      __$HomeSongCopyWithImpl<$Res>;
   @override
-  $Res call({int id, String nameScript, List<Singer> singers, int viewCount});
+  $Res call(
+      {int id, String nameScript, List<HomeSinger> singers, int viewCount});
 }
 
 /// @nodoc
-class __$SongCopyWithImpl<$Res> extends _$SongCopyWithImpl<$Res>
-    implements _$SongCopyWith<$Res> {
-  __$SongCopyWithImpl(_Song _value, $Res Function(_Song) _then)
-      : super(_value, (v) => _then(v as _Song));
+class __$HomeSongCopyWithImpl<$Res> extends _$HomeSongCopyWithImpl<$Res>
+    implements _$HomeSongCopyWith<$Res> {
+  __$HomeSongCopyWithImpl(_HomeSong _value, $Res Function(_HomeSong) _then)
+      : super(_value, (v) => _then(v as _HomeSong));
 
   @override
-  _Song get _value => super._value as _Song;
+  _HomeSong get _value => super._value as _HomeSong;
 
   @override
   $Res call({
@@ -762,7 +783,7 @@ class __$SongCopyWithImpl<$Res> extends _$SongCopyWithImpl<$Res>
     Object? singers = freezed,
     Object? viewCount = freezed,
   }) {
-    return _then(_Song(
+    return _then(_HomeSong(
       id: id == freezed
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -774,7 +795,7 @@ class __$SongCopyWithImpl<$Res> extends _$SongCopyWithImpl<$Res>
       singers: singers == freezed
           ? _value.singers
           : singers // ignore: cast_nullable_to_non_nullable
-              as List<Singer>,
+              as List<HomeSinger>,
       viewCount: viewCount == freezed
           ? _value.viewCount
           : viewCount // ignore: cast_nullable_to_non_nullable
@@ -786,14 +807,15 @@ class __$SongCopyWithImpl<$Res> extends _$SongCopyWithImpl<$Res>
 /// @nodoc
 
 @JsonSerializable(fieldRename: FieldRename.snake)
-class _$_Song implements _Song {
-  const _$_Song(
+class _$_HomeSong implements _HomeSong {
+  const _$_HomeSong(
       {this.id = 0,
       this.nameScript = '',
       this.singers = const [],
       this.viewCount = 0});
 
-  factory _$_Song.fromJson(Map<String, dynamic> json) => _$$_SongFromJson(json);
+  factory _$_HomeSong.fromJson(Map<String, dynamic> json) =>
+      _$$_HomeSongFromJson(json);
 
   @JsonKey()
   @override
@@ -803,21 +825,21 @@ class _$_Song implements _Song {
   final String nameScript;
   @JsonKey()
   @override
-  final List<Singer> singers;
+  final List<HomeSinger> singers;
   @JsonKey()
   @override
   final int viewCount;
 
   @override
   String toString() {
-    return 'Song(id: $id, nameScript: $nameScript, singers: $singers, viewCount: $viewCount)';
+    return 'HomeSong(id: $id, nameScript: $nameScript, singers: $singers, viewCount: $viewCount)';
   }
 
   @override
   bool operator ==(dynamic other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _Song &&
+            other is _HomeSong &&
             const DeepCollectionEquality().equals(other.id, id) &&
             const DeepCollectionEquality()
                 .equals(other.nameScript, nameScript) &&
@@ -835,33 +857,34 @@ class _$_Song implements _Song {
 
   @JsonKey(ignore: true)
   @override
-  _$SongCopyWith<_Song> get copyWith =>
-      __$SongCopyWithImpl<_Song>(this, _$identity);
+  _$HomeSongCopyWith<_HomeSong> get copyWith =>
+      __$HomeSongCopyWithImpl<_HomeSong>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_SongToJson(this);
+    return _$$_HomeSongToJson(this);
   }
 }
 
-abstract class _Song implements Song {
-  const factory _Song(
+abstract class _HomeSong implements HomeSong {
+  const factory _HomeSong(
       {int id,
       String nameScript,
-      List<Singer> singers,
-      int viewCount}) = _$_Song;
+      List<HomeSinger> singers,
+      int viewCount}) = _$_HomeSong;
 
-  factory _Song.fromJson(Map<String, dynamic> json) = _$_Song.fromJson;
+  factory _HomeSong.fromJson(Map<String, dynamic> json) = _$_HomeSong.fromJson;
 
   @override
   int get id;
   @override
   String get nameScript;
   @override
-  List<Singer> get singers;
+  List<HomeSinger> get singers;
   @override
   int get viewCount;
   @override
   @JsonKey(ignore: true)
-  _$SongCopyWith<_Song> get copyWith => throw _privateConstructorUsedError;
+  _$HomeSongCopyWith<_HomeSong> get copyWith =>
+      throw _privateConstructorUsedError;
 }

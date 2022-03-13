@@ -1,3 +1,5 @@
+// ignore_for_file: invalid_annotation_target
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'home.freezed.dart';
@@ -8,50 +10,54 @@ const _defaultImgUrl =
     'https://images.unsplash.com/photo-1646963834394-ecf3696d3de8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80';
 
 @freezed
-abstract class HomeResponse with _$HomeResponse {
+class HomeResponse with _$HomeResponse {
   const factory HomeResponse({
     @Default('GerKaraoke') String name,
     @Default([]) List<String> sliders,
-    required Songs songs,
-    @Default([]) List<Singer> singers,
+    required HomeSongs songs,
+    @Default([]) List<HomeSinger> singers,
   }) = _HomeResponse;
 
-  factory HomeResponse.fromJson(Map<String, dynamic> json) => _$HomeResponseFromJson(json);
+  factory HomeResponse.fromJson(Map<String, dynamic> json) =>
+      _$HomeResponseFromJson(json);
 }
 
 @freezed
-abstract class Singer with _$Singer {
+class HomeSinger with _$HomeSinger {
   @JsonSerializable(fieldRename: FieldRename.snake)
-  const factory Singer({
+  const factory HomeSinger({
     @Default(0) int id,
     @Default('') String nameScript,
     @Default(_defaultImgUrl) String smallImageUrl,
     @Default(0) int songsCount,
     @Default(0) int categoriesCount,
-  }) = _Singer;
+  }) = _HomeSinger;
 
-  factory Singer.fromJson(Map<String, dynamic> json) => _$SingerFromJson(json);
+  factory HomeSinger.fromJson(Map<String, dynamic> json) =>
+      _$HomeSingerFromJson(json);
 }
 
 @freezed
-abstract class Songs with _$Songs {
-  const factory Songs({
-    @Default([]) List<Song> latest,
-    @Default([]) List<Song> popular,
-  }) = _Songs;
+class HomeSongs with _$HomeSongs {
+  const factory HomeSongs({
+    @Default([]) List<HomeSong> latest,
+    @Default([]) List<HomeSong> popular,
+  }) = _HomeSongs;
 
-  factory Songs.fromJson(Map<String, dynamic> json) => _$SongsFromJson(json);
+  factory HomeSongs.fromJson(Map<String, dynamic> json) =>
+      _$HomeSongsFromJson(json);
 }
 
 @freezed
-abstract class Song with _$Song {
+class HomeSong with _$HomeSong {
   @JsonSerializable(fieldRename: FieldRename.snake)
-  const factory Song({
+  const factory HomeSong({
     @Default(0) int id,
     @Default('') String nameScript,
-    @Default([]) List<Singer> singers,
+    @Default([]) List<HomeSinger> singers,
     @Default(0) int viewCount,
-  }) = _Song;
+  }) = _HomeSong;
 
-  factory Song.fromJson(Map<String, dynamic> json) => _$SongFromJson(json);
+  factory HomeSong.fromJson(Map<String, dynamic> json) =>
+      _$HomeSongFromJson(json);
 }

@@ -13,9 +13,9 @@ _$_HomeResponse _$$_HomeResponseFromJson(Map<String, dynamic> json) =>
               ?.map((e) => e as String)
               .toList() ??
           const [],
-      songs: Songs.fromJson(json['songs'] as Map<String, dynamic>),
+      songs: HomeSongs.fromJson(json['songs'] as Map<String, dynamic>),
       singers: (json['singers'] as List<dynamic>?)
-              ?.map((e) => Singer.fromJson(e as Map<String, dynamic>))
+              ?.map((e) => HomeSinger.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
     );
@@ -28,7 +28,8 @@ Map<String, dynamic> _$$_HomeResponseToJson(_$_HomeResponse instance) =>
       'singers': instance.singers,
     };
 
-_$_Singer _$$_SingerFromJson(Map<String, dynamic> json) => _$_Singer(
+_$_HomeSinger _$$_HomeSingerFromJson(Map<String, dynamic> json) =>
+    _$_HomeSinger(
       id: json['id'] as int? ?? 0,
       nameScript: json['name_script'] as String? ?? '',
       smallImageUrl: json['small_image_url'] as String? ?? _defaultImgUrl,
@@ -36,7 +37,8 @@ _$_Singer _$$_SingerFromJson(Map<String, dynamic> json) => _$_Singer(
       categoriesCount: json['categories_count'] as int? ?? 0,
     );
 
-Map<String, dynamic> _$$_SingerToJson(_$_Singer instance) => <String, dynamic>{
+Map<String, dynamic> _$$_HomeSingerToJson(_$_HomeSinger instance) =>
+    <String, dynamic>{
       'id': instance.id,
       'name_script': instance.nameScript,
       'small_image_url': instance.smallImageUrl,
@@ -44,33 +46,35 @@ Map<String, dynamic> _$$_SingerToJson(_$_Singer instance) => <String, dynamic>{
       'categories_count': instance.categoriesCount,
     };
 
-_$_Songs _$$_SongsFromJson(Map<String, dynamic> json) => _$_Songs(
+_$_HomeSongs _$$_HomeSongsFromJson(Map<String, dynamic> json) => _$_HomeSongs(
       latest: (json['latest'] as List<dynamic>?)
-              ?.map((e) => Song.fromJson(e as Map<String, dynamic>))
+              ?.map((e) => HomeSong.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       popular: (json['popular'] as List<dynamic>?)
-              ?.map((e) => Song.fromJson(e as Map<String, dynamic>))
+              ?.map((e) => HomeSong.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
     );
 
-Map<String, dynamic> _$$_SongsToJson(_$_Songs instance) => <String, dynamic>{
+Map<String, dynamic> _$$_HomeSongsToJson(_$_HomeSongs instance) =>
+    <String, dynamic>{
       'latest': instance.latest,
       'popular': instance.popular,
     };
 
-_$_Song _$$_SongFromJson(Map<String, dynamic> json) => _$_Song(
+_$_HomeSong _$$_HomeSongFromJson(Map<String, dynamic> json) => _$_HomeSong(
       id: json['id'] as int? ?? 0,
       nameScript: json['name_script'] as String? ?? '',
       singers: (json['singers'] as List<dynamic>?)
-              ?.map((e) => Singer.fromJson(e as Map<String, dynamic>))
+              ?.map((e) => HomeSinger.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       viewCount: json['view_count'] as int? ?? 0,
     );
 
-Map<String, dynamic> _$$_SongToJson(_$_Song instance) => <String, dynamic>{
+Map<String, dynamic> _$$_HomeSongToJson(_$_HomeSong instance) =>
+    <String, dynamic>{
       'id': instance.id,
       'name_script': instance.nameScript,
       'singers': instance.singers,
