@@ -1,20 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:karaoke/components/cards/image.dart';
+import 'package:karaoke/helpers/log.dart';
+import 'package:karaoke/helpers/services.dart';
+import 'package:karaoke/helpers/ui.dart';
+import 'package:karaoke/services/api.dart';
+import 'package:karaoke/services/entities/home.dart';
+import 'package:karaoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
+import 'package:provider/provider.dart';
+
+class _Model extends ChangeNotifier {
+  bool loading = true;
+  late HomeResponse response;
+
+  _Model() {
+    final api = service<ApiService>();
+    api.home().then((value) {
+      response = value;
+    }).whenComplete(() {
+      loading = false;
+      notifyListeners();
+    });
+  }
+}
 
 class HomeTabSectionView extends StatelessWidget {
   const HomeTabSectionView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => _Model(),
+      builder: (context, _) => _renderBody(context),
+    );
+  }
+
+  Widget _renderBody(BuildContext context) {
+    final loading = context.select((_Model v) => v.loading);
+    if (loading) return const Loading();
+
     return SingleChildScrollView(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
+          _renderSlider(context),
+          h24(),
           _renderSection1(context),
-          const SizedBox(height: 24),
+          h24(),
           _renderSection2(context),
-          const SizedBox(height: 24),
+          h24(),
           _renderSection3(context),
         ],
       ),
@@ -22,57 +57,111 @@ class HomeTabSectionView extends StatelessWidget {
   }
 
   Widget _renderSection1(BuildContext context) {
+    final items = context.select((_Model v) => v.response.songs.latest);
+    info(items);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context).copyWith(top: 0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          MongolText(
-            'ᠰᠢᠨ᠎ᠡ',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-          ),
+          _renderHeader('ᠰᠢᠨ᠎ᠡ', context),
           const SizedBox(width: 12),
-          for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 3),
+          ...items
+              .map((e) => CardImageView(
+                    width: MediaQuery.of(context).size.width / 3,
+                    name: e.nameScript,
+                    singerName: e.singers.first.nameScript,
+                    imageUrl: e.singers.first.smallImageUrl,
+                  ))
+              .toList(),
         ],
       ),
     );
   }
 
   Widget _renderSection2(BuildContext context) {
+    final items = context.select((_Model v) => v.response.songs.popular);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context).copyWith(top: 0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          MongolText(
-            'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-          ),
+          _renderHeader('ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
           const SizedBox(width: 12),
-          for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 4),
+          ...items
+              .map((e) => CardImageView(
+                    width: MediaQuery.of(context).size.width / 3,
+                    name: e.nameScript,
+                    singerName: e.singers.first.nameScript,
+                    imageUrl: e.singers.first.smallImageUrl,
+                  ))
+              .toList(),
         ],
       ),
     );
   }
 
   Widget _renderSection3(BuildContext context) {
+    final items = context.select((_Model v) => v.response.songs.popular);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.all(24),
+      padding: pagePadding(context).copyWith(top: 0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          MongolText(
-            'ᠬᠠᠮᠲᠤᠯᠢᠭ ᠳᠠᠭᠤᠴᠢᠳ',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-          ),
-          for (int i = 0; i < 10; i++) CardImageView(width: MediaQuery.of(context).size.width / 8),
+          _renderHeader('ᠬᠠᠮᠲᠤᠯᠢᠭ ᠳᠠᠭᠤᠴᠢᠳ', context),
+          ...items
+              .map((e) => CardImageView(
+                    width: MediaQuery.of(context).size.width / 3,
+                    name: e.nameScript,
+                    singerName: e.singers.first.nameScript,
+                    imageUrl: e.singers.first.smallImageUrl,
+                  ))
+              .toList(),
         ],
+      ),
+    );
+  }
+
+  Widget _renderHeader(String label, BuildContext context) {
+    return MongolText(
+      label,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+    );
+  }
+
+  Widget _renderSlider(BuildContext context) {
+    final response = context.select((_Model v) => v.response);
+    return AspectRatio(
+      aspectRatio: 2,
+      child: Container(
+        margin: pagePadding(context),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(pagePaddingVal / 2),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(pagePaddingVal / 2),
+          child: PageView.builder(
+            itemBuilder: (context, index) => Image.network(
+              response.sliders[index],
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, event) {
+                if (event == null) return child;
+                return SpinKitChasingDots(
+                  color: Colors.grey.withOpacity(0.8),
+                  size: 24,
+                );
+              },
+            ),
+            itemCount: response.sliders.length,
+          ),
+        ),
       ),
     );
   }
