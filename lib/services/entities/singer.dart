@@ -32,14 +32,12 @@ class SingerListResponseData {
   String nameScript;
   String smallImgUrl;
   int songsCount;
-  int categoriesCount;
 
   SingerListResponseData({
     this.id = 0,
     this.nameScript = '- Not set -',
     this.smallImgUrl = _defaultImgUrl,
     this.songsCount = 0,
-    this.categoriesCount = 0,
   });
 
   factory SingerListResponseData.fromJson(Map<String, dynamic> json) => _$SingerListResponseDataFromJson(json);

@@ -3,31 +3,31 @@ import 'package:json_annotation/json_annotation.dart';
 part 'song_type.g.dart';
 
 @JsonSerializable()
-class SongTypeListResponse {
-  final List<SongTypeListResponseData> data;
+class TypeListResponse {
+  final List<TypeListResponseData> data;
 
-  SongTypeListResponse({
+  TypeListResponse({
     this.data = const [],
   });
 
-  factory SongTypeListResponse.fromJson(Map<String, dynamic> json) => _$SongTypeListResponseFromJson(json);
+  factory TypeListResponse.fromJson(Map<String, dynamic> json) => _$TypeListResponseFromJson(json);
 
-  Map<String, dynamic> toJson() => _$SongTypeListResponseToJson(this);
+  Map<String, dynamic> toJson() => _$TypeListResponseToJson(this);
 }
 
 @JsonSerializable()
-class SongTypeListResponseData {
+class TypeListResponseData {
   final int id;
   final String name;
   final int songsCount;
 
-  SongTypeListResponseData({
+  TypeListResponseData({
     this.id = 0,
     this.name = '- Not set -',
     this.songsCount = 0,
   });
 
-  factory SongTypeListResponseData.fromJson(Map<String, dynamic> json) => _$SongTypeListResponseDataFromJson(json);
+  factory TypeListResponseData.fromJson(Map<String, dynamic> json) => _$TypeListResponseDataFromJson(json);
 
-  Map<String, dynamic> toJson() => _$SongTypeListResponseDataToJson(this);
+  Map<String, dynamic> toJson() => _$TypeListResponseDataToJson(this);
 }

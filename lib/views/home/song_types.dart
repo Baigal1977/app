@@ -11,7 +11,7 @@ import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   bool loading = true;
-  late SongTypeListResponse items;
+  late TypeListResponse items;
   var controller = ScrollController();
 
   _Model() {
@@ -19,7 +19,7 @@ class _Model extends ChangeNotifier {
     notifyListeners();
 
     final api = service<ApiService>();
-    api.songTypes().then((value) {
+    api.types().then((value) {
       items = value;
     }).whenComplete(() {
       loading = false;
@@ -65,7 +65,7 @@ class HomeTabSongTypesView extends StatelessWidget {
     );
   }
 
-  Widget _renderItem(BuildContext context, int index, SongTypeListResponseData data) {
+  Widget _renderItem(BuildContext context, int index, TypeListResponseData data) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(

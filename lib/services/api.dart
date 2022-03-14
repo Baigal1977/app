@@ -4,7 +4,6 @@ import 'package:http/http.dart' as http;
 import 'package:karaoke/app.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/services/api/home.dart';
-import 'package:karaoke/services/entities/category.dart';
 import 'package:karaoke/services/entities/song.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,20 +12,11 @@ class ApiService with ApiHomeMixin {
 
   ApiService() {
     if (MyApp.debug) {
-      baseUrl = 'https://868d-66-181-187-239.ngrok.io/api/v1';
+      baseUrl = 'https://e62d-66-181-187-239.ngrok.io/api/v1';
     }
   }
 
   static Future<String?> get token => SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));
-
-  Future<CategoryListResponse> categories() {
-    return get('/categories').then((response) {
-      return CategoryListResponse.fromJson(jsonDecode(response.body));
-    }).catchError((err) {
-      trackError(err);
-      return CategoryListResponse();
-    });
-  }
 
   Future<SongListResponse> songs({int page = 1}) {
     return get('/songs?page=1').then((response) {

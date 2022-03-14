@@ -53,14 +53,12 @@ class SongListSingerResponseData {
   @JsonKey(name: 'small_img_url')
   final String smallImageUrl;
   final int songsCount;
-  final int categoriesCount;
 
   SongListSingerResponseData({
     this.id = 0,
     this.nameScript = '- Not set -',
     this.smallImageUrl = _defaultImgUrl,
     this.songsCount = 0,
-    this.categoriesCount = 0,
   });
 
   factory SongListSingerResponseData.fromJson(Map<String, dynamic> json) => _$SongListSingerResponseDataFromJson(json);

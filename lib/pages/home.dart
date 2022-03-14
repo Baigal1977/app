@@ -48,7 +48,6 @@ class HomePage extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       children: const [
         HomeTabSectionView(),
-        //HomeTabCategoriesView(),
         HomeTabSongTypesView(),
         HomeTabSingersView(),
         HomeTabSongsView(),

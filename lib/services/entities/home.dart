@@ -32,14 +32,12 @@ class HomeSinger {
   @JsonKey(name: 'small_img_url')
   final String smallImageUrl;
   final int songsCount;
-  final int categoriesCount;
 
   HomeSinger({
     this.id = 0,
     this.nameScript = '',
     this.smallImageUrl = _defaultImgUrl,
     this.songsCount = 0,
-    this.categoriesCount = 0,
   });
 
   factory HomeSinger.fromJson(Map<String, dynamic> json) => _$HomeSingerFromJson(json);

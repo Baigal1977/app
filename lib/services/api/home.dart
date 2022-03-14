@@ -25,12 +25,12 @@ mixin ApiHomeMixin {
     });
   }
 
-  Future<SongTypeListResponse> songTypes() {
-    return ApiService.get('/song-types').then((response) {
-      return SongTypeListResponse.fromJson(jsonDecode(response.body));
+  Future<TypeListResponse> types() {
+    return ApiService.get('/types').then((response) {
+      return TypeListResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
-      return SongTypeListResponse.fromJson({});
+      return TypeListResponse.fromJson({});
     });
   }
 }
