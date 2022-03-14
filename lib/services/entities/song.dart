@@ -49,6 +49,8 @@ class SongListResponseData {
 class SongListSingerResponseData {
   final int id;
   final String nameScript;
+
+  @JsonKey(name: 'small_img_url')
   final String smallImageUrl;
   final int songsCount;
   final int categoriesCount;

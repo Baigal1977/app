@@ -14,7 +14,7 @@ class ApiService with ApiHomeMixin, ApiSingerMixin {
 
   ApiService() {
     if (MyApp.debug) {
-      baseUrl = 'https://535a-66-181-187-239.ngrok.io/api/v1';
+      //baseUrl = 'https://535a-66-181-187-239.ngrok.io/api/v1';
     }
   }
 

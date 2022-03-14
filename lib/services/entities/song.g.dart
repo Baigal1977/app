@@ -55,7 +55,7 @@ SongListSingerResponseData _$SongListSingerResponseDataFromJson(
     SongListSingerResponseData(
       id: json['id'] as int? ?? 0,
       nameScript: json['name_script'] as String? ?? '- Not set -',
-      smallImageUrl: json['small_image_url'] as String? ?? _defaultImgUrl,
+      smallImageUrl: json['small_img_url'] as String? ?? _defaultImgUrl,
       songsCount: json['songs_count'] as int? ?? 0,
       categoriesCount: json['categories_count'] as int? ?? 0,
     );
@@ -65,7 +65,7 @@ Map<String, dynamic> _$SongListSingerResponseDataToJson(
     <String, dynamic>{
       'id': instance.id,
       'name_script': instance.nameScript,
-      'small_image_url': instance.smallImageUrl,
+      'small_img_url': instance.smallImageUrl,
       'songs_count': instance.songsCount,
       'categories_count': instance.categoriesCount,
     };

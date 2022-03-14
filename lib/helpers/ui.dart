@@ -21,6 +21,8 @@ Widget h24() => const SizedBox(height: 24);
 
 Widget h36() => const SizedBox(height: 36);
 
+Widget h48() => const SizedBox(height: 48);
+
 Widget w6() => const SizedBox(width: 6);
 
 Widget w12() => const SizedBox(width: 12);
