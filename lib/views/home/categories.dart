@@ -11,7 +11,7 @@ import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   bool loading = true;
-  late CategoryListEntity items;
+  late CategoryListResponse items;
   var controller = ScrollController();
 
   _Model() {
@@ -64,7 +64,7 @@ class HomeTabCategoriesView extends StatelessWidget {
     );
   }
 
-  Widget _renderItem(BuildContext context, int index, CategoryEntity data) {
+  Widget _renderItem(BuildContext context, int index, CategoryListResponseData data) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(

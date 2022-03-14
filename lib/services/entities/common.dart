@@ -1,90 +1,86 @@
-class Meta {
-  int? currentPage;
-  int? from;
-  int? lastPage;
-  List<MetaLink>? links;
-  String? path;
-  int? perPage;
-  int? to;
-  int? total;
+import 'package:json_annotation/json_annotation.dart';
 
-  Meta({this.currentPage, this.from, this.lastPage, this.links, this.path, this.perPage, this.to, this.total});
+part 'common.g.dart';
 
-  Meta.fromJson(Map<String, dynamic> json) {
-    currentPage = json['current_page'];
-    from = json['from'];
-    lastPage = json['last_page'];
-    if (json['links'] != null) {
-      links = <MetaLink>[];
-      json['links'].forEach((v) {
-        links!.add(MetaLink.fromJson(v));
-      });
-    }
-    path = json['path'];
-    perPage = json['per_page'];
-    to = json['to'];
-    total = json['total'];
-  }
+const _defaultLinks = ResponseLinks();
+const _defaultMeta = ResponseMeta();
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['current_page'] = currentPage;
-    data['from'] = from;
-    data['last_page'] = lastPage;
-    if (links != null) {
-      data['links'] = links!.map((v) => v.toJson()).toList();
-    }
-    data['path'] = path;
-    data['per_page'] = perPage;
-    data['to'] = to;
-    data['total'] = total;
-    return data;
-  }
+@JsonSerializable(genericArgumentFactories: true)
+class ListResponse<T> {
+  final List<T> data;
+  ResponseLinks links;
+  ResponseMeta meta;
+
+  ListResponse({
+    this.data = const [],
+    this.links = _defaultLinks,
+    this.meta = _defaultMeta,
+  });
+
+  factory ListResponse.fromJson(Map<String, dynamic> json) => _$ListResponseFromJson<T>(json, (e) => e as T);
+
+  Map<String, dynamic> toJson() => _$ListResponseToJson(this, (e) => e as T);
 }
 
-class MetaLink {
-  String? url;
-  String? label;
-  bool? active;
+@JsonSerializable()
+class ResponseMeta {
+  final int currentPage;
+  final int from;
+  final int lastPage;
+  final List<ResponseMetaLink> links;
+  final String path;
+  final int perPage;
+  final int to;
+  final int total;
 
-  MetaLink({this.url, this.label, this.active});
+  const ResponseMeta({
+    this.currentPage = 1,
+    this.from = 0,
+    this.lastPage = 1,
+    this.links = const [],
+    this.path = '',
+    this.perPage = 15,
+    this.to = 0,
+    this.total = 0,
+  });
 
-  MetaLink.fromJson(Map<String, dynamic> json) {
-    url = json['url'];
-    label = json['label'];
-    active = json['active'];
-  }
+  factory ResponseMeta.fromJson(Map<String, dynamic> json) => _$ResponseMetaFromJson(json);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['url'] = url;
-    data['label'] = label;
-    data['active'] = active;
-    return data;
-  }
+  Map<String, dynamic> toJson() => _$ResponseMetaToJson(this);
 }
 
-class Links {
-  String? first;
-  String? last;
-  String? prev;
-  String? next;
+@JsonSerializable()
+class ResponseMetaLink {
+  final String url;
+  final String label;
+  final bool active;
 
-  Links({this.first, this.last, this.prev, this.next});
+  const ResponseMetaLink({
+    this.url = '',
+    this.label = '',
+    this.active = false,
+  });
 
-  Links.fromJson(Map<String, dynamic> json) {
-    first = json['first'];
-    last = json['last'];
-    prev = json['prev'];
-    next = json['next'];
-  }
+  factory ResponseMetaLink.fromJson(Map<String, dynamic> json) => _$ResponseMetaLinkFromJson(json);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['first'] = first;
-    data['last'] = last;
-    data['prev'] = prev;
-    data['next'] = next;
-    return data;
-  }
+  Map<String, dynamic> toJson() => _$ResponseMetaLinkToJson(this);
+}
+
+@JsonSerializable()
+class ResponseLinks {
+  final String first;
+  final String last;
+  final String prev;
+  final String next;
+
+  const ResponseLinks({
+    this.first = '',
+    this.last = '',
+    this.prev = '',
+    this.next = '',
+  });
+
+  factory ResponseLinks.fromJson(Map<String, dynamic> json) => _$ResponseLinksFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ResponseLinksToJson(this);
 }

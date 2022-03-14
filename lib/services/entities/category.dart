@@ -1,44 +1,31 @@
-class CategoryListEntity {
-  late List<CategoryEntity> data;
+import 'package:json_annotation/json_annotation.dart';
 
-  CategoryListEntity({required this.data});
+part 'category.g.dart';
 
-  CategoryListEntity.empty() {
-    data = [];
-  }
+@JsonSerializable()
+class CategoryListResponse {
+  final List<CategoryListResponseData> data;
 
-  CategoryListEntity.fromJson(Map<String, dynamic> json) {
-    data = <CategoryEntity>[];
+  CategoryListResponse({
+    this.data = const [],
+  });
 
-    if (json['data'] != null) {
-      json['data'].forEach((v) {
-        data.add(CategoryEntity.fromJson(v));
-      });
-    }
-  }
+  factory CategoryListResponse.fromJson(Map<String, dynamic> json) => _$CategoryListResponseFromJson(json);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['data'] = this.data.map((v) => v.toJson()).toList();
-    return data;
-  }
+  Map<String, dynamic> toJson() => _$CategoryListResponseToJson(this);
 }
 
-class CategoryEntity {
-  late int id;
-  late String nameScript;
+@JsonSerializable()
+class CategoryListResponseData {
+  final int id;
+  final String nameScript;
 
-  CategoryEntity({required this.id, required this.nameScript});
+  CategoryListResponseData({
+    this.id = 0,
+    this.nameScript = '- Not set -',
+  });
 
-  CategoryEntity.fromJson(Map<String, dynamic> json) {
-    id = json['id'] ?? 0;
-    nameScript = json['name_script'] ?? '-';
-  }
+  factory CategoryListResponseData.fromJson(Map<String, dynamic> json) => _$CategoryListResponseDataFromJson(json);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['name_script'] = nameScript;
-    return data;
-  }
+  Map<String, dynamic> toJson() => _$CategoryListResponseDataToJson(this);
 }

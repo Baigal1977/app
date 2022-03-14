@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
@@ -14,7 +13,7 @@ import 'package:supercharged/supercharged.dart';
 class _Model extends ChangeNotifier {
   bool loading = true;
   bool fetching = false;
-  late SingerListEntity items;
+  late SingerListResponse items;
   var controller = ScrollController();
   double titleOffsetX = 0;
 
@@ -33,17 +32,17 @@ class _Model extends ChangeNotifier {
   void _listScrollEvent() {
     if (controller.position.maxScrollExtent > controller.offset + 400) return;
     if (fetching) return;
-    if ((items.meta?.currentPage ?? 1) == (items.meta?.lastPage ?? -1)) return;
+    if (items.meta.currentPage == items.meta.lastPage) return;
 
     fetching = true;
     notifyListeners();
 
     final api = service<ApiService>();
-    final currentPage = items.meta?.currentPage ?? 1;
+    final currentPage = items.meta.currentPage;
     api.singers(page: currentPage + 1).then((value) {
-      final itemsToAdd = value.data ?? [];
+      final itemsToAdd = value.data;
       if (itemsToAdd.isNotEmpty) {
-        items.data?.addAll(value.data ?? []);
+        items.data.addAll(value.data);
         items.meta = value.meta;
         items.links = value.links;
       }
@@ -77,11 +76,11 @@ class HomeTabSingersView extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading(key: ValueKey(0));
 
-    final total = context.select((_Model v) => v.items.data?.length ?? 0);
+    final total = context.select((_Model v) => v.items.data.length);
     if (total <= 0) return const EmptyState('Мэдээлэл олдсонгүй');
 
     final data = context.select((_Model v) => v.items.data);
-    if (data == null) return const EmptyState('Мэдээлэл олдсонгүй');
+    if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
     final titleOffsetX = context.select((_Model v) => v.titleOffsetX);
     return Stack(
@@ -101,7 +100,7 @@ class HomeTabSingersView extends StatelessWidget {
 
   Widget _renderItem(
     BuildContext context,
-    SingerListEntityData data,
+    SingerListResponseData data,
     int index,
   ) {
     return Container(
@@ -126,10 +125,7 @@ class HomeTabSingersView extends StatelessWidget {
               children: [
                 MongolText(
                   data.nameScript,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontFamily: 'MongolianScript'),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
                   maxLines: 1,
                   overflow: TextOverflow.fade,
                 ),
@@ -137,7 +133,7 @@ class HomeTabSingersView extends StatelessWidget {
                 Expanded(
                   child: ClipRRect(
                     child: Image.network(
-                      data.smallImageUrl ?? '',
+                      data.smallImgUrl,
                       fit: BoxFit.cover,
                       loadingBuilder: (context, child, event) {
                         if (event == null) return child;
@@ -170,10 +166,7 @@ class HomeTabSingersView extends StatelessWidget {
       child: Align(
         child: MongolText(
           'ᠬᠠᠮᠲᠤᠯᠢᠭ ᠳᠠᠭᠤᠴᠢᠳ',
-          style: Theme.of(context)
-              .textTheme
-              .displaySmall
-              ?.copyWith(fontFamily: 'MongolianScript', color: Colors.black),
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(fontFamily: 'MongolianScript', color: Colors.black),
         ),
         alignment: Alignment.center,
       ),
@@ -183,7 +176,7 @@ class HomeTabSingersView extends StatelessWidget {
   Widget _renderGrid(
     BuildContext context,
     int total,
-    List<SingerListEntityData> data,
+    List<SingerListResponseData> data,
   ) {
     return Scrollbar(
       controller: _v(context).controller,

@@ -14,28 +14,27 @@ class ApiService with ApiHomeMixin, ApiSingerMixin {
 
   ApiService() {
     if (MyApp.debug) {
-      //baseUrl = 'https://e582-192-82-71-119.ngrok.io/api/v1';
+      baseUrl = 'https://535a-66-181-187-239.ngrok.io/api/v1';
     }
   }
 
-  static Future<String?> get token =>
-      SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));
+  static Future<String?> get token => SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));
 
-  Future<CategoryListEntity> categories() {
+  Future<CategoryListResponse> categories() {
     return get('/categories').then((response) {
-      return CategoryListEntity.fromJson(jsonDecode(response.body));
+      return CategoryListResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
-      return CategoryListEntity.empty();
+      return CategoryListResponse();
     });
   }
 
-  Future<SongListEntity> songs({int page = 1}) {
+  Future<SongListResponse> songs({int page = 1}) {
     return get('/songs?page=1').then((response) {
-      return SongListEntity.fromJson(jsonDecode(response.body));
+      return SongListResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);
-      return SongListEntity.empty();
+      return SongListResponse();
     });
   }
 

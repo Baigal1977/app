@@ -1,62 +1,48 @@
+import 'package:json_annotation/json_annotation.dart';
 import 'package:karaoke/services/entities/common.dart';
 
-class SingerListEntity {
-  List<SingerListEntityData>? data;
-  Links? links;
-  Meta? meta;
+part 'singer.g.dart';
 
-  SingerListEntity({this.data, this.links, this.meta});
+const _defaultImgUrl = 'https://images.unsplash.com/photo-1646963834394-ecf3696d3de8?ixlib=rb-1.2.1&'
+    'ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80';
 
-  SingerListEntity.fromJson(Map<String, dynamic> json) {
-    if (json['data'] != null) {
-      data = <SingerListEntityData>[];
-      json['data'].forEach((v) {
-        data!.add(SingerListEntityData.fromJson(v));
-      });
-    }
-    links = json['links'] != null ? Links.fromJson(json['links']) : null;
-    meta = json['meta'] != null ? Meta.fromJson(json['meta']) : null;
-  }
+const _defaultLinks = ResponseLinks();
+const _defaultMeta = ResponseMeta();
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (this.data != null) {
-      data['data'] = this.data!.map((v) => v.toJson()).toList();
-    }
-    if (links != null) {
-      data['links'] = links!.toJson();
-    }
-    if (meta != null) {
-      data['meta'] = meta!.toJson();
-    }
-    return data;
-  }
+@JsonSerializable()
+class SingerListResponse {
+  final List<SingerListResponseData> data;
+  ResponseLinks links;
+  ResponseMeta meta;
+
+  SingerListResponse({
+    this.data = const [],
+    this.links = _defaultLinks,
+    this.meta = _defaultMeta,
+  });
+
+  factory SingerListResponse.fromJson(Map<String, dynamic> json) => _$SingerListResponseFromJson(json);
+
+  Map<String, dynamic> toJson() => _$SingerListResponseToJson(this);
 }
 
-class SingerListEntityData {
-  int? id;
-  String? nameScript;
-  String? smallImageUrl;
-  int? songsCount;
-  int? categoriesCount;
+@JsonSerializable()
+class SingerListResponseData {
+  int id;
+  String nameScript;
+  String smallImgUrl;
+  int songsCount;
+  int categoriesCount;
 
-  SingerListEntityData({this.id, this.nameScript, this.smallImageUrl, this.songsCount, this.categoriesCount});
+  SingerListResponseData({
+    this.id = 0,
+    this.nameScript = '- Not set -',
+    this.smallImgUrl = _defaultImgUrl,
+    this.songsCount = 0,
+    this.categoriesCount = 0,
+  });
 
-  SingerListEntityData.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    nameScript = json['name_script'];
-    smallImageUrl = json['small_img_url'];
-    songsCount = json['songs_count'];
-    categoriesCount = json['categories_count'];
-  }
+  factory SingerListResponseData.fromJson(Map<String, dynamic> json) => _$SingerListResponseDataFromJson(json);
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['name_script'] = nameScript;
-    data['small_img_url'] = smallImageUrl;
-    data['songs_count'] = songsCount;
-    data['categories_count'] = categoriesCount;
-    return data;
-  }
+  Map<String, dynamic> toJson() => _$SingerListResponseDataToJson(this);
 }

@@ -13,7 +13,7 @@ import 'package:supercharged/supercharged.dart';
 class _Model extends ChangeNotifier {
   bool loading = true;
   bool fetching = false;
-  late SongListEntity items;
+  late SongListResponse items;
   final controller = ScrollController();
   double titleOffsetX = 0;
 
@@ -41,10 +41,10 @@ class _Model extends ChangeNotifier {
     notifyListeners();
 
     final api = service<ApiService>();
-    final currentPage = items.meta?.currentPage ?? 1;
+    final currentPage = items.meta.currentPage;
     api.songs(page: currentPage + 1).then((value) {
       info(value.toJson());
-      items.data?.addAll(value.data ?? []);
+      items.data.addAll(value.data);
       items.meta = value.meta;
       items.links = value.links;
 
@@ -77,12 +77,12 @@ class HomeTabSongsView extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading(key: ValueKey(0));
 
-    final total = context.select((_Model v) => v.items.data?.length ?? 0);
+    final total = context.select((_Model v) => v.items.data.length);
     if (total <= 0) return const EmptyState('Мэдээлэл олдсонгүй');
 
     final items = context.select((_Model v) => v.items);
     final data = items.data;
-    if (data == null) return const EmptyState('Мэдээлэл олдсонгүй');
+    if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
     final titleOffsetX = context.select((_Model v) => v.titleOffsetX);
     return Stack(
@@ -100,7 +100,7 @@ class HomeTabSongsView extends StatelessWidget {
 
   _Model _v(BuildContext context) => context.read<_Model>();
 
-  Widget _renderGrid(BuildContext context, List<SongEntity> data, int total) {
+  Widget _renderGrid(BuildContext context, List<SongListResponseData> data, int total) {
     return Scrollbar(
       controller: _v(context).controller,
       child: LayoutBuilder(
@@ -117,11 +117,7 @@ class HomeTabSongsView extends StatelessWidget {
               childAspectRatio: 1,
             ),
             itemCount: total,
-            itemBuilder: (context, index) => _renderItem(
-              context,
-              data[index],
-              index,
-            ),
+            itemBuilder: (context, index) => _renderItem(context, data[index], index),
           );
         },
       ),
@@ -134,17 +130,14 @@ class HomeTabSongsView extends StatelessWidget {
       child: Align(
         child: MongolText(
           'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
-          style: Theme.of(context)
-              .textTheme
-              .displaySmall
-              ?.copyWith(fontFamily: 'MongolianScript', color: Colors.black),
+          style: Theme.of(context).textTheme.displaySmall?.copyWith(fontFamily: 'MongolianScript', color: Colors.black),
         ),
         alignment: Alignment.center,
       ),
     );
   }
 
-  Widget _renderItem(BuildContext context, SongEntity data, int index) {
+  Widget _renderItem(BuildContext context, SongListResponseData data, int index) {
     return Container(
       padding: const EdgeInsets.all(pagePaddingVal / 2),
       decoration: BoxDecoration(
@@ -162,10 +155,7 @@ class HomeTabSongsView extends StatelessWidget {
                 MongolText(
                   data.nameScript ?? '-',
                   overflow: TextOverflow.fade,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontFamily: 'MongolianScript'),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
                   maxLines: 1,
                 ),
                 w6(),
@@ -177,19 +167,16 @@ class HomeTabSongsView extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: data.singers
-                              ?.map(
-                                (e) => Expanded(
-                                  child: Image.network(
-                                    e.smallImageUrl ?? '',
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error,
-                                            stackTrace) =>
-                                        Container(color: Colors.grey.shade100),
-                                  ),
-                                ),
-                              )
-                              .toList() ??
-                          [],
+                          .map(
+                            (e) => Expanded(
+                              child: Image.network(
+                                e.smallImageUrl ?? '',
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey.shade100),
+                              ),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ),
                 ),
