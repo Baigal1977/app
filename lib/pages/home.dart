@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:karaoke/views/home/categories.dart';
 import 'package:karaoke/views/home/home.dart';
 import 'package:karaoke/views/home/saved.dart';
 import 'package:karaoke/views/home/singers.dart';
+import 'package:karaoke/views/home/song_types.dart';
 import 'package:karaoke/views/home/songs.dart';
 import 'package:provider/provider.dart';
 
@@ -48,7 +48,8 @@ class HomePage extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       children: const [
         HomeTabSectionView(),
-        HomeTabCategoriesView(),
+        //HomeTabCategoriesView(),
+        HomeTabSongTypesView(),
         HomeTabSingersView(),
         HomeTabSongsView(),
         HomeTabSavedView(),

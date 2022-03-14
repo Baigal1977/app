@@ -62,7 +62,6 @@ class HomeTabSectionView extends StatelessWidget {
 
   Widget _renderSection1(BuildContext context) {
     final items = context.select((_Model v) => v.response.songs.latest);
-    info(items);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),

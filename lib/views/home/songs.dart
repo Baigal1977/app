@@ -153,7 +153,7 @@ class HomeTabSongsView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 MongolText(
-                  data.nameScript ?? '-',
+                  data.nameScript,
                   overflow: TextOverflow.fade,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
                   maxLines: 1,
@@ -170,7 +170,7 @@ class HomeTabSongsView extends StatelessWidget {
                           .map(
                             (e) => Expanded(
                               child: Image.network(
-                                e.smallImageUrl ?? '',
+                                e.smallImageUrl,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey.shade100),
                               ),
