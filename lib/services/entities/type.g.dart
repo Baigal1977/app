@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'song_type.dart';
+part of 'type.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator

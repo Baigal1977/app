@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
+import 'package:karaoke/pages/type.dart';
 import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/song_type.dart';
+import 'package:karaoke/services/entities/type.dart';
 import 'package:karaoke/views/empty/empty_state.dart';
 import 'package:karaoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
@@ -28,8 +30,8 @@ class _Model extends ChangeNotifier {
   }
 }
 
-class HomeTabSongTypesView extends StatelessWidget {
-  const HomeTabSongTypesView({Key? key}) : super(key: key);
+class HomeTabTypesView extends StatelessWidget {
+  const HomeTabTypesView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +53,11 @@ class HomeTabSongTypesView extends StatelessWidget {
 
     final items = context.select((_Model v) => v.items);
     return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.start,
-      alignment: WrapAlignment.start,
-      runAlignment: WrapAlignment.start,
-      runSpacing: pagePaddingVal * 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.center,
+      runAlignment: WrapAlignment.center,
+      spacing: pagePaddingVal * 2,
+      runSpacing: pagePaddingVal * 3,
       children: items.data
           .asMap()
           .entries
@@ -66,26 +69,29 @@ class HomeTabSongTypesView extends StatelessWidget {
   }
 
   Widget _renderItem(BuildContext context, int index, TypeListResponseData data) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${index + 1}',
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontStyle: FontStyle.italic, fontWeight: FontWeight.w200),
-          ),
-          h12(),
-          MongolText(
-            data.name,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-          ),
-        ],
+    return GestureDetector(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              '${index + 1}',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontStyle: FontStyle.italic, fontWeight: FontWeight.w200),
+            ),
+            h12(),
+            MongolText(
+              data.name,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+            ),
+          ],
+        ),
       ),
+      onTap: () => push(context, TypePage(data)),
     );
   }
 }

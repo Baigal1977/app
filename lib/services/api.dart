@@ -1,31 +1,20 @@
-import 'dart:convert';
-
 import 'package:http/http.dart' as http;
 import 'package:karaoke/app.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/services/api/home.dart';
-import 'package:karaoke/services/entities/song.dart';
+import 'package:karaoke/services/api/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ApiService with ApiHomeMixin {
+class ApiService with ApiHomeMixin, ApiTypes {
   static String baseUrl = 'https://www.gerkaraoke.com/api/v1';
 
   ApiService() {
     if (MyApp.debug) {
-      baseUrl = 'https://e62d-66-181-187-239.ngrok.io/api/v1';
+      //baseUrl = 'https://9ef3-66-181-187-239.ngrok.io/api/v1';
     }
   }
 
   static Future<String?> get token => SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));
-
-  Future<SongListResponse> songs({int page = 1}) {
-    return get('/songs?page=1').then((response) {
-      return SongListResponse.fromJson(jsonDecode(response.body));
-    }).catchError((err) {
-      trackError(err);
-      return SongListResponse();
-    });
-  }
 
   static Future<http.Response> get(String url) {
     info('GET: ${ApiService.baseUrl}$url');

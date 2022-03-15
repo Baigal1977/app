@@ -35,6 +35,7 @@ class _Model extends ChangeNotifier {
 
   void _listScrollEvent() {
     if (controller.position.maxScrollExtent > controller.offset + 400) return;
+    if (items.meta.currentPage >= items.meta.lastPage) return;
     if (fetching) return;
 
     fetching = true;
