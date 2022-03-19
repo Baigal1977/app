@@ -7,7 +7,6 @@ import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/type.dart';
 import 'package:karaoke/views/empty/empty_state.dart';
 import 'package:karaoke/views/loading.dart';
-import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -49,49 +48,62 @@ class HomeTabTypesView extends StatelessWidget {
     if (loading) return const Loading(key: ValueKey(0));
 
     final total = context.select((_Model v) => v.items.data.length);
-    if (total <= 0) return const EmptyState('Мэдээлэл олдсонгүй');
+    if (total <= 5) return const EmptyState('Мэдээлэл олдсонгүй');
 
     final items = context.select((_Model v) => v.items);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      alignment: WrapAlignment.center,
-      runAlignment: WrapAlignment.center,
-      spacing: pagePaddingVal * 2,
-      runSpacing: pagePaddingVal * 3,
-      children: items.data
-          .asMap()
-          .entries
-          .map(
-            (e) => _renderItem(context, e.key, e.value),
-          )
-          .toList(),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _renderItem(context, 0, items.data[0]),
+            const SizedBox(height: pagePaddingVal),
+            _renderItem(context, 1, items.data[1]),
+            const SizedBox(height: pagePaddingVal * 2),
+          ],
+        ),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _renderItem(context, 2, items.data[2]),
+            const SizedBox(height: pagePaddingVal),
+            _renderItem(context, 3, items.data[3]),
+          ],
+        ),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(height: pagePaddingVal * 2),
+            _renderItem(context, 4, items.data[4]),
+            const SizedBox(height: pagePaddingVal),
+            _renderItem(context, 5, items.data[5]),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _renderItem(BuildContext context, int index, TypeListResponseData data) {
+    final w = MediaQuery.of(context).size.width / 3.5 - pagePaddingVal;
     return GestureDetector(
+      onTap: () => push(context, TypePage(data)),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              '${index + 1}',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontStyle: FontStyle.italic, fontWeight: FontWeight.w200),
-            ),
-            h12(),
-            MongolText(
-              data.name,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-            ),
-          ],
+        width: w,
+        height: w * 2,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+          image: DecorationImage(
+            image: NetworkImage(data.imageUrl),
+            fit: BoxFit.cover,
+          ),
         ),
       ),
-      onTap: () => push(context, TypePage(data)),
     );
   }
 }

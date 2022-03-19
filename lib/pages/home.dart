@@ -3,8 +3,8 @@ import 'package:heroicons/heroicons.dart';
 import 'package:karaoke/views/home/home.dart';
 import 'package:karaoke/views/home/saved.dart';
 import 'package:karaoke/views/home/singers.dart';
-import 'package:karaoke/views/home/types.dart';
 import 'package:karaoke/views/home/songs.dart';
+import 'package:karaoke/views/home/types.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {
@@ -37,6 +37,10 @@ class HomePage extends StatelessWidget {
         ),
         body: _renderBody(context),
         bottomNavigationBar: _renderBottomBar(context),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {},
+          child: const Icon(Icons.play_arrow),
+        ),
       ),
     );
   }
@@ -49,8 +53,8 @@ class HomePage extends StatelessWidget {
       children: const [
         HomeTabSectionView(),
         HomeTabTypesView(),
-        HomeTabSingersView(),
         HomeTabSongsView(),
+        HomeTabSingersView(),
         HomeTabSavedView(),
       ],
     );
@@ -65,8 +69,8 @@ class HomePage extends StatelessWidget {
       items: const [
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.home, solid: true), label: 'a'),
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: true), label: 'b'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: true), label: 'b'),
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicNote, solid: true), label: 'c'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: true), label: 'b'),
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: true), label: 'b'),
       ],
       onTap: (e) => _v(context).changeTab(e),

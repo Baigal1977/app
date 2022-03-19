@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:karaoke/components/cards/song.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/services.dart';
-import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/song.dart';
 import 'package:karaoke/views/empty/empty_state.dart';
 import 'package:karaoke/views/loading.dart';
-import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -15,7 +14,6 @@ class _Model extends ChangeNotifier {
   bool fetching = false;
   late SongListResponse items;
   final controller = ScrollController();
-  double titleOffsetX = 0;
 
   _Model() {
     loading = true;
@@ -30,7 +28,6 @@ class _Model extends ChangeNotifier {
     });
 
     controller.addListener(_listScrollEvent);
-    controller.addListener(_listScrollEventForTitle);
   }
 
   void _listScrollEvent() {
@@ -52,11 +49,6 @@ class _Model extends ChangeNotifier {
       fetching = false;
       notifyListeners();
     });
-  }
-
-  void _listScrollEventForTitle() {
-    titleOffsetX = controller.offset < 0 ? 0 : controller.offset;
-    notifyListeners();
   }
 }
 
@@ -85,18 +77,7 @@ class HomeTabSongsView extends StatelessWidget {
     final data = items.data;
     if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    final titleOffsetX = context.select((_Model v) => v.titleOffsetX);
-    return Stack(
-      children: [
-        Positioned.fill(child: _renderGrid(context, data, total)),
-        Positioned(
-          left: -titleOffsetX,
-          top: 0,
-          bottom: 0,
-          child: _renderTitle(context),
-        ),
-      ],
-    );
+    return _renderGrid(context, data, total);
   }
 
   _Model _v(BuildContext context) => context.read<_Model>();
@@ -107,96 +88,21 @@ class HomeTabSongsView extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           return GridView.builder(
-            padding: const EdgeInsets.only(left: pagePaddingVal * 4),
             controller: _v(context).controller,
             scrollDirection: Axis.horizontal,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              // crossAxisSpacing: pagePaddingVal,
-              // mainAxisSpacing: pagePaddingVal,
-              maxCrossAxisExtent: constraints.maxHeight / 3,
-              mainAxisExtent: constraints.maxWidth / 4,
+              maxCrossAxisExtent: constraints.maxHeight / 2,
+              mainAxisExtent: constraints.maxWidth / 5,
               childAspectRatio: 1,
             ),
             itemCount: total,
-            itemBuilder: (context, index) => _renderItem(context, data[index], index),
+            itemBuilder: (context, index) => SongListItemView(
+              imageUrl: data[index].singers.first.smallImageUrl,
+              name: data[index].nameScript,
+            ),
           );
         },
       ),
-    );
-  }
-
-  Widget _renderTitle(BuildContext context) {
-    return SizedBox(
-      width: pagePaddingVal * 4,
-      child: Align(
-        child: MongolText(
-          'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(fontFamily: 'MongolianScript', color: Colors.black),
-        ),
-        alignment: Alignment.center,
-      ),
-    );
-  }
-
-  Widget _renderItem(BuildContext context, SongListResponseData data, int index) {
-    return Container(
-      padding: const EdgeInsets.all(pagePaddingVal / 2),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey, width: 0.1),
-      ),
-      child: Column(
-        children: [
-          _renderOrderNumber(context, index + 1),
-          h6(),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MongolText(
-                  data.nameScript,
-                  overflow: TextOverflow.fade,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
-                  maxLines: 1,
-                ),
-                w6(),
-                Expanded(
-                  flex: 2,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: data.singers
-                          .map(
-                            (e) => Expanded(
-                              child: Image.network(
-                                e.smallImageUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey.shade100),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _renderOrderNumber(BuildContext context, int n) {
-    return Text(
-      '$n',
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontStyle: FontStyle.italic,
-            fontWeight: FontWeight.w200,
-            overflow: TextOverflow.fade,
-          ),
     );
   }
 }

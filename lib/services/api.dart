@@ -2,15 +2,16 @@ import 'package:http/http.dart' as http;
 import 'package:karaoke/app.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/services/api/home.dart';
+import 'package:karaoke/services/api/singers.dart';
 import 'package:karaoke/services/api/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ApiService with ApiHomeMixin, ApiTypes {
+class ApiService with ApiHomeMixin, ApiTypes, ApiSingers {
   static String baseUrl = 'https://www.gerkaraoke.com/api/v1';
 
   ApiService() {
     if (MyApp.debug) {
-      //baseUrl = 'https://9ef3-66-181-187-239.ngrok.io/api/v1';
+      //baseUrl = 'https://7dab-192-82-71-193.ngrok.io/api/v1';
     }
   }
 

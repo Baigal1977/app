@@ -1,5 +1,6 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/models/app.dart';
@@ -46,9 +47,10 @@ class MyApp extends StatelessWidget {
         title: 'Ger karaoke',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          primarySwatch: Colors.indigo,
-          backgroundColor: Colors.white,
-          scaffoldBackgroundColor: Colors.white,
+          brightness: Brightness.dark,
+          primarySwatch: Colors.deepPurple,
+          primaryColorLight: Colors.indigo,
+          primaryColorDark: Colors.black,
         ),
         home: const HomePage(),
         navigatorObservers: [
