@@ -12,7 +12,7 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs {
 
   ApiService() {
     if (MyApp.debug) {
-      baseUrl = 'https://0837-192-82-71-193.ngrok.io/api/v1';
+      //baseUrl = 'https://0837-192-82-71-193.ngrok.io/api/v1';
     }
   }
 

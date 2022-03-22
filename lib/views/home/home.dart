@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:karaoke/components/cards/image.dart';
-import 'package:karaoke/helpers/log.dart';
+import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
+import 'package:karaoke/pages/singer.dart';
+import 'package:karaoke/pages/song.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/home.dart';
 import 'package:karaoke/views/divider.dart';
@@ -73,11 +75,14 @@ class HomeTabSectionView extends StatelessWidget {
           _renderHeader('ᠰᠢᠨ᠎ᠡ', context),
           w24(),
           ...items
-              .map((e) => CardImageView(
-                    width: MediaQuery.of(context).size.width / 3,
-                    name: e.nameScript,
-                    singerName: e.singers.first.nameScript,
-                    imageUrl: e.singers.first.smallImageUrl,
+              .map((e) => GestureDetector(
+                    onTap: () => push(context, SongPage(e.id)),
+                    child: CardImageView(
+                      width: MediaQuery.of(context).size.width / 3,
+                      name: e.nameScript,
+                      singerName: e.singers.first.nameScript,
+                      imageUrl: e.singers.first.smallImageUrl,
+                    ),
                   ))
               .toList(),
         ],
@@ -97,11 +102,14 @@ class HomeTabSectionView extends StatelessWidget {
           _renderHeader('ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
           w24(),
           ...items
-              .map((e) => CardImageView(
-                    width: MediaQuery.of(context).size.width / 3,
-                    name: e.nameScript,
-                    singerName: e.singers.first.nameScript,
-                    imageUrl: e.singers.first.smallImageUrl,
+              .map((e) => GestureDetector(
+                    onTap: () => push(context, SongPage(e.id)),
+                    child: CardImageView(
+                      width: MediaQuery.of(context).size.width / 3,
+                      name: e.nameScript,
+                      singerName: e.singers.first.nameScript,
+                      imageUrl: e.singers.first.smallImageUrl,
+                    ),
                   ))
               .toList(),
         ],
@@ -121,10 +129,13 @@ class HomeTabSectionView extends StatelessWidget {
           _renderHeader('ᠬᠠᠮᠲᠤᠯᠢᠭ ᠳᠠᠭᠤᠴᠢᠳ', context),
           w24(),
           ...items
-              .map((e) => CardImageView(
-                    width: MediaQuery.of(context).size.width / 3,
-                    name: e.nameScript,
-                    imageUrl: e.singers.first.smallImageUrl,
+              .map((e) => GestureDetector(
+                    onTap: () => push(context, SingerPage(e.singers.first.id)),
+                    child: CardImageView(
+                      width: MediaQuery.of(context).size.width / 3,
+                      name: e.nameScript,
+                      imageUrl: e.singers.first.smallImageUrl,
+                    ),
                   ))
               .toList(),
         ],

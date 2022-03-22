@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/pages/song.dart';
 import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/singer/singer.dart';
 import 'package:karaoke/services/entities/singer/singer_detail.dart';
 import 'package:karaoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
@@ -36,28 +36,23 @@ class _Model extends ChangeNotifier {
 }
 
 class SingerPage extends StatelessWidget {
-  const SingerPage(this.data, {Key? key}) : super(key: key);
+  const SingerPage(this.id, {Key? key}) : super(key: key);
 
-  final SingerListResponseData data;
+  final int id;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
       body: ChangeNotifierProvider(
-        create: (_) => _Model(data.id),
-        builder: (context, _) => Column(
-          children: [
-            _renderHeader(context),
-            _renderNavigation(context),
-            _renderBody(context),
-          ],
-        ),
+        create: (_) => _Model(id),
+        builder: (context, _) => _renderBody(context),
       ),
     );
   }
 
   Widget _renderHeader(BuildContext context) {
+    final singerData = context.select((_Model v) => v.singerData);
     return AspectRatio(
       aspectRatio: 2 / 1,
       child: Stack(
@@ -65,7 +60,7 @@ class SingerPage extends StatelessWidget {
           Positioned.fill(
             child: ColorFiltered(
               colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
-              child: BlurHash(hash: data.smallImgBlurHash),
+              child: BlurHash(hash: singerData.data.blurHash.big),
             ),
           ),
           Align(
@@ -75,7 +70,7 @@ class SingerPage extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                 image: DecorationImage(
-                  image: NetworkImage(data.smallImgUrl),
+                  image: NetworkImage(singerData.data.images.big),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -97,7 +92,7 @@ class SingerPage extends StatelessWidget {
   }
 
   Widget _renderItem(BuildContext context, SingerDetailResponseDataSongs data, int index) {
-    return GestureDetector(
+    return InkWell(
       onTap: () => push(context, SongPage(data.id)),
       child: Padding(
         padding: pagePadding(context),
@@ -123,7 +118,7 @@ class SingerPage extends StatelessWidget {
     );
   }
 
-  Widget _renderBody(BuildContext context) {
+  Widget _renderContent(BuildContext context) {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Expanded(child: Loading());
 
@@ -177,6 +172,7 @@ class SingerPage extends StatelessWidget {
   }
 
   Widget _renderInfo(BuildContext context) {
+    final data = context.select((_Model v) => v.singerData);
     return Padding(
       padding: pagePadding(context),
       child: Row(
@@ -191,13 +187,26 @@ class SingerPage extends StatelessWidget {
           ),
           w12(),
           MongolText(
-            data.nameScript,
+            data.data.name,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontFamily: 'MongolianScript',
                 ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _renderBody(BuildContext context) {
+    final loading = context.select((_Model v) => v.loading);
+    if (loading) return const Loading();
+
+    return Column(
+      children: [
+        _renderHeader(context),
+        _renderNavigation(context),
+        _renderContent(context),
+      ],
     );
   }
 }

@@ -72,7 +72,12 @@ class SongPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        MongolText(data.data.name),
+                        MongolText(
+                          data.data.name,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontFamily: 'MongolianScript',
+                              ),
+                        ),
                         w24(),
                         Container(
                           width: w,
@@ -95,7 +100,12 @@ class SongPage extends StatelessWidget {
                           ),
                         ),
                         w24(),
-                        MongolText(data.data.singers.first.nameScript),
+                        MongolText(
+                          data.data.singers.first.nameScript,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontFamily: 'MongolianScript',
+                              ),
+                        ),
                       ],
                     ),
                   ],
