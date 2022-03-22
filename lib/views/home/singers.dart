@@ -101,7 +101,7 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderItem(BuildContext context, SingerListResponseData data, int index) {
-    return GestureDetector(
+    return InkWell(
       onTap: () => push(context, SingerPage(data)),
       child: Container(
         padding: const EdgeInsets.all(pagePaddingVal / 2),

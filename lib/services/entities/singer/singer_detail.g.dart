@@ -30,6 +30,10 @@ SingerDetailResponseData _$SingerDetailResponseDataFromJson(
           ? _defaultImagesData
           : SingerDetailResponseDataImages.fromJson(
               json['images'] as Map<String, dynamic>),
+      blurHash: json['blur_hash'] == null
+          ? _defaultBlurHashData
+          : SingerDetailResponseDataBlurHash.fromJson(
+              json['blur_hash'] as Map<String, dynamic>),
       songs: (json['songs'] as List<dynamic>?)
               ?.map((e) => SingerDetailResponseDataSongs.fromJson(
                   e as Map<String, dynamic>))
@@ -43,6 +47,7 @@ Map<String, dynamic> _$SingerDetailResponseDataToJson(
     <String, dynamic>{
       'id': instance.id,
       'images': instance.images,
+      'blur_hash': instance.blurHash,
       'name': instance.name,
       'songs_count': instance.songsCount,
       'songs': instance.songs,
@@ -57,6 +62,20 @@ SingerDetailResponseDataImages _$SingerDetailResponseDataImagesFromJson(
 
 Map<String, dynamic> _$SingerDetailResponseDataImagesToJson(
         SingerDetailResponseDataImages instance) =>
+    <String, dynamic>{
+      'small': instance.small,
+      'big': instance.big,
+    };
+
+SingerDetailResponseDataBlurHash _$SingerDetailResponseDataBlurHashFromJson(
+        Map<String, dynamic> json) =>
+    SingerDetailResponseDataBlurHash(
+      small: json['small'] as String? ?? _defaultBlurHash,
+      big: json['big'] as String? ?? _defaultBlurHash,
+    );
+
+Map<String, dynamic> _$SingerDetailResponseDataBlurHashToJson(
+        SingerDetailResponseDataBlurHash instance) =>
     <String, dynamic>{
       'small': instance.small,
       'big': instance.big,

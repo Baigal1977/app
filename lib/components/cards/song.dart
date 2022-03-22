@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/ui.dart';
+import 'package:karaoke/pages/song.dart';
 import 'package:mongol/mongol.dart';
 
 class SongListItemView extends StatelessWidget {
   const SongListItemView({
+    required this.id,
     required this.imageUrl,
     required this.name,
     Key? key,
   }) : super(key: key);
 
+  final int id;
   final String imageUrl;
   final String name;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      //onTap: () => push(context, SingerPage(data)),
+    return InkWell(
+      onTap: () => push(context, SongPage(id)),
       child: Container(
         padding: const EdgeInsets.all(pagePaddingVal / 2),
         decoration: BoxDecoration(

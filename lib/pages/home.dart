@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:karaoke/views/divider.dart';
 import 'package:karaoke/views/home/home.dart';
 import 'package:karaoke/views/home/saved.dart';
 import 'package:karaoke/views/home/singers.dart';

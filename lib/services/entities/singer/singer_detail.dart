@@ -5,8 +5,11 @@ part 'singer_detail.g.dart';
 const _defaultImgUrl = 'https://images.unsplash.com/photo-1646963834394-ecf3696d3de8?ixlib=rb-1.2.1&'
     'ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80';
 
+const _defaultBlurHash = 'LUL;srD%~qt7%iRj%Mof~WxuD%of';
+
 const _defaultData = SingerDetailResponseData();
 const _defaultImagesData = SingerDetailResponseDataImages();
+const _defaultBlurHashData = SingerDetailResponseDataBlurHash();
 
 @JsonSerializable()
 class SingerDetailResponse {
@@ -25,6 +28,7 @@ class SingerDetailResponse {
 class SingerDetailResponseData {
   final int id;
   final SingerDetailResponseDataImages images;
+  final SingerDetailResponseDataBlurHash blurHash;
   final String name;
   final int songsCount;
   final List<SingerDetailResponseDataSongs> songs;
@@ -33,6 +37,7 @@ class SingerDetailResponseData {
     this.id = 0,
     this.name = '- Not set -',
     this.images = _defaultImagesData,
+    this.blurHash = _defaultBlurHashData,
     this.songs = const [],
     this.songsCount = 0,
   });
@@ -56,6 +61,22 @@ class SingerDetailResponseDataImages {
       _$SingerDetailResponseDataImagesFromJson(json);
 
   Map<String, dynamic> toJson() => _$SingerDetailResponseDataImagesToJson(this);
+}
+
+@JsonSerializable()
+class SingerDetailResponseDataBlurHash {
+  final String small;
+  final String big;
+
+  const SingerDetailResponseDataBlurHash({
+    this.small = _defaultBlurHash,
+    this.big = _defaultBlurHash,
+  });
+
+  factory SingerDetailResponseDataBlurHash.fromJson(Map<String, dynamic> json) =>
+      _$SingerDetailResponseDataBlurHashFromJson(json);
+
+  Map<String, dynamic> toJson() => _$SingerDetailResponseDataBlurHashToJson(this);
 }
 
 @JsonSerializable()

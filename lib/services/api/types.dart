@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/song.dart';
+import 'package:karaoke/services/entities/song/song.dart';
 import 'package:karaoke/services/entities/type.dart';
 
 mixin ApiTypes {

@@ -1,0 +1,50 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'song_detail.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+SongDetailResponse _$SongDetailResponseFromJson(Map<String, dynamic> json) =>
+    SongDetailResponse(
+      data: json['data'] == null
+          ? _defaultData
+          : SongDetailResponseData.fromJson(
+              json['data'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$SongDetailResponseToJson(SongDetailResponse instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+    };
+
+SongDetailResponseData _$SongDetailResponseDataFromJson(
+        Map<String, dynamic> json) =>
+    SongDetailResponseData(
+      id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '- Not set -',
+      viewCount: json['view_count'] as int? ?? 0,
+      lyrics: json['lyrics'] as String?,
+      singers: (json['singers'] as List<dynamic>?)
+              ?.map((e) =>
+                  SingerListResponseData.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      types: (json['types'] as List<dynamic>?)
+              ?.map((e) =>
+                  TypeListResponseData.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$SongDetailResponseDataToJson(
+        SongDetailResponseData instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'view_count': instance.viewCount,
+      'lyrics': instance.lyrics,
+      'singers': instance.singers,
+      'types': instance.types,
+    };

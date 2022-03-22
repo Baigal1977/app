@@ -3,7 +3,7 @@ import 'package:karaoke/components/cards/song.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/song.dart';
+import 'package:karaoke/services/entities/song/song.dart';
 import 'package:karaoke/services/entities/type.dart';
 import 'package:karaoke/views/empty/empty_state.dart';
 import 'package:karaoke/views/loading.dart';
@@ -103,6 +103,7 @@ class TypePage extends StatelessWidget {
             ),
             itemCount: total,
             itemBuilder: (context, index) => SongListItemView(
+              id: data[index].id,
               imageUrl: data[index].singers.first.smallImageUrl,
               name: data[index].nameScript,
             ),

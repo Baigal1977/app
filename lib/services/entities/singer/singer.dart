@@ -6,6 +6,8 @@ part 'singer.g.dart';
 const _defaultImgUrl = 'https://images.unsplash.com/photo-1646963834394-ecf3696d3de8?ixlib=rb-1.2.1&'
     'ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80';
 
+const _defaultBlurHash = 'LUL;srD%~qt7%iRj%Mof~WxuD%of';
+
 const _defaultLinks = ResponseLinks();
 const _defaultMeta = ResponseMeta();
 
@@ -31,12 +33,18 @@ class SingerListResponseData {
   int id;
   String nameScript;
   String smallImgUrl;
+  String smallImgBlurHash;
+  String bigImgUrl;
+  String bigImgBlurHash;
   int songsCount;
 
   SingerListResponseData({
     this.id = 0,
     this.nameScript = '- Not set -',
     this.smallImgUrl = _defaultImgUrl,
+    this.smallImgBlurHash = _defaultBlurHash,
+    this.bigImgUrl = _defaultImgUrl,
+    this.bigImgBlurHash = _defaultBlurHash,
     this.songsCount = 0,
   });
 

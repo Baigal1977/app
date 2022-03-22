@@ -1,0 +1,43 @@
+import 'package:json_annotation/json_annotation.dart';
+import 'package:karaoke/services/entities/singer/singer.dart';
+import 'package:karaoke/services/entities/type.dart';
+
+part 'song_detail.g.dart';
+
+const _defaultData = SongDetailResponseData();
+
+@JsonSerializable()
+class SongDetailResponse {
+  final SongDetailResponseData data;
+
+  SongDetailResponse({
+    this.data = _defaultData,
+  });
+
+  factory SongDetailResponse.fromJson(Map<String, dynamic> json) => _$SongDetailResponseFromJson(json);
+
+  Map<String, dynamic> toJson() => _$SongDetailResponseToJson(this);
+}
+
+@JsonSerializable()
+class SongDetailResponseData {
+  final int id;
+  final String name;
+  final int viewCount;
+  final String? lyrics;
+  final List<SingerListResponseData> singers;
+  final List<TypeListResponseData> types;
+
+  const SongDetailResponseData({
+    this.id = 0,
+    this.name = '- Not set -',
+    this.viewCount = 0,
+    this.lyrics,
+    this.singers = const [],
+    this.types = const [],
+  });
+
+  factory SongDetailResponseData.fromJson(Map<String, dynamic> json) => _$SongDetailResponseDataFromJson(json);
+
+  Map<String, dynamic> toJson() => _$SongDetailResponseDataToJson(this);
+}

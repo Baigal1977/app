@@ -6,6 +6,7 @@ import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/home.dart';
+import 'package:karaoke/views/divider.dart';
 import 'package:karaoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
@@ -46,13 +47,13 @@ class HomeTabSectionView extends StatelessWidget {
         children: <Widget>[
           h24(),
           _renderSlider(context),
-          h48(),
+          const DividerView(),
           _renderSection1(context),
-          h48(),
+          const DividerView(),
           _renderSection2(context),
-          h48(),
+          const DividerView(),
           _renderSection3(context),
-          h48(),
+          const DividerView(),
           _renderSlider(context),
           h24(),
         ],
