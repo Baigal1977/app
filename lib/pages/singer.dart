@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
@@ -73,6 +72,14 @@ class SingerPage extends StatelessWidget {
                   image: NetworkImage(singerData.data.images.big),
                   fit: BoxFit.cover,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    offset: const Offset(0, 2),
+                    color: Colors.black.withOpacity(0.1),
+                    spreadRadius: 2,
+                    blurRadius: 2,
+                  ),
+                ],
               ),
             ),
             alignment: Alignment.center,

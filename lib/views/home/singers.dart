@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
@@ -104,7 +105,7 @@ class HomeTabSingersView extends StatelessWidget {
     return InkWell(
       onTap: () => push(context, SingerPage(data.id)),
       child: Container(
-        padding: const EdgeInsets.all(pagePaddingVal / 2),
+        padding: const EdgeInsets.all(pagePaddingVal),
         decoration: BoxDecoration(
           border: Border.all(color: Colors.grey.shade300, width: 0.1),
         ),
@@ -114,14 +115,16 @@ class HomeTabSingersView extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 2 / 3,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-                  image: DecorationImage(
-                    image: NetworkImage(data.smallImgUrl),
-                    fit: BoxFit.cover,
-                  ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: BlurHash(hash: data.bigImgBlurHash)),
+                    Align(
+                      child: Image.network(data.smallImgUrl),
+                      alignment: Alignment.center,
+                    ),
+                  ],
                 ),
               ),
             ),
