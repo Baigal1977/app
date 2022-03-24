@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
@@ -90,18 +91,27 @@ class HomeTabTypesView extends StatelessWidget {
 
   Widget _renderItem(BuildContext context, int index, TypeListResponseData data) {
     final w = MediaQuery.of(context).size.width / 3.5 - pagePaddingVal;
-    return GestureDetector(
-      onTap: () => push(context, TypePage(data)),
-      child: Container(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+      child: SizedBox(
         width: w,
         height: w * 2,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-          image: DecorationImage(
-            image: NetworkImage(data.imageUrl),
-            fit: BoxFit.cover,
-          ),
+        child: Stack(
+          children: [
+            BlurHash(hash: data.imageBlurHash),
+            Align(
+              alignment: Alignment.center,
+              child: Image.network(data.imageUrl),
+            ),
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => push(context, TypePage(data)),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

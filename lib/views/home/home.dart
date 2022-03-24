@@ -157,7 +157,7 @@ class HomeTabSectionView extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
         decoration: BoxDecoration(
-          color: Colors.grey.shade100,
+          color: Colors.grey.withOpacity(0.1),
           borderRadius: BorderRadius.circular(pagePaddingVal / 2),
         ),
         child: ClipRRect(
