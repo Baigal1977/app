@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
@@ -30,7 +31,7 @@ class _Model extends ChangeNotifier {
   }
 
   void _listScrollEvent() {
-    if (controller.position.maxScrollExtent > controller.offset + 400) return;
+    if (controller.position.maxScrollExtent > controller.offset + 200) return;
     if (items.meta.currentPage >= items.meta.lastPage) return;
     if (fetching) return;
 
@@ -40,12 +41,14 @@ class _Model extends ChangeNotifier {
     final api = service<ApiService>();
     final currentPage = items.meta.currentPage;
     api.singers(page: currentPage + 1).then((value) {
+      info(value.data.length);
       final itemsToAdd = value.data;
       if (itemsToAdd.isNotEmpty) {
         items.data.addAll(value.data);
         items.meta = value.meta;
         items.links = value.links;
       }
+      info(items.data.length);
 
       fetching = false;
       notifyListeners();
