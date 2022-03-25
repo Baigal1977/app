@@ -33,6 +33,8 @@ HomeSinger _$HomeSingerFromJson(Map<String, dynamic> json) => HomeSinger(
       id: json['id'] as int? ?? 0,
       nameScript: json['name_script'] as String? ?? '',
       smallImageUrl: json['small_img_url'] as String? ?? _defaultImgUrl,
+      smallImageBlurHash:
+          json['small_img_blur_hash'] as String? ?? _defaultBlurHash,
       songsCount: json['songs_count'] as int? ?? 0,
     );
 
@@ -41,6 +43,7 @@ Map<String, dynamic> _$HomeSingerToJson(HomeSinger instance) =>
       'id': instance.id,
       'name_script': instance.nameScript,
       'small_img_url': instance.smallImageUrl,
+      'small_img_blur_hash': instance.smallImageBlurHash,
       'songs_count': instance.songsCount,
     };
 

@@ -5,6 +5,8 @@ part 'home.g.dart';
 const _defaultImgUrl =
     'https://images.unsplash.com/photo-1646963834394-ecf3696d3de8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80';
 
+const _defaultBlurHash = 'LUL;srD%~qt7%iRj%Mof~WxuD%of';
+
 @JsonSerializable()
 class HomeResponse {
   String name;
@@ -31,12 +33,17 @@ class HomeSinger {
 
   @JsonKey(name: 'small_img_url')
   final String smallImageUrl;
+
+  @JsonKey(name: 'small_img_blur_hash')
+  final String smallImageBlurHash;
+
   final int songsCount;
 
   HomeSinger({
     this.id = 0,
     this.nameScript = '',
     this.smallImageUrl = _defaultImgUrl,
+    this.smallImageBlurHash = _defaultBlurHash,
     this.songsCount = 0,
   });
 
