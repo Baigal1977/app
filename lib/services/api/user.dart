@@ -7,4 +7,13 @@ mixin ApiUser {
       return response;
     });
   }
+
+  Future<Response> login(String username, String password) {
+    return ApiService.post('/login', body: {
+      'username': username,
+      'password': password,
+    }).then((response) {
+      return response;
+    });
+  }
 }

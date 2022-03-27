@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:karaoke/app.dart';
 import 'package:karaoke/helpers/log.dart';
@@ -27,11 +29,12 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
     );
   }
 
-  static Future<http.Response> post(String url) {
+  static Future<http.Response> post(String url, {Map? body}) {
     info('POST: ${ApiService.baseUrl}$url');
     return http.post(
       Uri.parse('${ApiService.baseUrl}$url'),
       headers: {'accept': 'application/json'},
+      body: jsonEncode(body),
     );
   }
 }

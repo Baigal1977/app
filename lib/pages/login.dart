@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:http/http.dart';
 import 'package:karaoke/helpers/navigation.dart';
+import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/pages/register.dart';
+import 'package:karaoke/services/api.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
+import 'package:simple_animations/simple_animations.dart';
+import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   String username = '', password = '';
 
+  bool loading = false;
+
   bool get isReady => username.isNotEmpty && password.isNotEmpty;
 
-  void login() {}
+  Future<Response> login() {
+    loading = true;
+    notifyListeners();
+
+    final api = service<ApiService>();
+    return api.login(username, password).whenComplete(() {
+      loading = false;
+      notifyListeners();
+    });
+  }
 
   void setUsername(String e) {
     username = e;
@@ -66,8 +82,10 @@ class LoginPage extends StatelessWidget {
   }
 
   Widget _renderButtonLogin(BuildContext context) {
-    return TextButton(
-      onPressed: context.select((_Model v) => v.isReady) ? () => _v(context).login() : null,
+    final ready = context.select((_Model v) => v.isReady);
+    final loading = context.select((_Model v) => v.loading);
+    final button = TextButton(
+      onPressed: (ready && !loading) ? () => _v(context).login() : null,
       child: Column(
         children: [
           HeroIcon(
@@ -83,6 +101,14 @@ class LoginPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    if (!loading) return button;
+    return LoopAnimation<double>(
+      tween: 0.1.tweenTo(0.5),
+      duration: 1.seconds,
+      builder: (context, child, value) => Opacity(opacity: value, child: child),
+      child: button,
     );
   }
 
