@@ -5,14 +5,15 @@ import 'package:karaoke/services/api/home.dart';
 import 'package:karaoke/services/api/singers.dart';
 import 'package:karaoke/services/api/songs.dart';
 import 'package:karaoke/services/api/types.dart';
+import 'package:karaoke/services/api/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs {
+class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
   static String baseUrl = 'https://www.gerkaraoke.com/api/v1';
 
   ApiService() {
     if (MyApp.debug) {
-      //baseUrl = 'https://0837-192-82-71-193.ngrok.io/api/v1';
+      baseUrl = 'https://7703-192-82-71-193.ngrok.io/api/v1';
     }
   }
 
@@ -21,6 +22,14 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs {
   static Future<http.Response> get(String url) {
     info('GET: ${ApiService.baseUrl}$url');
     return http.get(
+      Uri.parse('${ApiService.baseUrl}$url'),
+      headers: {'accept': 'application/json'},
+    );
+  }
+
+  static Future<http.Response> post(String url) {
+    info('POST: ${ApiService.baseUrl}$url');
+    return http.post(
       Uri.parse('${ApiService.baseUrl}$url'),
       headers: {'accept': 'application/json'},
     );
