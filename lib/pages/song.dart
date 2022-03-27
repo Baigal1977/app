@@ -3,6 +3,7 @@ import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
+import 'package:karaoke/models/app.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/song/song_detail.dart';
 import 'package:karaoke/views/loading.dart';
@@ -122,9 +123,14 @@ class SongPage extends StatelessWidget {
               runSpacing: pagePaddingVal,
               spacing: pagePaddingVal,
               children: [
-                _renderButton(context, 'ᠲᠣᠭᠯᠠᠭᠤᠯᠬᠤ', HeroIcons.play),
-                _renderButton(context, 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ', HeroIcons.heart),
-                _renderButton(context, 'ᠵᠢᠭᠰᠠᠭᠠᠯ ᠳᠤ ᠨᠡᠮᠡᠬᠦ', HeroIcons.plus),
+                _renderButton(context, 'ᠲᠣᠭᠯᠠᠭᠤᠯᠬᠤ', HeroIcons.play, () => {}),
+                _renderButton(context, 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ', HeroIcons.heart, () => {}),
+                _renderButton(
+                  context,
+                  'ᠵᠢᠭᠰᠠᠭᠠᠯ ᠳᠤ ᠨᠡᠮᠡᠬᠦ',
+                  HeroIcons.plus,
+                  () => context.read<AppModel>().add(data.data),
+                ),
               ],
             ),
           ),
@@ -134,9 +140,9 @@ class SongPage extends StatelessWidget {
     return const Loading();
   }
 
-  Widget _renderButton(BuildContext context, String label, HeroIcons iconData) {
+  Widget _renderButton(BuildContext context, String label, HeroIcons iconData, Function() onPressed) {
     return TextButton(
-      onPressed: () {},
+      onPressed: onPressed,
       child: Column(
         children: [
           h12(),

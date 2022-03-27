@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:karaoke/views/divider.dart';
+import 'package:karaoke/models/app.dart';
 import 'package:karaoke/views/home/home.dart';
 import 'package:karaoke/views/home/saved.dart';
 import 'package:karaoke/views/home/singers.dart';
@@ -38,10 +38,7 @@ class HomePage extends StatelessWidget {
         ),
         body: _renderBody(context),
         bottomNavigationBar: _renderBottomBar(context),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {},
-          child: const Icon(Icons.play_arrow),
-        ),
+        floatingActionButton: _renderFloatingActionButton(context),
       ),
     );
   }
@@ -79,4 +76,14 @@ class HomePage extends StatelessWidget {
   }
 
   _Model _v(BuildContext context) => context.read<_Model>();
+
+  Widget? _renderFloatingActionButton(BuildContext context) {
+    final isEmpty = context.select((AppModel v) => v.songs.isEmpty);
+    if (isEmpty) return null;
+
+    return FloatingActionButton(
+      onPressed: () {},
+      child: const Icon(Icons.play_arrow),
+    );
+  }
 }
