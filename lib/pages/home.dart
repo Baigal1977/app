@@ -8,17 +8,7 @@ import 'package:karaoke/views/home/songs.dart';
 import 'package:karaoke/views/home/types.dart';
 import 'package:provider/provider.dart';
 
-class _Model extends ChangeNotifier {
-  int tabIdx = 0;
-  var pageController = PageController(keepPage: true);
-
-  void changeTab(int e) {
-    pageController.jumpToPage(e);
-
-    tabIdx = e;
-    notifyListeners();
-  }
-}
+class _Model extends ChangeNotifier {}
 
 class HomePage extends StatelessWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -44,10 +34,8 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return PageView(
-      onPageChanged: (e) => _v(context).changeTab(e),
-      controller: _v(context).pageController,
-      physics: const NeverScrollableScrollPhysics(),
+    return IndexedStack(
+      index: context.select((AppModel v) => v.tabIdx),
       children: const [
         HomeTabSectionView(),
         HomeTabTypesView(),
@@ -63,7 +51,7 @@ class HomePage extends StatelessWidget {
       type: BottomNavigationBarType.fixed,
       showSelectedLabels: false,
       showUnselectedLabels: false,
-      currentIndex: context.select((_Model v) => v.tabIdx),
+      currentIndex: context.select((AppModel v) => v.tabIdx),
       items: const [
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.home, solid: true), label: 'a'),
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: true), label: 'b'),
@@ -71,7 +59,7 @@ class HomePage extends StatelessWidget {
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: true), label: 'b'),
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: true), label: 'b'),
       ],
-      onTap: (e) => _v(context).changeTab(e),
+      onTap: (e) => context.read<AppModel>().changeTab(e),
     );
   }
 

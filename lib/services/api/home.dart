@@ -10,7 +10,8 @@ mixin ApiHome {
     return ApiService.get('').then((response) {
       return HomeResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
-      trackError(err);
+      info(err);
+      //trackError(err);
       return HomeResponse.fromJson({});
     });
   }

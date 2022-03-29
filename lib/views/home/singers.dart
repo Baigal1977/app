@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:karaoke/components/blurhash_image.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
@@ -118,17 +118,9 @@ class HomeTabSingersView extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 2 / 3,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: BlurHash(hash: data.bigImgBlurHash)),
-                    Align(
-                      child: Image.network(data.smallImgUrl),
-                      alignment: Alignment.center,
-                    ),
-                  ],
-                ),
+              child: BlurHashImageView(
+                hash: data.bigImgBlurHash,
+                url: data.bigImgUrl,
               ),
             ),
             w6(),

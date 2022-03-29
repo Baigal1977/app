@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:karaoke/components/blurhash_image.dart';
 import 'package:karaoke/components/cards/image.dart';
+import 'package:karaoke/components/slider.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
+import 'package:karaoke/models/app.dart';
 import 'package:karaoke/pages/singer.dart';
 import 'package:karaoke/pages/song.dart';
 import 'package:karaoke/services/api.dart';
@@ -50,13 +52,13 @@ class HomeTabSectionView extends StatelessWidget {
           h24(),
           _renderSlider(context),
           const DividerView(),
+          _renderMenu(context),
+          const DividerView(),
           _renderSection1(context),
           const DividerView(),
           _renderSection2(context),
           const DividerView(),
           _renderSection3(context),
-          const DividerView(),
-          _renderSlider(context),
           h24(),
         ],
       ),
@@ -155,32 +157,87 @@ class HomeTabSectionView extends StatelessWidget {
 
   Widget _renderSlider(BuildContext context) {
     final response = context.select((_Model v) => v.response);
-    return AspectRatio(
-      aspectRatio: 2,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
-        decoration: BoxDecoration(
-          color: Colors.grey.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(pagePaddingVal / 2),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(pagePaddingVal / 2),
-          child: PageView.builder(
-            itemBuilder: (context, index) => Image.network(
-              response.sliders[index],
-              fit: BoxFit.cover,
-              loadingBuilder: (context, child, event) {
-                if (event == null) return child;
-                return SpinKitChasingDots(
-                  color: Colors.grey.withOpacity(0.8),
-                  size: 24,
-                );
-              },
-              errorBuilder: (context, err, stackTrace) => Container(),
+    return ImageSliderView(images: response.sliders);
+  }
+
+  Widget _renderMenu(BuildContext context) {
+    final response = context.select((_Model v) => v.response);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+      child: Row(
+        children: [
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: BlurHashImageView(
+                hash: response.menus.songs.hash,
+                url: response.menus.songs.image,
+                onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSongs),
+              ),
             ),
-            itemCount: response.sliders.length,
           ),
-        ),
+          w12(),
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: BlurHashImageView(
+                            hash: response.menus.singers.hash,
+                            url: response.menus.singers.image,
+                            onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSingers),
+                          ),
+                        ),
+                      ),
+                      w12(),
+                      Expanded(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: BlurHashImageView(
+                            hash: response.menus.saved.hash,
+                            url: response.menus.saved.image,
+                            onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSaved),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  h12(),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: BlurHashImageView(
+                            hash: response.menus.types.hash,
+                            url: response.menus.types.image,
+                            onPressed: () => context.read<AppModel>().changeTab(AppModel.tabTypes),
+                          ),
+                        ),
+                      ),
+                      w12(),
+                      Expanded(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: BlurHashImageView(
+                            hash: response.menus.products.hash,
+                            url: response.menus.products.image,
+                            //onPressed: () => context.read<AppModel>().changeTab(AppModel.tabProducts),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

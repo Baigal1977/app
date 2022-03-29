@@ -7,16 +7,22 @@ const _defaultImgUrl =
 
 const _defaultBlurHash = 'LUL;srD%~qt7%iRj%Mof~WxuD%of';
 
+const _defaultHomeMenuItem = HomeMenuItem();
+
+const _defaultHomeMenu = HomeMenu();
+
 @JsonSerializable()
 class HomeResponse {
   String name;
-  List<String> sliders;
+  List<HomeSlider> sliders;
+  HomeMenu menus;
   HomeSongs songs;
   List<HomeSinger> singers;
 
   HomeResponse({
     this.name = 'GerKaraoke',
     this.sliders = const [],
+    this.menus = _defaultHomeMenu,
     this.songs = const HomeSongs(),
     this.singers = const [],
   });
@@ -24,6 +30,57 @@ class HomeResponse {
   factory HomeResponse.fromJson(Map<String, dynamic> json) => _$HomeResponseFromJson(json);
 
   Map<String, dynamic> toJson() => _$HomeResponseToJson(this);
+}
+
+@JsonSerializable()
+class HomeMenuItem {
+  final String hash;
+  final String image;
+
+  const HomeMenuItem({
+    this.hash = _defaultBlurHash,
+    this.image = _defaultImgUrl,
+  });
+
+  factory HomeMenuItem.fromJson(Map<String, dynamic> json) => _$HomeMenuItemFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HomeMenuItemToJson(this);
+}
+
+@JsonSerializable()
+class HomeMenu {
+  final HomeMenuItem saved;
+  final HomeMenuItem songs;
+  final HomeMenuItem types;
+  final HomeMenuItem singers;
+  final HomeMenuItem products;
+
+  const HomeMenu({
+    this.saved = _defaultHomeMenuItem,
+    this.songs = _defaultHomeMenuItem,
+    this.types = _defaultHomeMenuItem,
+    this.singers = _defaultHomeMenuItem,
+    this.products = _defaultHomeMenuItem,
+  });
+
+  factory HomeMenu.fromJson(Map<String, dynamic> json) => _$HomeMenuFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HomeMenuToJson(this);
+}
+
+@JsonSerializable()
+class HomeSlider {
+  final String hash;
+  final String url;
+
+  HomeSlider({
+    this.hash = _defaultBlurHash,
+    this.url = _defaultImgUrl,
+  });
+
+  factory HomeSlider.fromJson(Map<String, dynamic> json) => _$HomeSliderFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HomeSliderToJson(this);
 }
 
 @JsonSerializable()

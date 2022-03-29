@@ -9,9 +9,12 @@ part of 'home.dart';
 HomeResponse _$HomeResponseFromJson(Map<String, dynamic> json) => HomeResponse(
       name: json['name'] as String? ?? 'GerKaraoke',
       sliders: (json['sliders'] as List<dynamic>?)
-              ?.map((e) => e as String)
+              ?.map((e) => HomeSlider.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      menus: json['menus'] == null
+          ? _defaultHomeMenu
+          : HomeMenu.fromJson(json['menus'] as Map<String, dynamic>),
       songs: json['songs'] == null
           ? const HomeSongs()
           : HomeSongs.fromJson(json['songs'] as Map<String, dynamic>),
@@ -25,8 +28,57 @@ Map<String, dynamic> _$HomeResponseToJson(HomeResponse instance) =>
     <String, dynamic>{
       'name': instance.name,
       'sliders': instance.sliders,
+      'menus': instance.menus,
       'songs': instance.songs,
       'singers': instance.singers,
+    };
+
+HomeMenuItem _$HomeMenuItemFromJson(Map<String, dynamic> json) => HomeMenuItem(
+      hash: json['hash'] as String? ?? _defaultBlurHash,
+      image: json['image'] as String? ?? _defaultImgUrl,
+    );
+
+Map<String, dynamic> _$HomeMenuItemToJson(HomeMenuItem instance) =>
+    <String, dynamic>{
+      'hash': instance.hash,
+      'image': instance.image,
+    };
+
+HomeMenu _$HomeMenuFromJson(Map<String, dynamic> json) => HomeMenu(
+      saved: json['saved'] == null
+          ? _defaultHomeMenuItem
+          : HomeMenuItem.fromJson(json['saved'] as Map<String, dynamic>),
+      songs: json['songs'] == null
+          ? _defaultHomeMenuItem
+          : HomeMenuItem.fromJson(json['songs'] as Map<String, dynamic>),
+      types: json['types'] == null
+          ? _defaultHomeMenuItem
+          : HomeMenuItem.fromJson(json['types'] as Map<String, dynamic>),
+      singers: json['singers'] == null
+          ? _defaultHomeMenuItem
+          : HomeMenuItem.fromJson(json['singers'] as Map<String, dynamic>),
+      products: json['products'] == null
+          ? _defaultHomeMenuItem
+          : HomeMenuItem.fromJson(json['products'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$HomeMenuToJson(HomeMenu instance) => <String, dynamic>{
+      'saved': instance.saved,
+      'songs': instance.songs,
+      'types': instance.types,
+      'singers': instance.singers,
+      'products': instance.products,
+    };
+
+HomeSlider _$HomeSliderFromJson(Map<String, dynamic> json) => HomeSlider(
+      hash: json['hash'] as String? ?? _defaultBlurHash,
+      url: json['url'] as String? ?? _defaultImgUrl,
+    );
+
+Map<String, dynamic> _$HomeSliderToJson(HomeSlider instance) =>
+    <String, dynamic>{
+      'hash': instance.hash,
+      'url': instance.url,
     };
 
 HomeSinger _$HomeSingerFromJson(Map<String, dynamic> json) => HomeSinger(
