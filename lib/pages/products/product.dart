@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:karaoke/helpers/services.dart';
+import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/home/product.dart';
 import 'package:karaoke/views/loading.dart';
@@ -47,8 +48,11 @@ class ProductPage extends StatelessWidget {
     if (loading) return const Loading();
 
     final document = context.select((_Model v) => v.data.content);
-    return Html(
-      data: document,
+    return SingleChildScrollView(
+      padding: pagePadding(context).copyWith(
+        bottom: pagePaddingVal + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Html(data: document),
     );
   }
 }

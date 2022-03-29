@@ -15,7 +15,7 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
 
   ApiService() {
     if (MyApp.debug) {
-      baseUrl = 'https://d0ed-192-82-71-193.ngrok.io/api/v1';
+      // baseUrl = 'https://d0ed-192-82-71-193.ngrok.io/api/v1';
     }
   }
 

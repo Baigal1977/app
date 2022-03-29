@@ -121,6 +121,7 @@ class HomeTabSingersView extends StatelessWidget {
               child: BlurHashImageView(
                 hash: data.bigImgBlurHash,
                 url: data.bigImgUrl,
+                boxFit: BoxFit.contain,
               ),
             ),
             w6(),

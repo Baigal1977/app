@@ -10,12 +10,14 @@ class BlurHashImageView extends StatelessWidget {
     required this.url,
     this.onPressed,
     this.borderRadius = pagePaddingVal / 2,
+    this.boxFit = BoxFit.cover,
   }) : super(key: key);
 
   final String hash;
   final String url;
   final double borderRadius;
   final Function()? onPressed;
+  final BoxFit boxFit;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class BlurHashImageView extends StatelessWidget {
           Positioned.fill(
             child: Image.network(
               url,
-              fit: BoxFit.cover,
+              fit: boxFit,
               loadingBuilder: (context, child, event) {
                 if (event == null) return child;
                 return SpinKitChasingDots(
