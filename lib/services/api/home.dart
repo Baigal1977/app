@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/home.dart';
+import 'package:karaoke/services/entities/home/product.dart';
 import 'package:karaoke/services/entities/type.dart';
 
 mixin ApiHome {
@@ -22,6 +23,24 @@ mixin ApiHome {
     }).catchError((err) {
       trackError(err);
       return TypeListResponse.fromJson({});
+    });
+  }
+
+  Future<ProductListResponse> products() {
+    return ApiService.get('/products').then((response) {
+      return ProductListResponse.fromJson(jsonDecode(response.body));
+    }).catchError((err) {
+      trackError(err);
+      return ProductListResponse.fromJson({});
+    });
+  }
+
+  Future<ProductListResponseData> productDetail(int id) {
+    return ApiService.get('/products/$id').then((response) {
+      return ProductListResponseData.fromJson(jsonDecode(response.body));
+    }).catchError((err) {
+      trackError(err);
+      return ProductListResponseData.fromJson({});
     });
   }
 }

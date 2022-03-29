@@ -6,6 +6,7 @@ import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/models/app.dart';
+import 'package:karaoke/pages/products/products.dart';
 import 'package:karaoke/pages/singer.dart';
 import 'package:karaoke/pages/song.dart';
 import 'package:karaoke/services/api.dart';
@@ -227,7 +228,7 @@ class HomeTabSectionView extends StatelessWidget {
                           child: BlurHashImageView(
                             hash: response.menus.products.hash,
                             url: response.menus.products.image,
-                            //onPressed: () => context.read<AppModel>().changeTab(AppModel.tabProducts),
+                            onPressed: () => push(context, const ProductsPage()),
                           ),
                         ),
                       ),
