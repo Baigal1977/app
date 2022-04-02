@@ -14,7 +14,8 @@ class DividerView extends StatelessWidget {
 
   Widget _renderBody(BuildContext context) {
     return Padding(
-      padding: pagePadding(context),
+      //padding: pagePadding(context),
+      padding: const EdgeInsets.all(pagePaddingVal / 3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
