@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:karaoke/components/blurhash_image.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
+import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/pages/products/product.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/home/product.dart';
+import 'package:karaoke/views/divider.dart';
 import 'package:karaoke/views/loading.dart';
 import 'package:provider/provider.dart';
 
@@ -43,9 +45,11 @@ class ProductsPage extends StatelessWidget {
 
     final data = context.select((_Model v) => v.data);
 
-    return ListView.builder(
+    return ListView.separated(
+      padding: pagePadding(context),
       itemCount: context.select((_Model v) => v.data.data.length),
       itemBuilder: (context, index) => _renderItem(context, data.data[index], index),
+      separatorBuilder: (BuildContext context, int index) => Container(height: pagePaddingVal),
     );
   }
 
@@ -55,7 +59,7 @@ class ProductsPage extends StatelessWidget {
       child: BlurHashImageView(
         hash: data.hash,
         url: data.url,
-        borderRadius: 0,
+        borderRadius: pagePaddingVal / 2,
         onPressed: () => push(context, ProductPage(data.id)),
       ),
     );

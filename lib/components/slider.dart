@@ -50,7 +50,7 @@ class ImageSliderView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: aspectRatio ?? 2.0,
+      aspectRatio: aspectRatio ?? 3.0,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
         decoration: BoxDecoration(
