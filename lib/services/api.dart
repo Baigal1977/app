@@ -15,7 +15,7 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
 
   ApiService() {
     if (MyApp.debug) {
-      baseUrl = 'https://karaoke.sharedwithexpose.com/api/v1';
+      //baseUrl = 'https://karaoke.sharedwithexpose.com/api/v1';
     }
   }
 
