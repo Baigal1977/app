@@ -28,7 +28,10 @@ ProductListResponseData _$ProductListResponseDataFromJson(
       name: json['name'] as String? ?? '',
       url: json['url'] as String? ?? _defaultImgUrl,
       hash: json['hash'] as String? ?? _defaultBlurHash,
-      content: json['content'] as String? ?? '',
+      content: (json['content'] as List<dynamic>?)
+              ?.map((e) => e as Map<String, dynamic>)
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ProductListResponseDataToJson(

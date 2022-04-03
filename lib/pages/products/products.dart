@@ -45,23 +45,21 @@ class ProductsPage extends StatelessWidget {
 
     final data = context.select((_Model v) => v.data);
 
-    return ListView.separated(
-      padding: pagePadding(context),
-      itemCount: context.select((_Model v) => v.data.data.length),
-      itemBuilder: (context, index) => _renderItem(context, data.data[index], index),
-      separatorBuilder: (BuildContext context, int index) => Container(height: pagePaddingVal),
+    return Column(
+      children: data.data
+          .map(
+            (e) => Expanded(child: _renderItem(context, e)),
+          )
+          .toList(),
     );
   }
 
-  Widget _renderItem(BuildContext context, ProductListResponseData data, int index) {
-    return AspectRatio(
-      aspectRatio: 4 / 1.5,
-      child: BlurHashImageView(
-        hash: data.hash,
-        url: data.url,
-        borderRadius: pagePaddingVal / 2,
-        onPressed: () => push(context, ProductPage(data.id)),
-      ),
+  Widget _renderItem(BuildContext context, ProductListResponseData data) {
+    return BlurHashImageView(
+      hash: data.hash,
+      url: data.url,
+      borderRadius: 0,
+      onPressed: () => push(context, ProductPage(data.id)),
     );
   }
 }

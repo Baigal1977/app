@@ -26,14 +26,14 @@ class ProductListResponseData {
   final String name;
   final String url;
   final String hash;
-  final String content;
+  final List<Map> content;
 
   const ProductListResponseData({
     this.id = 0,
     this.name = '',
     this.url = _defaultImgUrl,
     this.hash = _defaultBlurHash,
-    this.content = '',
+    this.content = const [],
   });
 
   factory ProductListResponseData.fromJson(Map<String, dynamic> json) => _$ProductListResponseDataFromJson(json);

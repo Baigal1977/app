@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/home/product.dart';
 import 'package:karaoke/views/loading.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {
@@ -52,7 +54,43 @@ class ProductPage extends StatelessWidget {
       padding: pagePadding(context).copyWith(
         bottom: pagePaddingVal + MediaQuery.of(context).padding.bottom,
       ),
-      child: Html(data: document),
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: _renderChildren(context, document),
+      ),
     );
+  }
+
+  List<Widget> _renderChildren(BuildContext context, List<Map> document) {
+    final children = <Widget>[];
+    for (final item in document) {
+      final Map data = item['data'];
+      if (item['type'] == 'heading') {
+        children.add(MongolText(
+          data['content'],
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'MongolianScript',
+              ),
+        ));
+      } else if (item['type'] == 'paragraph') {
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal / 2),
+          child: MongolText(
+            data['content'],
+            style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                  fontFamily: 'MongolianScript',
+                ),
+          ),
+        ));
+      } else if (item['type'] == 'image') {
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal / 2),
+          child: Image.network(data['url']),
+        ));
+      }
+    }
+    return children;
   }
 }
