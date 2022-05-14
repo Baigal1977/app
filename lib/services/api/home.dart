@@ -4,6 +4,8 @@ import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/home.dart';
 import 'package:karaoke/services/entities/home/product.dart';
+import 'package:karaoke/services/entities/home/style.dart';
+import 'package:karaoke/services/entities/home/style.dart';
 import 'package:karaoke/services/entities/type.dart';
 
 mixin ApiHome {
@@ -41,6 +43,15 @@ mixin ApiHome {
     }).catchError((err) {
       trackError(err);
       return ProductListResponseData.fromJson({});
+    });
+  }
+
+  Future<StyleListResponse> styles() {
+    return ApiService.get('/styles').then((response) {
+      return StyleListResponse.fromJson(jsonDecode(response.body));
+    }).catchError((err) {
+      trackError(err);
+      return StyleListResponse.fromJson({});
     });
   }
 }

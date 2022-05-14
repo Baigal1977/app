@@ -1,0 +1,295 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:karaoke/components/lyrics_script.dart';
+import 'package:karaoke/components/lyrics_timer.dart';
+import 'package:karaoke/components/slider_full.dart';
+import 'package:karaoke/helpers/log.dart';
+import 'package:karaoke/helpers/services.dart';
+import 'package:karaoke/helpers/ui.dart';
+import 'package:karaoke/services/api.dart';
+import 'package:karaoke/services/entities/home/style.dart';
+import 'package:karaoke/services/entities/lyrics.dart';
+import 'package:karaoke/services/entities/song/song_detail.dart';
+import 'package:karaoke/views/loading.dart';
+import 'package:provider/provider.dart';
+import 'package:supercharged/supercharged.dart';
+import 'package:http/http.dart' as http;
+import 'package:xml2json/xml2json.dart';
+
+class _Model extends ChangeNotifier {
+  final int id;
+  late SongDetailResponse data;
+  StyleListResponse? styles;
+  StyleListResponseData? style;
+  bool loading = true;
+
+  final lyricsController = ScrollController();
+
+  String songName = '';
+  String singer = '';
+  String author = '';
+  String styleCode = '';
+  var lyrics = <Lyric>[];
+
+  // player
+  final player = AudioPlayer();
+  int countdown = 0;
+  Duration currentPosition = 0.seconds;
+  PlayerState playerState = PlayerState(false, ProcessingState.idle);
+
+  StreamSubscription<Duration>? _subscriptionPosition;
+  StreamSubscription<PlayerState>? _subscriptionState;
+
+  Duration? totalDuration;
+
+  _Model(this.id) {
+    final api = service<ApiService>();
+    api.styles().then((styleResult) async {
+      styles = styleResult;
+
+      data = await api.songDetail(id);
+      await loadLyrics();
+      loadStyle();
+      init();
+
+      loading = false;
+      notifyListeners();
+    });
+  }
+
+  Future<void> loadLyrics() async {
+    if (data.data.xmlUrl == null) return;
+
+    return http.get(Uri.parse(data.data.xmlUrl!)).then((value) {
+      try {
+        final transformer = Xml2Json();
+        transformer.parse(utf8.decode(value.bodyBytes));
+
+        final jsonString = transformer.toBadgerfish();
+        final data = jsonDecode(jsonString) as Map;
+
+        songName = data['music']['details']['name']?['\$'] ?? '';
+        singer = data['music']['details']['singer']?['\$'] ?? '';
+        author = data['music']['details']['lyric']?['\$'] ?? '';
+        styleCode = data['music']['details']['style']?['\$'] ?? '';
+
+        final items = (data['music']['karaoke']['add'] as List);
+
+        lyrics.clear();
+        for (var e in items) {
+          lyrics.add(Lyric.fromJson(e));
+        }
+        lyrics.sort((a, b) => a.startTime.compareTo(b.startTime));
+      } catch (e) {
+        print(e);
+      }
+    });
+  }
+
+  void loadStyle() {
+    if (styleCode.isEmpty) return;
+    if (styles == null) return;
+    if (styles!.data.isEmpty) return;
+
+    final filtered = styles!.data.filter((element) => element.code == styleCode);
+    if (filtered.isEmpty) {
+      style = styles!.data.first;
+    } else {
+      style = filtered.first;
+    }
+  }
+
+  void updateCountdown() {
+    if (lyrics.isEmpty) return;
+
+    if (currentPosition.inMilliseconds < lyrics.first.startTime) {
+      final dur = Duration(milliseconds: lyrics.first.startTime);
+      countdown = (dur - currentPosition).inSeconds;
+      return;
+    }
+
+    final currentMills = currentPosition.inMilliseconds;
+    final i = lyrics.indexWhere((e) => currentMills < e.startTime);
+    final dur = Duration(milliseconds: lyrics[i].startTime);
+    countdown = (dur - currentPosition).inSeconds;
+  }
+
+  play() {
+    player.play();
+  }
+
+  pause() {
+    player.pause();
+  }
+
+  prev() {}
+
+  next() {}
+
+  void init() async {
+    totalDuration = await player.setUrl(data.data.mp3Url ?? '');
+    notifyListeners();
+
+    _subscriptionPosition = player.positionStream.listen((event) {
+      currentPosition = event;
+      updateCountdown();
+      notifyListeners();
+    });
+
+    _subscriptionState = player.playerStateStream.listen((event) {
+      playerState = event;
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    _subscriptionPosition?.cancel();
+    _subscriptionState?.cancel();
+    player.stop();
+    player.dispose();
+
+    super.dispose();
+  }
+}
+
+class KaraokePage extends StatelessWidget {
+  const KaraokePage(this.id, {Key? key}) : super(key: key);
+
+  final int id;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: ChangeNotifierProvider(
+        create: (_) => _Model(id),
+        builder: (context, _) => AnimatedSwitcher(
+          duration: 300.milliseconds,
+          child: _renderBody(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _renderBody(BuildContext context) {
+    final loading = context.select((_Model v) => v.loading);
+    if (loading) return const Loading();
+
+    return Stack(
+      children: [
+        _renderBackgroundSlide(context),
+        _renderLyrics(context),
+        _renderTimer(context),
+        _renderProgressBar(context),
+        _renderButtons(context),
+      ],
+    );
+  }
+
+  Widget _renderBackgroundSlide(BuildContext context) {
+    final style = context.select((_Model v) => v.style);
+    if (style == null) return Positioned.fill(child: Container());
+
+    return Positioned.fill(
+      child: BackgroundImageSlider(images: style.data),
+    );
+  }
+
+  Widget _renderLyrics(BuildContext context) {
+    final loading = context.select((_Model v) => v.loading);
+    if (loading) return Container();
+
+    final currentPosition = context.select((_Model v) => v.currentPosition);
+    return LyricsScriptView(
+      _v(context).lyrics,
+      _v(context).lyricsController,
+      currentPosition,
+    );
+  }
+
+  Widget _renderTimer(BuildContext context) {
+    final loading = context.select((_Model v) => v.loading);
+    if (loading) return Container();
+
+    final countdown = context.select((_Model v) => v.countdown);
+    return LyricsTimerView(countdown);
+  }
+
+  Widget _renderButtons(BuildContext context) {
+    final playing = context.select((_Model v) => v.playerState.playing);
+    return Positioned(
+      bottom: MediaQuery.of(context).padding.bottom + 32,
+      left: 0,
+      right: 0,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _renderPrev(context),
+          w24(),
+          playing ? _renderPause(context) : _renderPlay(context),
+          w24(),
+          _renderNext(context),
+        ],
+      ),
+    );
+  }
+
+  _Model _v(BuildContext context) => context.read<_Model>();
+
+  Widget _renderPlay(BuildContext context) {
+    return FloatingActionButton(
+      onPressed: () => _v(context).play(),
+      child: const Icon(Icons.play_arrow),
+    );
+  }
+
+  Widget _renderPause(BuildContext context) {
+    return FloatingActionButton(
+      onPressed: () => _v(context).pause(),
+      child: const Icon(Icons.pause),
+    );
+  }
+
+  Widget _renderPrev(BuildContext context) {
+    return FloatingActionButton.small(
+      onPressed: () => _v(context).prev(),
+      child: const Icon(Icons.skip_previous),
+    );
+  }
+
+  Widget _renderNext(BuildContext context) {
+    return FloatingActionButton.small(
+      onPressed: () => _v(context).next(),
+      child: const Icon(Icons.skip_next),
+    );
+  }
+
+  Widget _renderProgressBar(BuildContext context) {
+    final totalDuration = context.select((_Model v) => v.totalDuration);
+    if (totalDuration == null) return Container();
+
+    final duration = context.select((_Model v) => v.currentPosition);
+
+    return Positioned(
+      bottom: MediaQuery.of(context).padding.bottom,
+      left: 0,
+      right: 0,
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
+          const TextSpan(text: ':'),
+          TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
+          const TextSpan(text: ' / '),
+          TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
+          const TextSpan(text: ':'),
+          TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
+        ]),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}

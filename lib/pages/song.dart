@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,7 +8,8 @@ import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
 import 'package:karaoke/models/app.dart';
-import 'package:karaoke/pages/login.dart';
+import 'package:karaoke/pages/auth/login.dart';
+import 'package:karaoke/pages/karaoke.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:karaoke/services/entities/song/song_detail.dart';
 import 'package:karaoke/views/loading.dart';
@@ -24,6 +24,8 @@ class _Model extends ChangeNotifier {
   final int id;
 
   late SongDetailResponse data;
+
+  bool get inQueue => service<AppModel>().songs.filter((e) => e.id == id).isNotEmpty;
 
   _Model(this.id) {
     final api = service<ApiService>();
@@ -63,7 +65,9 @@ class SongPage extends StatelessWidget {
       appBar: AppBar(),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
-        builder: (context, _) => _renderBody(context),
+        builder: (context, _) => Consumer<AppModel>(
+          builder: (context, _, child) => _renderBody(context),
+        ),
       ),
     );
   }
@@ -101,7 +105,7 @@ class SongPage extends StatelessWidget {
                   'ᠲᠣᠭᠯᠠᠭᠤᠯᠬᠤ',
                   false,
                   HeroIcons.play,
-                  () => {},
+                  () => _playSong(context, data),
                 ),
                 _renderButton(
                   context,
@@ -112,10 +116,16 @@ class SongPage extends StatelessWidget {
                 ),
                 _renderButton(
                   context,
-                  'ᠵᠢᠭᠰᠠᠭᠠᠯ ᠳᠤ ᠨᠡᠮᠡᠬᠦ',
+                  context.select((_Model v) => v.inQueue) ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ' : 'ᠵᠢᠭᠰᠠᠭᠠᠯ ᠳᠤ ᠨᠡᠮᠡᠬᠦ',
                   false,
-                  HeroIcons.plus,
-                  () => context.read<AppModel>().add(data.data),
+                  context.select((_Model v) => v.inQueue) ? HeroIcons.minus : HeroIcons.plus,
+                  () {
+                    if (context.read<_Model>().inQueue) {
+                      _deQueueSong(context, data);
+                    } else {
+                      _queueSong(context, data);
+                    }
+                  },
                 ),
               ],
             ),
@@ -168,10 +178,7 @@ class SongPage extends StatelessWidget {
       return;
     }
 
-    final result = jsonDecode(response.body) as Map;
-    final snackBar = SnackBar(content: Text(result['message'], textAlign: TextAlign.center));
-
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    _showSuccess(context);
   }
 
   Widget _renderHeader(BuildContext context, SongDetailResponse data) {
@@ -225,5 +232,31 @@ class SongPage extends StatelessWidget {
       ),
       alignment: Alignment.center,
     );
+  }
+
+  void _queueSong(BuildContext context, SongDetailResponse data) {
+    context.read<AppModel>().add(data.data);
+    _showSuccess(context);
+  }
+
+  void _deQueueSong(BuildContext context, SongDetailResponse data) {
+    context.read<AppModel>().remove(data.data);
+    _showSuccess(context);
+  }
+
+  void _showSuccess(BuildContext context) {
+    final snackBar = SnackBar(
+      content: HeroIcon(
+        HeroIcons.check,
+        color: Theme.of(context).primaryColor,
+      ),
+      duration: 1.seconds,
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  void _playSong(BuildContext context, SongDetailResponse data) {
+    push(context, KaraokePage(data.data.id));
   }
 }

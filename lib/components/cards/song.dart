@@ -9,17 +9,27 @@ class SongListItemView extends StatelessWidget {
     required this.id,
     required this.imageUrl,
     required this.name,
+    this.onPressed,
+    this.index,
     Key? key,
   }) : super(key: key);
 
   final int id;
   final String imageUrl;
   final String name;
+  final Function()? onPressed;
+  final int? index;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => push(context, SongPage(id)),
+      onTap: () {
+        if (onPressed != null) {
+          onPressed?.call();
+        } else {
+          push(context, SongPage(id));
+        }
+      },
       child: Container(
         padding: const EdgeInsets.all(pagePaddingVal / 2),
         decoration: BoxDecoration(
@@ -29,6 +39,10 @@ class SongListItemView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (index != null) ...[
+              Text('$index'),
+              h12(),
+            ],
             AspectRatio(
               aspectRatio: 1,
               child: Container(

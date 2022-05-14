@@ -4,7 +4,7 @@ import 'package:http/http.dart';
 import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/helpers/services.dart';
 import 'package:karaoke/helpers/ui.dart';
-import 'package:karaoke/pages/register.dart';
+import 'package:karaoke/pages/auth/register.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
@@ -41,7 +41,12 @@ class _Model extends ChangeNotifier {
 }
 
 class LoginPage extends StatelessWidget {
-  const LoginPage({Key? key}) : super(key: key);
+  const LoginPage({
+    Key? key,
+    this.onSuccess,
+  }) : super(key: key);
+
+  final Function()? onSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -63,9 +68,28 @@ class LoginPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          TextField(onChanged: (e) => _v(context).setUsername(e)),
+          TextField(
+            onChanged: (e) => _v(context).setUsername(e),
+            decoration: InputDecoration(
+              hintText: 'ᠨᠡᠪᠲᠡᠷᠡᠬᠦ ᠨᠡᠷ᠎ᠡ',
+              hintStyle: TextStyle(
+                fontFamily: 'MongolianScript',
+                color: Theme.of(context).textTheme.bodyText1?.color,
+              ),
+            ),
+          ),
           h24(),
-          TextField(onChanged: (e) => _v(context).setPassword(e), obscureText: true),
+          TextField(
+            onChanged: (e) => _v(context).setPassword(e),
+            obscureText: true,
+            decoration: InputDecoration(
+              hintText: 'ᠨᠢᠭᠤᠴᠠ ᠦᠭᠡ',
+              hintStyle: TextStyle(
+                fontFamily: 'MongolianScript',
+                color: Theme.of(context).textTheme.bodyText1?.color,
+              ),
+            ),
+          ),
           h24(),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -85,7 +109,7 @@ class LoginPage extends StatelessWidget {
     final ready = context.select((_Model v) => v.isReady);
     final loading = context.select((_Model v) => v.loading);
     final button = TextButton(
-      onPressed: (ready && !loading) ? () => _v(context).login() : null,
+      onPressed: (ready && !loading) ? () => _login(context) : null,
       child: Column(
         children: [
           HeroIcon(
@@ -131,5 +155,38 @@ class LoginPage extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _login(BuildContext context) {
+    _v(context).login().then((value) {
+      if (value.statusCode == 200) {
+        onSuccess?.call();
+        Navigator.of(context).pop();
+        return;
+      }
+
+      showDialog(
+        context: context,
+        builder: (context) => MongolAlertDialog(
+          title: const MongolText(
+            'ᠠᠯᠳᠠᠭ᠎ᠠ',
+            style: TextStyle(fontFamily: 'MongolianScript'),
+          ),
+          content: const MongolText(
+            'ᠲᠠᠨ ᠤ ᠨᠢᠭᠤᠴᠠ ᠦᠭᠡ ᠡᠰᠡᠪᠡᠯ ᠨᠡᠪᠲᠡᠷᠡᠬᠦ ᠨᠡᠷ᠎ᠡ ᠪᠤᠷᠤᠭᠤ ᠪᠠᠶᠢᠨ᠎ᠠ',
+            style: TextStyle(fontFamily: 'MongolianScript'),
+          ),
+          actions: [
+            MongolTextButton(
+              child: MongolText(
+                'ᠬᠠᠭᠠᠬᠤ',
+                style: Theme.of(context).textTheme.bodyText1?.copyWith(fontFamily: 'MongolianScript'),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

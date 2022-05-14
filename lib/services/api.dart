@@ -21,6 +21,10 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
 
   static Future<String?> get token => SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));
 
+  static void saveToken(String e) {
+    SharedPreferences.getInstance().then((value) => value.setString('token', e));
+  }
+
   static Future<http.Response> get(String url) {
     info('GET: ${ApiService.baseUrl}$url');
     return http.get(
@@ -29,11 +33,18 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
     );
   }
 
-  static Future<http.Response> post(String url, {Map? body}) {
+  static Future<http.Response> post(String url, {Map? body, String? token}) {
+    final defaultHeaders = {
+      'accept': 'application/json',
+      'content-type': 'application/json; charset=UTF-8',
+    };
+
+    if (token != null) defaultHeaders['authorization'] = 'Bearer $token';
+
     info('POST: ${ApiService.baseUrl}$url');
     return http.post(
       Uri.parse('${ApiService.baseUrl}$url'),
-      headers: {'accept': 'application/json'},
+      headers: defaultHeaders,
       body: jsonEncode(body),
     );
   }

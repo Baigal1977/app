@@ -1,10 +1,10 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:karaoke/helpers/log.dart';
 import 'package:karaoke/models/app.dart';
 import 'package:karaoke/pages/home.dart';
+import 'package:karaoke/runner.dart';
 import 'package:karaoke/services/api.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
@@ -30,6 +30,9 @@ class MyApp extends StatelessWidget {
     final getIt = GetIt.instance;
     getIt.registerLazySingleton(() => Logger());
     getIt.registerLazySingleton(() => ApiService());
+
+    final audioHandler = await initKaraoke();
+    getIt.registerSingleton(audioHandler);
   }
 
   const MyApp({Key? key}) : super(key: key);

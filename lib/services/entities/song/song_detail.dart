@@ -27,6 +27,8 @@ class SongDetailResponseData {
   final String? lyrics;
   final List<SingerListResponseData> singers;
   final List<TypeListResponseData> types;
+  final String? mp3Url;
+  final String? xmlUrl;
 
   const SongDetailResponseData({
     this.id = 0,
@@ -35,6 +37,8 @@ class SongDetailResponseData {
     this.lyrics,
     this.singers = const [],
     this.types = const [],
+    this.mp3Url,
+    this.xmlUrl,
   });
 
   factory SongDetailResponseData.fromJson(Map<String, dynamic> json) => _$SongDetailResponseDataFromJson(json);

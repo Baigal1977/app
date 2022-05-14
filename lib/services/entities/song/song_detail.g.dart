@@ -36,6 +36,8 @@ SongDetailResponseData _$SongDetailResponseDataFromJson(
                   TypeListResponseData.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      mp3Url: json['mp3_url'] as String?,
+      xmlUrl: json['xml_url'] as String?,
     );
 
 Map<String, dynamic> _$SongDetailResponseDataToJson(
@@ -47,4 +49,6 @@ Map<String, dynamic> _$SongDetailResponseDataToJson(
       'lyrics': instance.lyrics,
       'singers': instance.singers,
       'types': instance.types,
+      'mp3_url': instance.mp3Url,
+      'xml_url': instance.xmlUrl,
     };

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:karaoke/helpers/navigation.dart';
 import 'package:karaoke/models/app.dart';
+import 'package:karaoke/pages/user/queue.dart';
 import 'package:karaoke/views/home/home.dart';
 import 'package:karaoke/views/home/saved.dart';
 import 'package:karaoke/views/home/singers.dart';
@@ -70,8 +72,8 @@ class HomePage extends StatelessWidget {
     if (isEmpty) return null;
 
     return FloatingActionButton(
-      onPressed: () {},
-      child: const Icon(Icons.play_arrow),
+      onPressed: () => push(context, const QueuePage()),
+      child: const Icon(Icons.music_note),
     );
   }
 }
