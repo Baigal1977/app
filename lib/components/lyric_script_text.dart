@@ -49,7 +49,11 @@ class _LyricScriptTextViewState extends State<LyricScriptTextView> with Animatio
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 42, color: Colors.white);
+    const style = TextStyle(
+      fontSize: 42,
+      color: Colors.white,
+      fontFamily: 'Baiti',
+    );
 
     return Stack(
       children: [

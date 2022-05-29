@@ -17,6 +17,7 @@ import 'package:karaoke/views/loading.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 import 'package:http/http.dart' as http;
+import 'package:wakelock/wakelock.dart';
 import 'package:xml2json/xml2json.dart';
 
 class _Model extends ChangeNotifier {
@@ -130,6 +131,8 @@ class _Model extends ChangeNotifier {
   next() {}
 
   void init() async {
+    Wakelock.enable();
+
     totalDuration = await player.setUrl(data.data.mp3Url ?? '');
     notifyListeners();
 
@@ -147,6 +150,8 @@ class _Model extends ChangeNotifier {
 
   @override
   void dispose() {
+    Wakelock.disable();
+
     _subscriptionPosition?.cancel();
     _subscriptionState?.cancel();
     player.stop();
@@ -275,20 +280,23 @@ class KaraokePage extends StatelessWidget {
     final duration = context.select((_Model v) => v.currentPosition);
 
     return Positioned(
-      bottom: MediaQuery.of(context).padding.bottom,
+      bottom: MediaQuery.of(context).padding.bottom + 6,
       left: 0,
       right: 0,
-      child: Text.rich(
-        TextSpan(children: [
-          TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
-          const TextSpan(text: ':'),
-          TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
-          const TextSpan(text: ' / '),
-          TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
-          const TextSpan(text: ':'),
-          TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
-        ]),
-        textAlign: TextAlign.center,
+      child: Opacity(
+        opacity: 0.6,
+        child: Text.rich(
+          TextSpan(children: [
+            TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
+            const TextSpan(text: ':'),
+            TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
+            const TextSpan(text: ' / '),
+            TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
+            const TextSpan(text: ':'),
+            TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
+          ]),
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }
