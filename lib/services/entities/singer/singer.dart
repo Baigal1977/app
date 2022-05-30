@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:karaoke/services/entities/common.dart';
+import 'package:gerkaraoke/services/entities/common.dart';
 
 part 'singer.g.dart';
 

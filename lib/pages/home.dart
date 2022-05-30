@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:karaoke/helpers/navigation.dart';
-import 'package:karaoke/models/app.dart';
-import 'package:karaoke/pages/user/queue.dart';
-import 'package:karaoke/views/home/home.dart';
-import 'package:karaoke/views/home/saved.dart';
-import 'package:karaoke/views/home/singers.dart';
-import 'package:karaoke/views/home/songs.dart';
-import 'package:karaoke/views/home/types.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/user/queue.dart';
+import 'package:gerkaraoke/views/home/home.dart';
+import 'package:gerkaraoke/views/home/saved.dart';
+import 'package:gerkaraoke/views/home/singers.dart';
+import 'package:gerkaraoke/views/home/songs.dart';
+import 'package:gerkaraoke/views/home/types.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {}

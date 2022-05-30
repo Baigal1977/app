@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:karaoke/components/lyric_script_text.dart';
-import 'package:karaoke/helpers/ui.dart';
-import 'package:karaoke/services/entities/lyrics.dart';
+import 'package:gerkaraoke/components/lyric_script_text.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:simple_animations/simple_animations.dart';
 
 class LyricsScriptView extends StatefulWidget {

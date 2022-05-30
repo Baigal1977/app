@@ -5,16 +5,21 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:karaoke/app.dart';
-import 'package:karaoke/firebase_options.dart';
-import 'package:karaoke/helpers/log.dart';
-import 'package:karaoke/models/class/audio.dart';
+import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/firebase_options.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/models/class/audio.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // If you're going to use other Firebase services in the background, such as Firestore,
   // make sure you call `initializeApp` before using other Firebase services.
-  await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    trackError(e);
+  }
+
   info('from background');
   info(message);
 }
@@ -22,9 +27,13 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 Future<void> runner() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    trackError(e);
+  }
 
   try {
     await MyApp.init();

@@ -1,4 +1,4 @@
-import 'package:karaoke/helpers/services.dart';
+import 'package:gerkaraoke/helpers/services.dart';
 import 'package:logger/logger.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 

@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:karaoke/helpers/log.dart';
-import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/home.dart';
-import 'package:karaoke/services/entities/home/product.dart';
-import 'package:karaoke/services/entities/home/style.dart';
-import 'package:karaoke/services/entities/home/style.dart';
-import 'package:karaoke/services/entities/type.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/services/api.dart';
+import 'package:gerkaraoke/services/entities/home.dart';
+import 'package:gerkaraoke/services/entities/home/product.dart';
+import 'package:gerkaraoke/services/entities/home/style.dart';
+import 'package:gerkaraoke/services/entities/home/style.dart';
+import 'package:gerkaraoke/services/entities/type.dart';
 
 mixin ApiHome {
   Future<HomeResponse> home() {

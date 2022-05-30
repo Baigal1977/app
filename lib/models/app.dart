@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:karaoke/services/entities/song/song_detail.dart';
+import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supercharged/supercharged.dart';
 

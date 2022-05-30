@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:karaoke/components/cards/song.dart';
-import 'package:karaoke/helpers/log.dart';
-import 'package:karaoke/helpers/services.dart';
-import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/song/song.dart';
-import 'package:karaoke/services/entities/type.dart';
-import 'package:karaoke/views/empty/empty_state.dart';
-import 'package:karaoke/views/loading.dart';
+import 'package:gerkaraoke/components/cards/song.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/services/api.dart';
+import 'package:gerkaraoke/services/entities/song/song.dart';
+import 'package:gerkaraoke/services/entities/type.dart';
+import 'package:gerkaraoke/views/empty/empty_state.dart';
+import 'package:gerkaraoke/views/loading.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:karaoke/helpers/navigation.dart';
-import 'package:karaoke/helpers/services.dart';
-import 'package:karaoke/helpers/ui.dart';
-import 'package:karaoke/pages/song.dart';
-import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/singer/singer_detail.dart';
-import 'package:karaoke/views/loading.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/pages/song.dart';
+import 'package:gerkaraoke/services/api.dart';
+import 'package:gerkaraoke/services/entities/singer/singer_detail.dart';
+import 'package:gerkaraoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 

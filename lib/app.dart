@@ -1,11 +1,12 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:karaoke/helpers/log.dart';
-import 'package:karaoke/models/app.dart';
-import 'package:karaoke/pages/home.dart';
-import 'package:karaoke/runner.dart';
-import 'package:karaoke/services/api.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/home.dart';
+import 'package:gerkaraoke/runner.dart';
+import 'package:gerkaraoke/services/api.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';
 
@@ -40,7 +41,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final getIt = GetIt.instance;
-
     return MultiProvider(
       key: appKey,
       providers: [
@@ -56,10 +56,7 @@ class MyApp extends StatelessWidget {
           primaryColorDark: Colors.black,
         ),
         home: const HomePage(),
-        navigatorObservers: [
-          FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
-          RouteObserver<PageRoute>(),
-        ],
+        navigatorObservers: [RouteObserver<PageRoute>()],
       ),
     );
   }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
-import 'package:karaoke/helpers/navigation.dart';
-import 'package:karaoke/helpers/services.dart';
-import 'package:karaoke/helpers/ui.dart';
-import 'package:karaoke/pages/auth/register.dart';
-import 'package:karaoke/services/api.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/pages/auth/register.dart';
+import 'package:gerkaraoke/services/api.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:simple_animations/simple_animations.dart';

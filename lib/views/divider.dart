@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:karaoke/helpers/ui.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
 
 class DividerView extends StatelessWidget {
   const DividerView({Key? key}) : super(key: key);

@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:karaoke/services/entities/singer/singer.dart';
-import 'package:karaoke/services/entities/type.dart';
+import 'package:gerkaraoke/services/entities/singer/singer.dart';
+import 'package:gerkaraoke/services/entities/type.dart';
 
 part 'song_detail.g.dart';
 

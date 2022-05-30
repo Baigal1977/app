@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:karaoke/components/blurhash_image.dart';
-import 'package:karaoke/helpers/navigation.dart';
-import 'package:karaoke/helpers/services.dart';
-import 'package:karaoke/helpers/ui.dart';
-import 'package:karaoke/pages/products/product.dart';
-import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/home/product.dart';
-import 'package:karaoke/views/divider.dart';
-import 'package:karaoke/views/loading.dart';
+import 'package:gerkaraoke/components/blurhash_image.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/pages/products/product.dart';
+import 'package:gerkaraoke/services/api.dart';
+import 'package:gerkaraoke/services/entities/home/product.dart';
+import 'package:gerkaraoke/views/divider.dart';
+import 'package:gerkaraoke/views/loading.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {

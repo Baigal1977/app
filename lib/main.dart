@@ -1,5 +1,5 @@
-import 'package:karaoke/app.dart';
-import 'package:karaoke/runner.dart';
+import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/runner.dart';
 
 void main() async {
   MyApp.debug = false;

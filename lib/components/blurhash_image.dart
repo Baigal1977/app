@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:karaoke/helpers/ui.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
 
 class BlurHashImageView extends StatelessWidget {
   const BlurHashImageView({

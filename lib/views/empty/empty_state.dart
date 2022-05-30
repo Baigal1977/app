@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:karaoke/helpers/ui.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState(this.label, {Key? key}) : super(key: key);

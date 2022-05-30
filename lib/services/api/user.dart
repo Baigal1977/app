@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:http/http.dart';
-import 'package:karaoke/helpers/log.dart';
-import 'package:karaoke/services/api.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/services/api.dart';
 
 mixin ApiUser {
   Future<Response> saveSong(int id) {

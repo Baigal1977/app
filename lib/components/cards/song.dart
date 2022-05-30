@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:karaoke/helpers/navigation.dart';
-import 'package:karaoke/helpers/ui.dart';
-import 'package:karaoke/pages/song.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/pages/song.dart';
 import 'package:mongol/mongol.dart';
 
 class SongListItemView extends StatelessWidget {

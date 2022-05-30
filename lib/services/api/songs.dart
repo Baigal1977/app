@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:karaoke/helpers/log.dart';
-import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/song/song.dart';
-import 'package:karaoke/services/entities/song/song_detail.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/services/api.dart';
+import 'package:gerkaraoke/services/entities/song/song.dart';
+import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 
 mixin ApiSongs {
   Future<SongListResponse> songs({int page = 1}) {

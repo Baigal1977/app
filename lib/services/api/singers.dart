@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:karaoke/helpers/log.dart';
-import 'package:karaoke/services/api.dart';
-import 'package:karaoke/services/entities/singer/singer.dart';
-import 'package:karaoke/services/entities/singer/singer_detail.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/services/api.dart';
+import 'package:gerkaraoke/services/entities/singer/singer.dart';
+import 'package:gerkaraoke/services/entities/singer/singer_detail.dart';
 
 mixin ApiSingers {
   Future<SingerListResponse> singers({int page = 1}) {

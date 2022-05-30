@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:karaoke/helpers/ui.dart';
-import 'package:karaoke/services/entities/home.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 
