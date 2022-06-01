@@ -90,6 +90,7 @@ class HomeTabSingersView extends StatelessWidget {
       controller: _v(context).controller,
       child: LayoutBuilder(
         builder: (context, constraints) => GridView.builder(
+          padding: MediaQuery.of(context).padding,
           controller: _v(context).controller,
           scrollDirection: Axis.horizontal,
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -117,7 +118,7 @@ class HomeTabSingersView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: 2 / 3,
+              aspectRatio: 3 / 5,
               child: BlurHashImageView(
                 hash: data.bigImgBlurHash,
                 url: data.bigImgUrl,

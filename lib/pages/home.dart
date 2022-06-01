@@ -20,14 +20,7 @@ class HomePage extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
       builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          actions: [
-            IconButton(
-              onPressed: () {},
-              icon: const HeroIcon(HeroIcons.search),
-            ),
-          ],
-        ),
+        //appBar: AppBar(),
         body: _renderBody(context),
         bottomNavigationBar: _renderBottomBar(context),
         floatingActionButton: _renderFloatingActionButton(context),

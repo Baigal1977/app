@@ -47,6 +47,7 @@ class HomeTabSectionView extends StatelessWidget {
     if (loading) return const Loading();
 
     return SingleChildScrollView(
+      padding: MediaQuery.of(context).padding,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
