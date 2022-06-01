@@ -49,18 +49,18 @@ class _LyricScriptTextViewState extends State<LyricScriptTextView> with Animatio
 
   @override
   Widget build(BuildContext context) {
-    final paintBlue = Paint();
-    paintBlue.style = PaintingStyle.stroke;
-    paintBlue.strokeWidth = 2;
-    paintBlue.color = Colors.indigo;
+    final paintBlack = Paint();
+    paintBlack.style = PaintingStyle.stroke;
+    paintBlack.strokeWidth = 4;
+    paintBlack.color = Colors.black;
 
     final paintWhite = Paint();
     paintWhite.style = PaintingStyle.stroke;
-    paintWhite.strokeWidth = 2;
+    paintWhite.strokeWidth = 4;
     paintWhite.color = Colors.white;
 
     const style = TextStyle(
-      fontSize: 56,
+      fontSize: 60,
       fontFamily: 'Baiti',
     );
 
@@ -69,7 +69,7 @@ class _LyricScriptTextViewState extends State<LyricScriptTextView> with Animatio
         Positioned(
           child: MongolText(
             widget.lyricEntry.text,
-            style: style.copyWith(foreground: paintBlue),
+            style: style.copyWith(foreground: paintBlack),
           ),
         ),
         Positioned(
