@@ -6,7 +6,6 @@ import 'package:just_audio/just_audio.dart';
 import 'package:gerkaraoke/components/lyrics_script.dart';
 import 'package:gerkaraoke/components/lyrics_timer.dart';
 import 'package:gerkaraoke/components/slider_full.dart';
-import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/services/api.dart';
