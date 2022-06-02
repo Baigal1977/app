@@ -5,9 +5,6 @@ import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:provider/provider.dart';
 
-class _Model extends ChangeNotifier {
-  toggleState() {}
-}
 
 class QueuePage extends StatelessWidget {
   const QueuePage({Key? key}) : super(key: key);
@@ -17,12 +14,9 @@ class QueuePage extends StatelessWidget {
     return Consumer<AppModel>(
       builder: (context, _, child) => Scaffold(
         appBar: AppBar(),
-        body: ChangeNotifierProvider(
-          create: (_) => _Model(),
-          builder: (context, _) => _renderBody(context),
-        ),
+        body: _renderBody(context),
         floatingActionButton: FloatingActionButton(
-          onPressed: () => _v(context).toggleState(),
+          onPressed: () => _v(context).queuePlay(context),
           child: Icon(context.select((AppModel v) => v.queuePlaying ? Icons.play_arrow : Icons.play_arrow)),
         ),
       ),
@@ -36,7 +30,7 @@ class QueuePage extends StatelessWidget {
     return _renderGrid(context, items);
   }
 
-  _Model _v(BuildContext context) => context.read<_Model>();
+  AppModel _v(BuildContext context) => context.read<AppModel>();
 
   Widget _renderGrid(BuildContext context, List<SongDetailResponseData> data) {
     return Scrollbar(

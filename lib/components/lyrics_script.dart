@@ -56,6 +56,16 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
   Widget build(BuildContext context) {
     if (widget.lyrics.isEmpty) return Container();
 
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _renderLine1(),
+        w24(),
+        _renderLine2(),
+      ],
+    );
+
     return Positioned.fill(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

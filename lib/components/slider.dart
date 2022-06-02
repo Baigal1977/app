@@ -17,7 +17,7 @@ class _Model extends ChangeNotifier {
       if (controller.page == null) return;
 
       if (controller.position.pixels >= controller.position.maxScrollExtent) {
-        controller.animateToPage(0, duration: 300.milliseconds, curve: Curves.fastOutSlowIn);
+        controller.animateToPage(0, duration: 0.milliseconds, curve: Curves.fastOutSlowIn);
         return;
       }
 

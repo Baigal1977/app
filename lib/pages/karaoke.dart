@@ -13,6 +13,7 @@ import 'package:gerkaraoke/services/entities/home/style.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 import 'package:http/http.dart' as http;
@@ -189,6 +190,7 @@ class KaraokePage extends StatelessWidget {
         _renderTimer(context),
         _renderProgressBar(context),
         _renderButtons(context),
+        _renderInfo(context),
       ],
     );
   }
@@ -207,10 +209,19 @@ class KaraokePage extends StatelessWidget {
     if (loading) return Container();
 
     final currentPosition = context.select((_Model v) => v.currentPosition);
-    return LyricsScriptView(
-      _v(context).lyrics,
-      _v(context).lyricsController,
-      currentPosition,
+    final started = context.select((_Model v) => v.currentPosition.inSeconds > 2);
+    return Positioned.fill(
+      child: AnimatedSwitcher(
+        duration: 300.milliseconds,
+        child: !started
+            ? Container(key: ValueKey(started))
+            : LyricsScriptView(
+                _v(context).lyrics,
+                _v(context).lyricsController,
+                currentPosition,
+                key: ValueKey(started),
+              ),
+      ),
     );
   }
 
@@ -297,6 +308,102 @@ class KaraokePage extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ),
+    );
+  }
+
+  Widget _renderInfo(BuildContext context) {
+    final data = context.select((_Model v) => v.data);
+    final started = context.select((_Model v) => v.currentPosition.inSeconds > 1);
+
+    return Align(
+      alignment: Alignment.center,
+      child: AnimatedSwitcher(
+        duration: 100.milliseconds,
+        child: started
+            ? Container(key: ValueKey(started))
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  MongolText(
+                    data.data.name,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+                  ),
+                  w12(),
+                  Container(
+                    width: MediaQuery.of(context).size.shortestSide / 2.5,
+                    height: MediaQuery.of(context).size.shortestSide / 2.5,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+                      image: DecorationImage(
+                        image: NetworkImage(data.data.singers.first.bigImgUrl),
+                        fit: BoxFit.cover,
+                      ),
+                      border: Border.all(color: Colors.grey, width: 0.1),
+                      boxShadow: [
+                        BoxShadow(
+                          offset: const Offset(0, 2),
+                          color: Colors.black.withOpacity(0.2),
+                          spreadRadius: 2,
+                          blurRadius: 2,
+                        ),
+                      ],
+                    ),
+                  ),
+                  w12(),
+                  MongolText(
+                    data.data.singers.map((e) => e.nameScript).join("\n"),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
+                  ),
+                ],
+              ),
+      ),
+    );
+    return Container();
+    return AnimatedSwitcher(
+      duration: 100.milliseconds,
+      child: started
+          ? Container(key: ValueKey(started))
+          : Align(
+              key: ValueKey(started),
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  MongolText(
+                    data.data.name,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+                  ),
+                  w12(),
+                  Container(
+                    width: MediaQuery.of(context).size.shortestSide / 2.5,
+                    height: MediaQuery.of(context).size.shortestSide / 2.5,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+                      image: DecorationImage(
+                        image: NetworkImage(data.data.singers.first.bigImgUrl),
+                        fit: BoxFit.cover,
+                      ),
+                      border: Border.all(color: Colors.grey, width: 0.1),
+                      boxShadow: [
+                        BoxShadow(
+                          offset: const Offset(0, 2),
+                          color: Colors.black.withOpacity(0.2),
+                          spreadRadius: 2,
+                          blurRadius: 2,
+                        ),
+                      ],
+                    ),
+                  ),
+                  w12(),
+                  MongolText(
+                    data.data.singers.map((e) => e.nameScript).join("\n"),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

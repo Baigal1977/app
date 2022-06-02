@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supercharged/supercharged.dart';
@@ -27,6 +29,13 @@ class AppModel extends ChangeNotifier {
     });
   }
 
+  void changeTab(int e) {
+    Future.delayed(100.milliseconds, () {
+      tabIdx = e;
+      notifyListeners();
+    });
+  }
+
   void add(SongDetailResponseData data) {
     songs.add(data);
     notifyListeners();
@@ -45,10 +54,8 @@ class AppModel extends ChangeNotifier {
     });
   }
 
-  void changeTab(int e) {
-    Future.delayed(100.milliseconds, () {
-      tabIdx = e;
-      notifyListeners();
-    });
+  void queuePlay(BuildContext context) {
+    final song = songs[queueIndex % songs.length];
+    push(context, KaraokePage(song.id));
   }
 }

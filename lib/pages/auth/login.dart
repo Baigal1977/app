@@ -70,11 +70,11 @@ class LoginPage extends StatelessWidget {
         children: [
           TextField(
             onChanged: (e) => _v(context).setUsername(e),
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'ᠨᠡᠪᠲᠡᠷᠡᠬᠦ ᠨᠡᠷ᠎ᠡ',
               hintStyle: TextStyle(
                 fontFamily: 'MongolianScript',
-                color: Theme.of(context).textTheme.bodyText1?.color,
+                color: Colors.grey,
               ),
             ),
           ),
@@ -82,11 +82,11 @@ class LoginPage extends StatelessWidget {
           TextField(
             onChanged: (e) => _v(context).setPassword(e),
             obscureText: true,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'ᠨᠢᠭᠤᠴᠠ ᠦᠭᠡ',
               hintStyle: TextStyle(
                 fontFamily: 'MongolianScript',
-                color: Theme.of(context).textTheme.bodyText1?.color,
+                color: Colors.grey,
               ),
             ),
           ),
