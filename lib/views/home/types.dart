@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:gerkaraoke/components/blur_image.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
@@ -63,6 +64,37 @@ class HomeTabTypesView extends StatelessWidget {
             _renderItem(context, 0, items.data[0]),
             const SizedBox(height: pagePaddingVal),
             _renderItem(context, 1, items.data[1]),
+            const SizedBox(height: pagePaddingVal),
+            _renderItem(context, 2, items.data[2]),
+            const SizedBox(height: pagePaddingVal),
+          ],
+        ),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(height: pagePaddingVal * 4),
+            _renderItem(context, 3, items.data[3]),
+            const SizedBox(height: pagePaddingVal),
+            _renderItem(context, 4, items.data[4]),
+            const SizedBox(height: pagePaddingVal),
+            _renderItem(context, 5, items.data[5]),
+            const SizedBox(height: pagePaddingVal),
+          ],
+        ),
+      ],
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _renderItem(context, 0, items.data[0]),
+            const SizedBox(height: pagePaddingVal),
+            _renderItem(context, 1, items.data[1]),
             const SizedBox(height: pagePaddingVal * 2),
           ],
         ),
@@ -90,12 +122,26 @@ class HomeTabTypesView extends StatelessWidget {
   }
 
   Widget _renderItem(BuildContext context, int index, TypeListResponseData data) {
-    final w = MediaQuery.of(context).size.width / 3.5 - pagePaddingVal;
+    //final w = MediaQuery.of(context).size.width / 3.5 - pagePaddingVal;
+    final w = MediaQuery.of(context).size.width / 2 - pagePaddingVal;
+
+    return GestureDetector(
+      child: BlurImage(
+        data.imageUrl,
+        w,
+        w,
+        borderRadius: pagePaddingVal / 4,
+      ),
+      onTap: () => push(context, TypePage(data)),
+    );
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(pagePaddingVal / 4),
       child: SizedBox(
+        // width: w,
+        // height: w * 2,
         width: w,
-        height: w * 2,
+        height: w,
         child: Stack(
           children: [
             BlurHash(hash: data.imageBlurHash),

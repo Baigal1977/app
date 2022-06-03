@@ -64,7 +64,7 @@ class ProductsPage extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           h12(),
-          BlueImage(
+          BlurImage(
             data.url,
             MediaQuery.of(context).size.width,
             MediaQuery.of(context).size.width / 4 * 3,

@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-class BlueImage extends StatelessWidget {
-  const BlueImage(
+class BlurImage extends StatelessWidget {
+  const BlurImage(
     this.url,
     this.width,
     this.height, {
