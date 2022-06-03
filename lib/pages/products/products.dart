@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/blur_image.dart';
 import 'package:gerkaraoke/components/blurhash_image.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -45,21 +46,31 @@ class ProductsPage extends StatelessWidget {
 
     final data = context.select((_Model v) => v.data);
 
-    return Column(
-      children: data.data
-          .map(
-            (e) => Expanded(child: _renderItem(context, e)),
-          )
-          .toList(),
+    return ListView.separated(
+      // mainAxisAlignment: MainAxisAlignment.start,
+      // crossAxisAlignment: CrossAxisAlignment.start,
+      separatorBuilder: (BuildContext context, int index) => h36(),
+      itemCount: data.data.length,
+      itemBuilder: (BuildContext context, int index) => _renderItem(context, data.data[index]),
+      //children: data.data.map((e) => _renderItem(context, e)).toList(),
     );
   }
 
   Widget _renderItem(BuildContext context, ProductListResponseData data) {
-    return BlurHashImageView(
-      hash: data.hash,
-      url: data.url,
-      borderRadius: 0,
-      onPressed: () => push(context, ProductPage(data.id)),
+    return Column(
+      children: [
+        Text(
+          data.name,
+          style: Theme.of(context).textTheme.titleMedium,
+          textAlign: TextAlign.center,
+        ),
+        h12(),
+        BlueImage(
+          data.url,
+          MediaQuery.of(context).size.width,
+          MediaQuery.of(context).size.width / 3,
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -53,6 +54,34 @@ class BackgroundImageSlider extends StatelessWidget {
   Widget _renderPageView(BuildContext context) {
     final index = context.select((_Model v) => v.index);
     final image = context.select((_Model v) => v.image);
+    return Stack(
+      key: ValueKey(index),
+      children: [
+        Positioned.fill(
+          child: ColorFiltered(
+            colorFilter: ColorFilter.mode(
+              Colors.black.withOpacity(0.8),
+              BlendMode.darken,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: NetworkImage(image),
+                  fit: BoxFit.cover,
+                ),
+              ),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                child: Image.network(
+                  image,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
     return Image.network(
       image,
       key: ValueKey(index),
