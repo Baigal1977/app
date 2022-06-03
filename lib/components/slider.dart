@@ -17,7 +17,7 @@ class _Model extends ChangeNotifier {
       if (controller.page == null) return;
 
       if (controller.position.pixels >= controller.position.maxScrollExtent) {
-        controller.animateToPage(0, duration: 0.milliseconds, curve: Curves.fastOutSlowIn);
+        controller.animateToPage(0, duration: 2.milliseconds, curve: Curves.linear);
         return;
       }
 
@@ -75,11 +75,11 @@ class ImageSliderView extends StatelessWidget {
       itemBuilder: (context, index) => Stack(
         children: [
           Positioned.fill(
-            child: BlurHash(hash: images[index].hash),
+            child: BlurHash(hash: images[index % images.length].hash),
           ),
           Positioned.fill(
             child: Image.network(
-              images[index].url,
+              images[index % images.length].url,
               fit: BoxFit.cover,
               loadingBuilder: (context, child, event) {
                 if (event == null) return child;
@@ -93,7 +93,7 @@ class ImageSliderView extends StatelessWidget {
           ),
         ],
       ),
-      itemCount: images.length,
+      itemCount: images.length * 100,
     );
   }
 }
