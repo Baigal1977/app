@@ -8,14 +8,16 @@ class BlueImage extends StatelessWidget {
     this.width,
     this.height, {
     Key? key,
+    this.borderRadius = 0,
   }) : super(key: key);
 
   final String url;
-  final double width, height;
+  final double width, height, borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
       child: Container(
         width: width,
         height: height,

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/blur_image.dart';
-import 'package:gerkaraoke/components/blurhash_image.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/products/product.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/home/product.dart';
-import 'package:gerkaraoke/views/divider.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:provider/provider.dart';
 
@@ -47,30 +45,34 @@ class ProductsPage extends StatelessWidget {
     final data = context.select((_Model v) => v.data);
 
     return ListView.separated(
-      // mainAxisAlignment: MainAxisAlignment.start,
-      // crossAxisAlignment: CrossAxisAlignment.start,
       separatorBuilder: (BuildContext context, int index) => h36(),
+      padding: const EdgeInsets.all(pagePaddingVal),
       itemCount: data.data.length,
       itemBuilder: (BuildContext context, int index) => _renderItem(context, data.data[index]),
-      //children: data.data.map((e) => _renderItem(context, e)).toList(),
     );
   }
 
   Widget _renderItem(BuildContext context, ProductListResponseData data) {
-    return Column(
-      children: [
-        Text(
-          data.name,
-          style: Theme.of(context).textTheme.titleMedium,
-          textAlign: TextAlign.center,
-        ),
-        h12(),
-        BlueImage(
-          data.url,
-          MediaQuery.of(context).size.width,
-          MediaQuery.of(context).size.width / 3,
-        ),
-      ],
+    return GestureDetector(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            data.name,
+            style: Theme.of(context).textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          h12(),
+          BlueImage(
+            data.url,
+            MediaQuery.of(context).size.width,
+            MediaQuery.of(context).size.width / 4 * 3,
+            borderRadius: pagePaddingVal / 2,
+          ),
+        ],
+      ),
+      onTap: () => push(context, ProductPage(data.id)),
     );
   }
 }
