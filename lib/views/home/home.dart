@@ -46,23 +46,25 @@ class HomeTabSectionView extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
-    return SingleChildScrollView(
-      padding: MediaQuery.of(context).padding,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          h24(),
-          _renderSlider(context),
-          const DividerView(),
-          _renderMenu(context),
-          const DividerView(),
-          _renderSection1(context),
-          const DividerView(),
-          _renderSection2(context),
-          // const DividerView(),
-          // _renderSection3(context),
-          h24(),
-        ],
+    return Scrollbar(
+      child: SingleChildScrollView(
+        padding: MediaQuery.of(context).padding,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            h24(),
+            _renderSlider(context),
+            const DividerView(),
+            _renderMenu(context),
+            const DividerView(),
+            _renderSection1(context),
+            const DividerView(),
+            _renderSection2(context),
+            // const DividerView(),
+            // _renderSection3(context),
+            h24(),
+          ],
+        ),
       ),
     );
   }

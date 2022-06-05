@@ -52,7 +52,22 @@ class HomeTabTypesView extends StatelessWidget {
     final total = context.select((_Model v) => v.items.data.length);
     if (total <= 5) return const EmptyState('Мэдээлэл олдсонгүй');
 
+    final h = MediaQuery.of(context).size.width / 2 - pagePaddingVal;
+    final maxHeight = MediaQuery.of(context).size.height - (h * 3 + pagePaddingVal * 3) - 80;
+    print(maxHeight);
+
     final items = context.select((_Model v) => v.items);
+    return Align(
+      alignment: Alignment.center,
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.center,
+        runAlignment: WrapAlignment.center,
+        spacing: pagePaddingVal / 2,
+        runSpacing: pagePaddingVal / 2,
+        children: items.data.asMap().entries.map((e) => _renderItem(context, e.key, e.value)).toList(),
+      ),
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -73,7 +88,7 @@ class HomeTabTypesView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: pagePaddingVal * 4),
+            //SizedBox(height: maxHeight),
             _renderItem(context, 3, items.data[3]),
             const SizedBox(height: pagePaddingVal),
             _renderItem(context, 4, items.data[4]),
@@ -122,8 +137,11 @@ class HomeTabTypesView extends StatelessWidget {
   }
 
   Widget _renderItem(BuildContext context, int index, TypeListResponseData data) {
-    //final w = MediaQuery.of(context).size.width / 3.5 - pagePaddingVal;
-    final w = MediaQuery.of(context).size.width / 2 - pagePaddingVal;
+    var w = MediaQuery.of(context).size.width / 2 - pagePaddingVal;
+    final diff = MediaQuery.of(context).size.height - (w + pagePaddingVal / 2) * 3;
+    if (diff < 0) {
+      w = (MediaQuery.of(context).size.height - pagePaddingVal * 4) / 4;
+    }
 
     return GestureDetector(
       child: BlurImage(
