@@ -87,7 +87,13 @@ class ProductPage extends StatelessWidget {
       } else if (item['type'] == 'image') {
         children.add(Padding(
           padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal / 2),
-          child: Image.network(data['url']),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+            child: Image.network(
+              data['url'],
+              width: MediaQuery.of(context).size.shortestSide / 1.2,
+            ),
+          ),
         ));
       }
     }
