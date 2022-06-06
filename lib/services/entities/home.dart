@@ -94,6 +94,12 @@ class HomeSinger {
   @JsonKey(name: 'small_img_blur_hash')
   final String smallImageBlurHash;
 
+  @JsonKey(name: 'big_img_url')
+  final String bigImageUrl;
+
+  @JsonKey(name: 'big_img_blur_hash')
+  final String bigImageBlurHash;
+
   final int songsCount;
 
   HomeSinger({
@@ -101,6 +107,8 @@ class HomeSinger {
     this.nameScript = '',
     this.smallImageUrl = _defaultImgUrl,
     this.smallImageBlurHash = _defaultBlurHash,
+    this.bigImageUrl = _defaultImgUrl,
+    this.bigImageBlurHash = _defaultBlurHash,
     this.songsCount = 0,
   });
 

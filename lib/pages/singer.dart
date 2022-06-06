@@ -63,13 +63,14 @@ class SingerPage extends StatelessWidget {
             ),
           ),
           Align(
+            alignment: Alignment.center,
             child: Container(
               width: 120,
               height: 120,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                 image: DecorationImage(
-                  image: NetworkImage(singerData.data.images.big),
+                  image: NetworkImage(singerData.data.images.small),
                   fit: BoxFit.cover,
                 ),
                 boxShadow: [
@@ -82,7 +83,6 @@ class SingerPage extends StatelessWidget {
                 ],
               ),
             ),
-            alignment: Alignment.center,
           ),
         ],
       ),
