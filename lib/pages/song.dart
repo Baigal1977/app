@@ -86,7 +86,7 @@ class SongPage extends StatelessWidget {
               Positioned.fill(
                 child: ColorFiltered(
                   colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
-                  child: BlurHash(hash: data.data.singers.first.bigImgBlurHash),
+                  child: BlurHash(hash: data.data.singers.first.smallImgBlurHash),
                 ),
               ),
               _renderHeader(context, data),
@@ -184,6 +184,7 @@ class SongPage extends StatelessWidget {
   Widget _renderHeader(BuildContext context, SongDetailResponse data) {
     final w = MediaQuery.of(context).size.width / 2;
     return Align(
+      alignment: Alignment.center,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -194,9 +195,7 @@ class SongPage extends StatelessWidget {
             children: [
               MongolText(
                 data.data.name,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontFamily: 'MongolianScript',
-                    ),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
               ),
               w24(),
               Container(
@@ -205,7 +204,7 @@ class SongPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                   image: DecorationImage(
-                    image: NetworkImage(data.data.singers.first.bigImgUrl),
+                    image: NetworkImage(data.data.singers.first.smallImgUrl),
                     fit: BoxFit.cover,
                   ),
                   border: Border.all(color: Colors.grey, width: 0.1),
@@ -222,15 +221,12 @@ class SongPage extends StatelessWidget {
               w24(),
               MongolText(
                 data.data.singers.first.nameScript,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontFamily: 'MongolianScript',
-                    ),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
               ),
             ],
           ),
         ],
       ),
-      alignment: Alignment.center,
     );
   }
 
