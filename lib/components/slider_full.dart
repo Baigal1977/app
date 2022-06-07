@@ -60,7 +60,7 @@ class BackgroundImageSlider extends StatelessWidget {
         Positioned.fill(
           child: ColorFiltered(
             colorFilter: ColorFilter.mode(
-              Colors.black.withOpacity(0.8),
+              Colors.black.withOpacity(0.65),
               BlendMode.darken,
             ),
             child: Container(
