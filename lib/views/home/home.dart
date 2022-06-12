@@ -89,6 +89,7 @@ class HomeTabSectionView extends StatelessWidget {
                       singerName: e.singers.first.nameScript,
                       imageUrl: e.singers.first.smallImageUrl,
                       hash: e.singers.first.smallImageBlurHash,
+                      count: e.playCount,
                     ),
                   ))
               .toList(),
@@ -117,6 +118,7 @@ class HomeTabSectionView extends StatelessWidget {
                       singerName: e.singers.first.nameScript,
                       imageUrl: e.singers.first.smallImageUrl,
                       hash: e.singers.first.smallImageBlurHash,
+                      count: e.playCount,
                     ),
                   ))
               .toList(),

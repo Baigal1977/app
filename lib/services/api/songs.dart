@@ -23,4 +23,8 @@ mixin ApiSongs {
       return SongDetailResponse();
     });
   }
+
+  playSong(int id) {
+    ApiService.post('/song/$id/play');
+  }
 }

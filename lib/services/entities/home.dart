@@ -138,12 +138,14 @@ class HomeSong {
   final String nameScript;
   final List<HomeSinger> singers;
   final int viewCount;
+  final int playCount;
 
   HomeSong({
     this.id = 0,
     this.nameScript = '',
     this.singers = const [],
     this.viewCount = 0,
+    this.playCount = 0,
   });
 
   factory HomeSong.fromJson(Map<String, dynamic> json) => _$HomeSongFromJson(json);

@@ -109,13 +109,6 @@ class SongPage extends StatelessWidget {
                 ),
                 _renderButton(
                   context,
-                  'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
-                  context.select((_Model v) => v.saving),
-                  HeroIcons.heart,
-                  () => _saveSong(context),
-                ),
-                _renderButton(
-                  context,
                   context.select((_Model v) => v.inQueue) ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ' : 'ᠵᠢᠭᠰᠠᠭᠠᠯ ᠳᠤ ᠨᠡᠮᠡᠬᠦ',
                   false,
                   context.select((_Model v) => v.inQueue) ? HeroIcons.minus : HeroIcons.plus,
@@ -126,6 +119,13 @@ class SongPage extends StatelessWidget {
                       _queueSong(context, data);
                     }
                   },
+                ),
+                _renderButton(
+                  context,
+                  'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
+                  context.select((_Model v) => v.saving),
+                  HeroIcons.heart,
+                      () => _saveSong(context),
                 ),
               ],
             ),

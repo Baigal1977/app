@@ -87,6 +87,9 @@ HomeSinger _$HomeSingerFromJson(Map<String, dynamic> json) => HomeSinger(
       smallImageUrl: json['small_img_url'] as String? ?? _defaultImgUrl,
       smallImageBlurHash:
           json['small_img_blur_hash'] as String? ?? _defaultBlurHash,
+      bigImageUrl: json['big_img_url'] as String? ?? _defaultImgUrl,
+      bigImageBlurHash:
+          json['big_img_blur_hash'] as String? ?? _defaultBlurHash,
       songsCount: json['songs_count'] as int? ?? 0,
     );
 
@@ -96,6 +99,8 @@ Map<String, dynamic> _$HomeSingerToJson(HomeSinger instance) =>
       'name_script': instance.nameScript,
       'small_img_url': instance.smallImageUrl,
       'small_img_blur_hash': instance.smallImageBlurHash,
+      'big_img_url': instance.bigImageUrl,
+      'big_img_blur_hash': instance.bigImageBlurHash,
       'songs_count': instance.songsCount,
     };
 
@@ -123,6 +128,7 @@ HomeSong _$HomeSongFromJson(Map<String, dynamic> json) => HomeSong(
               .toList() ??
           const [],
       viewCount: json['view_count'] as int? ?? 0,
+      playCount: json['play_count'] as int? ?? 0,
     );
 
 Map<String, dynamic> _$HomeSongToJson(HomeSong instance) => <String, dynamic>{
@@ -130,4 +136,5 @@ Map<String, dynamic> _$HomeSongToJson(HomeSong instance) => <String, dynamic>{
       'name_script': instance.nameScript,
       'singers': instance.singers,
       'view_count': instance.viewCount,
+      'play_count': instance.playCount,
     };

@@ -59,6 +59,8 @@ class _Model extends ChangeNotifier {
       loading = false;
       notifyListeners();
     });
+
+    api.playSong(id);
   }
 
   Future<void> loadLyrics() async {
