@@ -46,6 +46,8 @@ class _Model extends ChangeNotifier {
 
   Duration? totalDuration;
 
+  Duration get firstLyricStarts => Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
+
   _Model(this.id) {
     final api = service<ApiService>();
     api.styles().then((styleResult) async {
@@ -114,8 +116,13 @@ class _Model extends ChangeNotifier {
       return;
     }
 
+    if (currentPosition.inMilliseconds > lyrics.last.startTime) {
+      countdown = 0;
+      return;
+    }
+
     final currentMills = currentPosition.inMilliseconds;
-    final i = lyrics.indexWhere((e) => currentMills < e.startTime);
+    var i = lyrics.indexWhere((e) => currentMills < e.startTime);
     final dur = Duration(milliseconds: lyrics[i].startTime);
     countdown = (dur - currentPosition).inSeconds;
   }
@@ -128,9 +135,13 @@ class _Model extends ChangeNotifier {
     player.pause();
   }
 
-  prev() {}
+  prev() {
+    player.setSpeed(1);
+  }
 
-  next() {}
+  next() {
+    player.setSpeed(5);
+  }
 
   void init() async {
     Wakelock.enable();
@@ -211,16 +222,20 @@ class KaraokePage extends StatelessWidget {
     if (loading) return Container();
 
     final currentPosition = context.select((_Model v) => v.currentPosition);
-    final started = context.select((_Model v) => v.currentPosition.inSeconds > 2);
+    final started =
+        context.select((_Model v) => v.currentPosition.inMilliseconds > (v.firstLyricStarts.inMilliseconds - 4000));
+    final totalDuration = context.select((_Model v) => v.totalDuration);
+
     return Positioned.fill(
       child: AnimatedSwitcher(
-        duration: 300.milliseconds,
+        duration: 1.seconds,
         child: !started
             ? Container(key: ValueKey(started))
             : LyricsScriptView(
                 _v(context).lyrics,
                 _v(context).lyricsController,
                 currentPosition,
+                totalDuration,
                 key: ValueKey(started),
               ),
       ),
