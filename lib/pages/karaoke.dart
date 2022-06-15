@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:gerkaraoke/components/lyrics_script.dart';
 import 'package:gerkaraoke/components/lyrics_timer.dart';
@@ -184,16 +185,21 @@ class _Model extends ChangeNotifier {
   }
 }
 
-class KaraokePage extends StatelessWidget {
+class KaraokePage extends StatefulWidget {
   const KaraokePage(this.id, {Key? key}) : super(key: key);
 
   final int id;
 
   @override
+  State<KaraokePage> createState() => _KaraokePageState();
+}
+
+class _KaraokePageState extends State<KaraokePage> {
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: ChangeNotifierProvider(
-        create: (_) => _Model(id),
+        create: (_) => _Model(widget.id),
         builder: (context, _) => AnimatedSwitcher(
           duration: 300.milliseconds,
           child: _renderBody(context),
@@ -234,12 +240,13 @@ class KaraokePage extends StatelessWidget {
     final currentPosition = context.select((_Model v) => v.currentPosition);
     final started = context.select(
         (_Model v) => v.currentPosition.inMilliseconds > (v.firstLyricStarts.inMilliseconds - secondsForLyrics));
+    final ended = context.select((_Model v) => v.currentPosition.inMilliseconds > v.lyrics.last.endTime + 3000);
     final totalDuration = context.select((_Model v) => v.totalDuration);
 
     return Positioned.fill(
       child: AnimatedSwitcher(
         duration: 300.milliseconds,
-        child: !started
+        child: !started || ended
             ? Container(key: ValueKey(started))
             : LyricsScriptView(
                 _v(context).lyrics,
@@ -262,6 +269,7 @@ class KaraokePage extends StatelessWidget {
 
   Widget _renderButtons(BuildContext context) {
     final playing = context.select((_Model v) => v.playerState.playing);
+    final inQueue = context.select((AppModel v) => v.songs.indexWhere((e) => e.id == widget.id) >= 0);
     return Positioned(
       bottom: MediaQuery.of(context).padding.bottom + 32,
       left: 0,
@@ -270,11 +278,11 @@ class KaraokePage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _renderPrev(context),
+          inQueue ? _renderPrev(context) : Container(),
           w24(),
           playing ? _renderPause(context) : _renderPlay(context),
           w24(),
-          _renderNext(context),
+          inQueue ? _renderNext(context) : Container(),
         ],
       ),
     );
