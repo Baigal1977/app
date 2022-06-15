@@ -45,7 +45,8 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
     _intermissions.clear();
     for (int i = 0; i < widget.lyrics.length - 1; i++) {
       final diff = widget.lyrics[i + 1].startTime - widget.lyrics[i].endTime;
-      if (diff > 3000) {
+      if (diff > 8000) {
+        print('intermission $i $diff');
         _intermissions.add(i);
       }
     }
@@ -67,19 +68,22 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
     if (_intermissions.contains(i) && !_intermissionBreak) {
       print('intermission $i');
       _intermissionBreak = true;
+      setState(() => {});
 
-      Future.delayed(3.seconds, () {
+      final diff = lyrics[i + 1].startTime - currentMills;
+      Future.delayed(diff > 3100 ? 3.seconds : diff.milliseconds, () {
         setState(() => _hideLyrics = true);
-        Future.delayed(1.seconds, () {
+        Future.delayed(100.milliseconds, () {
           _currentIndex1 = i + 1;
           _currentIndex2 = i + 2;
           setState(() => {});
         });
       });
 
-      final nextStart = lyrics[i + 1].startTime - currentMills - 8000;
-      print(nextStart.milliseconds.toString());
-      Future.delayed(nextStart.milliseconds, () {
+      final nextStart = diff - 8000;
+      print(diff);
+      print(nextStart);
+      Future.delayed(nextStart < 0 ? 0.milliseconds : nextStart.milliseconds, () {
         _hideLyrics = false;
         _intermissionBreak = false;
         setState(() => {});
