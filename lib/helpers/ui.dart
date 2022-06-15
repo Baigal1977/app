@@ -7,6 +7,10 @@ import 'package:url_launcher/url_launcher.dart';
 const pagePaddingVal = 24.0;
 const textScaleFactor = 1.6;
 
+const secondsForInfo = 11000;
+const secondsForLyrics = 8000;
+const secondsForCountdown = 4000;
+
 EdgeInsets pagePadding(BuildContext context) {
   return const EdgeInsets.all(pagePaddingVal).copyWith(
     bottom: pagePaddingVal + MediaQuery.of(context).padding.bottom,

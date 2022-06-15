@@ -29,6 +29,8 @@ class _Model extends ChangeNotifier {
 
   final lyricsController = ScrollController();
 
+  var isPlayPosted = false;
+
   String songName = '';
   String singer = '';
   String author = '';
@@ -61,8 +63,6 @@ class _Model extends ChangeNotifier {
       loading = false;
       notifyListeners();
     });
-
-    api.playSong(id);
   }
 
   Future<void> loadLyrics() async {
@@ -129,6 +129,8 @@ class _Model extends ChangeNotifier {
 
   play() {
     player.play();
+    // player.setSpeed(5);
+    player.setVolume(0.2);
   }
 
   pause() {
@@ -136,6 +138,7 @@ class _Model extends ChangeNotifier {
   }
 
   prev() {
+    player.seek(const Duration(minutes: 2, seconds: 10));
     player.setSpeed(1);
   }
 
@@ -152,6 +155,13 @@ class _Model extends ChangeNotifier {
     _subscriptionPosition = player.positionStream.listen((event) {
       currentPosition = event;
       updateCountdown();
+
+      if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
+        isPlayPosted = true;
+        final api = service<ApiService>();
+        api.playSong(id);
+      }
+
       notifyListeners();
     });
 
@@ -222,13 +232,13 @@ class KaraokePage extends StatelessWidget {
     if (loading) return Container();
 
     final currentPosition = context.select((_Model v) => v.currentPosition);
-    final started =
-        context.select((_Model v) => v.currentPosition.inMilliseconds > (v.firstLyricStarts.inMilliseconds - 4000));
+    final started = context.select(
+        (_Model v) => v.currentPosition.inMilliseconds > (v.firstLyricStarts.inMilliseconds - secondsForLyrics));
     final totalDuration = context.select((_Model v) => v.totalDuration);
 
     return Positioned.fill(
       child: AnimatedSwitcher(
-        duration: 1.seconds,
+        duration: 300.milliseconds,
         child: !started
             ? Container(key: ValueKey(started))
             : LyricsScriptView(
@@ -330,7 +340,8 @@ class KaraokePage extends StatelessWidget {
 
   Widget _renderInfo(BuildContext context) {
     final data = context.select((_Model v) => v.data);
-    final started = context.select((_Model v) => v.currentPosition.inSeconds > 1);
+    final started = context
+        .select((_Model v) => v.currentPosition.inMilliseconds > (v.firstLyricStarts.inMilliseconds - secondsForInfo));
 
     return Align(
       alignment: Alignment.center,

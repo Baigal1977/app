@@ -27,13 +27,34 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
   int _currentIndex1 = 0;
   int _currentIndex2 = 1;
 
+  bool _hideLyrics = false;
+  final _intermissions = <int>[];
+  var _intermissionBreak = false;
+
   @override
   void didUpdateWidget(covariant LyricsScriptView oldWidget) {
     updateCountdown();
+
     super.didUpdateWidget(oldWidget);
   }
 
+  @override
+  void initState() {
+    super.initState();
+
+    _intermissions.clear();
+    for (int i = 0; i < widget.lyrics.length - 1; i++) {
+      final diff = widget.lyrics[i + 1].startTime - widget.lyrics[i].endTime;
+      if (diff > 3000) {
+        _intermissions.add(i);
+      }
+    }
+    setState(() => {});
+  }
+
   void updateCountdown() {
+    if (_intermissionBreak) return;
+
     final currentPosition = widget.currentPosition;
     final lyrics = widget.lyrics;
     if (lyrics.isEmpty) return;
@@ -43,6 +64,29 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
     final currentMills = currentPosition.inMilliseconds;
     final i = lyrics.indexWhere((e) => currentMills >= e.startTime && currentMills <= e.endTime);
     if (i == 0) return;
+    if (_intermissions.contains(i) && !_intermissionBreak) {
+      print('intermission $i');
+      _intermissionBreak = true;
+
+      Future.delayed(3.seconds, () {
+        setState(() => _hideLyrics = true);
+        Future.delayed(1.seconds, () {
+          _currentIndex1 = i + 1;
+          _currentIndex2 = i + 2;
+          setState(() => {});
+        });
+      });
+
+      final nextStart = lyrics[i + 1].startTime - currentMills - 8000;
+      print(nextStart.milliseconds.toString());
+      Future.delayed(nextStart.milliseconds, () {
+        _hideLyrics = false;
+        _intermissionBreak = false;
+        setState(() => {});
+      });
+
+      return;
+    }
 
     if (i == _currentIndex2 && _currentIndex2 + 1 < lyrics.length) {
       setState(() => _currentIndex1 = _currentIndex2 + 1);
@@ -59,17 +103,9 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
   Widget build(BuildContext context) {
     if (widget.lyrics.isEmpty) return Container();
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        _renderLine1(),
-        w24(),
-        _renderLine2(),
-      ],
-    );
-
-    return Positioned.fill(
+    return AnimatedOpacity(
+      opacity: _hideLyrics ? 0.0 : 1.0,
+      duration: 100.milliseconds,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -103,30 +139,19 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
       startTime += entry.duration;
     }
 
-    final diff = lyric.startTime - widget.currentPosition.inMilliseconds;
-    final diffEnd = widget.currentPosition.inMilliseconds - lyric.endTime;
-    var hide = false;
-    if (widget.totalDuration != null && widget.totalDuration!.inSeconds <= widget.currentPosition.inSeconds) {
-      hide = true;
-    }
-
-    return AnimatedOpacity(
-      opacity: (diff > 8000 || diffEnd > 8000 || hide) ? 0.0 : 1.0,
-      duration: 100.milliseconds,
-      child: Container(
-        child: Wrap(
-          children: children,
-          runSpacing: 12,
-          spacing: 12,
-          runAlignment: WrapAlignment.center,
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          direction: Axis.vertical,
-        ),
-        height: MediaQuery.of(context).size.height,
-        color: Colors.blue.withOpacity(.0),
-        alignment: Alignment.center,
+    return Container(
+      child: Wrap(
+        children: children,
+        runSpacing: 12,
+        spacing: 12,
+        runAlignment: WrapAlignment.center,
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        direction: Axis.vertical,
       ),
+      height: MediaQuery.of(context).size.height,
+      color: Colors.blue.withOpacity(.0),
+      alignment: Alignment.center,
     );
   }
 }
