@@ -130,7 +130,7 @@ class _Model extends ChangeNotifier {
   play() {
     player.play();
     // player.setSpeed(5);
-    player.setVolume(0.2);
+    // player.setVolume(0.2);
   }
 
   pause() {
@@ -138,12 +138,12 @@ class _Model extends ChangeNotifier {
   }
 
   prev() {
-    player.seek(const Duration(minutes: 2, seconds: 10));
-    player.setSpeed(1);
+    // player.seek(const Duration(minutes: 2, seconds: 10));
+    // player.setSpeed(1);
   }
 
   next() {
-    player.setSpeed(5);
+    // player.setSpeed(5);
   }
 
   void init() async {
