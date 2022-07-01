@@ -1,6 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
-import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 
@@ -59,7 +59,7 @@ class CardImageView extends StatelessWidget {
                   ),
                   Align(
                     alignment: Alignment.center,
-                    child: Image.network(imageUrl, fit: BoxFit.contain),
+                    child: CachedNetworkImage(imageUrl: imageUrl, fit: BoxFit.contain),
                   ),
                   Align(
                     alignment: Alignment.bottomRight,

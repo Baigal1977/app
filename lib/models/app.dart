@@ -13,6 +13,8 @@ class AppModel extends ChangeNotifier {
   bool queuePlaying = false;
   int queueIndex = 0;
 
+  int currentSongId = 0;
+
   static const tabHome = 0;
   static const tabTypes = 1;
   static const tabSongs = 2;

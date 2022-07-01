@@ -1,7 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/new_lyrics_view.dart';
+import 'package:gerkaraoke/helpers/audio.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:gerkaraoke/components/lyrics_script.dart';
@@ -22,7 +27,12 @@ import 'package:wakelock/wakelock.dart';
 import 'package:xml2json/xml2json.dart';
 
 class _Model extends ChangeNotifier {
+  bool _mounted = false;
+
   final int id;
+  final bool autoStart;
+  final BuildContext context;
+
   late SongDetailResponse data;
   StyleListResponse? styles;
   StyleListResponseData? style;
@@ -31,6 +41,7 @@ class _Model extends ChangeNotifier {
   final lyricsController = ScrollController();
 
   var isPlayPosted = false;
+  var isPlayLoading = false;
 
   String songName = '';
   String singer = '';
@@ -40,6 +51,8 @@ class _Model extends ChangeNotifier {
 
   // player
   final player = AudioPlayer();
+  late AudioPlayerHandler handler;
+
   int countdown = 0;
   Duration currentPosition = 0.seconds;
   PlayerState playerState = PlayerState(false, ProcessingState.idle);
@@ -51,7 +64,11 @@ class _Model extends ChangeNotifier {
 
   Duration get firstLyricStarts => Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
 
-  _Model(this.id) {
+  _Model(this.context, this.id, this.autoStart) {
+    _mounted = true;
+
+    handler = service<AudioPlayerHandler>();
+
     final api = service<ApiService>();
     api.styles().then((styleResult) async {
       styles = styleResult;
@@ -59,10 +76,13 @@ class _Model extends ChangeNotifier {
       data = await api.songDetail(id);
       await loadLyrics();
       loadStyle();
-      init();
+
+      if (handler.currentSongId == id) subscribe();
 
       loading = false;
       notifyListeners();
+
+      if (autoStart) await start();
     });
   }
 
@@ -128,33 +148,45 @@ class _Model extends ChangeNotifier {
     countdown = (dur - currentPosition).inSeconds;
   }
 
-  play() {
-    player.play();
-    // player.setSpeed(5);
-    // player.setVolume(0.2);
+  play() async {
+    handler.play();
+    // handler.player().setVolume(0.2);
+    // handler.player().seek(4.minutes);
+  }
+
+  start() async {
+    isPlayLoading = true;
+    notifyListeners();
+
+    totalDuration = await handler.load(data.data);
+    subscribe();
+
+    handler.play();
+    // handler.player().setVolume(0.05);
+    // handler.player().seek(4.minutes);
+
+    isPlayLoading = false;
+    notifyListeners();
   }
 
   pause() {
-    player.pause();
+    handler.pause();
   }
 
-  prev() {
-    // player.seek(const Duration(minutes: 2, seconds: 10));
-    // player.setSpeed(1);
-  }
-
-  next() {
-    // player.setSpeed(5);
-  }
-
-  void init() async {
+  void subscribe() {
     Wakelock.enable();
 
-    totalDuration = await player.setUrl(data.data.mp3Url ?? '');
-    notifyListeners();
+    _subscriptionPosition?.cancel();
+    _subscriptionState?.cancel();
 
-    _subscriptionPosition = player.positionStream.listen((event) {
+    info('subscribed');
+
+    _subscriptionPosition = handler.player().positionStream.listen((event) {
+      if (!_mounted) return;
+
       currentPosition = event;
+      totalDuration = handler.player().duration;
+
       updateCountdown();
 
       if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
@@ -166,29 +198,92 @@ class _Model extends ChangeNotifier {
       notifyListeners();
     });
 
-    _subscriptionState = player.playerStateStream.listen((event) {
+    _subscriptionState = handler.player().playerStateStream.listen((event) {
+      if (!_mounted) return;
+
       playerState = event;
+
+      handler.playbackState.add(PlaybackState(
+        controls: [
+          MediaControl.skipToPrevious,
+          MediaControl.pause,
+          MediaControl.stop,
+          MediaControl.skipToNext,
+        ],
+        systemActions: const {
+          MediaAction.seek,
+          // MediaAction.seekForward,
+          // MediaAction.seekBackward,
+        },
+        androidCompactActionIndices: const [0, 1, 3],
+        processingState: AudioProcessingState.ready,
+        playing: event.playing,
+        updatePosition: currentPosition,
+        bufferedPosition: totalDuration ?? 0.seconds,
+        speed: 1.0,
+        queueIndex: 0,
+      ));
+
+      handler.mediaItem.add(MediaItem(
+        id: data.data.id.toString(),
+        album: data.data.singers.first.nameScript,
+        title: data.data.name,
+        artist: data.data.singers.first.nameScript,
+        duration: totalDuration ?? 0.seconds,
+        artUri: Uri.parse(data.data.singers.first.bigImgUrl),
+      ));
+
       notifyListeners();
+
+      info('$currentPosition $totalDuration $event');
+
+      if (event.processingState == ProcessingState.completed) {
+        currentPosition = 0.seconds;
+        handler.player().stop();
+        handler.currentSongId = 0;
+        next();
+      }
     });
+
+    notifyListeners();
   }
 
   @override
   void dispose() {
+    _mounted = false;
+
     Wakelock.disable();
 
     _subscriptionPosition?.cancel();
     _subscriptionState?.cancel();
-    player.stop();
-    player.dispose();
 
     super.dispose();
+  }
+
+  void next() {
+    final appModel = context.read<AppModel>();
+    if (appModel.songs.isEmpty) return;
+
+    final queueIdx = appModel.songs.indexWhere((e) => e.id == id);
+    if (queueIdx < 0) {
+      replace(context, KaraokePage(appModel.songs.first.id, autoPlay: true));
+      return;
+    }
+
+    final nextSong = appModel.songs[(queueIdx + 1) % appModel.songs.length];
+    replace(context, KaraokePage(nextSong.id, autoPlay: true));
   }
 }
 
 class KaraokePage extends StatefulWidget {
-  const KaraokePage(this.id, {Key? key}) : super(key: key);
+  const KaraokePage(
+    this.id, {
+    Key? key,
+    this.autoPlay = false,
+  }) : super(key: key);
 
   final int id;
+  final bool autoPlay;
 
   @override
   State<KaraokePage> createState() => _KaraokePageState();
@@ -199,7 +294,7 @@ class _KaraokePageState extends State<KaraokePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ChangeNotifierProvider(
-        create: (_) => _Model(widget.id),
+        create: (context) => _Model(context, widget.id, widget.autoPlay),
         builder: (context, _) => AnimatedSwitcher(
           duration: 300.milliseconds,
           child: _renderBody(context),
@@ -248,11 +343,11 @@ class _KaraokePageState extends State<KaraokePage> {
         duration: 300.milliseconds,
         child: !started || ended
             ? Container(key: ValueKey(started))
-            : LyricsScriptView(
-                _v(context).lyrics,
-                _v(context).lyricsController,
-                currentPosition,
-                totalDuration,
+            : NewLyricsView(
+                lyrics: _v(context).lyrics,
+                //_v(context).lyricsController,
+                currentPosition: currentPosition,
+                totalDuration: totalDuration,
                 key: ValueKey(started),
               ),
       ),
@@ -269,7 +364,8 @@ class _KaraokePageState extends State<KaraokePage> {
 
   Widget _renderButtons(BuildContext context) {
     final playing = context.select((_Model v) => v.playerState.playing);
-    final inQueue = context.select((AppModel v) => v.songs.indexWhere((e) => e.id == widget.id) >= 0);
+    final hasNext = context.select((AppModel v) => v.songs.isNotEmpty);
+
     return Positioned(
       bottom: MediaQuery.of(context).padding.bottom + 32,
       left: 0,
@@ -278,11 +374,11 @@ class _KaraokePageState extends State<KaraokePage> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          inQueue ? _renderPrev(context) : Container(),
+          hasNext ? _renderPrev(context) : Container(),
           w24(),
           playing ? _renderPause(context) : _renderPlay(context),
           w24(),
-          inQueue ? _renderNext(context) : Container(),
+          hasNext ? _renderNext(context) : Container(),
         ],
       ),
     );
@@ -291,9 +387,15 @@ class _KaraokePageState extends State<KaraokePage> {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget _renderPlay(BuildContext context) {
-    return FloatingActionButton(
-      onPressed: () => _v(context).play(),
-      child: const Icon(Icons.play_arrow),
+    final currentId = context.select((_Model v) => v.handler.currentSongId);
+    final isPlayLoading = context.select((_Model v) => v.isPlayLoading);
+
+    return Opacity(
+      opacity: isPlayLoading ? 0.5 : 1.0,
+      child: FloatingActionButton(
+        onPressed: isPlayLoading ? null : () => currentId == widget.id ? _v(context).play() : _v(context).start(),
+        child: const Icon(Icons.play_arrow),
+      ),
     );
   }
 
@@ -306,14 +408,43 @@ class _KaraokePageState extends State<KaraokePage> {
 
   Widget _renderPrev(BuildContext context) {
     return FloatingActionButton.small(
-      onPressed: () => _v(context).prev(),
+      onPressed: () {
+        final appModel = context.read<AppModel>();
+        if (appModel.songs.isEmpty) return;
+
+        final queueIdx = appModel.songs.indexWhere((e) => e.id == widget.id);
+        if (queueIdx < 0) {
+          replace(context, KaraokePage(appModel.songs.last.id, autoPlay: true));
+          return;
+        }
+
+        if (queueIdx - 1 < 0) {
+          replace(context, KaraokePage(appModel.songs.last.id, autoPlay: true));
+          return;
+        }
+
+        final previousSong = appModel.songs[(queueIdx - 1) % appModel.songs.length];
+        replace(context, KaraokePage(previousSong.id, autoPlay: true));
+      },
       child: const Icon(Icons.skip_previous),
     );
   }
 
   Widget _renderNext(BuildContext context) {
     return FloatingActionButton.small(
-      onPressed: () => _v(context).next(),
+      onPressed: () {
+        final appModel = context.read<AppModel>();
+        if (appModel.songs.isEmpty) return;
+
+        final queueIdx = appModel.songs.indexWhere((e) => e.id == widget.id);
+        if (queueIdx < 0) {
+          replace(context, KaraokePage(appModel.songs.first.id, autoPlay: true));
+          return;
+        }
+
+        final nextSong = appModel.songs[(queueIdx + 1) % appModel.songs.length];
+        replace(context, KaraokePage(nextSong.id, autoPlay: true));
+      },
       child: const Icon(Icons.skip_next),
     );
   }
@@ -394,52 +525,6 @@ class _KaraokePageState extends State<KaraokePage> {
                 ],
               ),
       ),
-    );
-    return Container();
-    return AnimatedSwitcher(
-      duration: 100.milliseconds,
-      child: started
-          ? Container(key: ValueKey(started))
-          : Align(
-              key: ValueKey(started),
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  MongolText(
-                    data.data.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-                  ),
-                  w12(),
-                  Container(
-                    width: MediaQuery.of(context).size.shortestSide / 2.5,
-                    height: MediaQuery.of(context).size.shortestSide / 2.5,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-                      image: DecorationImage(
-                        image: NetworkImage(data.data.singers.first.bigImgUrl),
-                        fit: BoxFit.cover,
-                      ),
-                      border: Border.all(color: Colors.grey, width: 0.1),
-                      boxShadow: [
-                        BoxShadow(
-                          offset: const Offset(0, 2),
-                          color: Colors.black.withOpacity(0.2),
-                          spreadRadius: 2,
-                          blurRadius: 2,
-                        ),
-                      ],
-                    ),
-                  ),
-                  w12(),
-                  MongolText(
-                    data.data.singers.map((e) => e.nameScript).join("\n"),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
-                  ),
-                ],
-              ),
-            ),
     );
   }
 }

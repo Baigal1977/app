@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/lyric_script_text.dart';
+import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:simple_animations/simple_animations.dart';
@@ -33,7 +34,7 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
 
   @override
   void didUpdateWidget(covariant LyricsScriptView oldWidget) {
-    updateCountdown();
+    updateCountdown(false);
 
     super.didUpdateWidget(oldWidget);
   }
@@ -50,10 +51,12 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
         _intermissions.add(i);
       }
     }
+
+    updateCountdown(true);
     setState(() => {});
   }
 
-  void updateCountdown() {
+  void updateCountdown(bool firstUpdate) {
     if (_intermissionBreak) return;
 
     final currentPosition = widget.currentPosition;
@@ -63,8 +66,22 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
     if (currentPosition.inMilliseconds < lyrics.first.startTime) return;
 
     final currentMills = currentPosition.inMilliseconds;
-    final i = lyrics.indexWhere((e) => currentMills >= e.startTime && currentMills <= e.endTime);
+    var i = lyrics.indexWhere((e) {
+      if (currentMills >= e.startTime && currentMills <= e.endTime) return true;
+      if (currentMills >= e.endTime) return true;
+      if (currentMills <= e.startTime) return true;
+
+      return false;
+    });
     if (i == 0) return;
+    if (i < 0) {
+      info(i);
+      info(currentMills);
+      lyrics.forEach((element) {
+        info('${element.startTime} - ${element.endTime}');
+      });
+    }
+    //i = 31;
     if (_intermissions.contains(i) && !_intermissionBreak) {
       print('intermission $i');
       _intermissionBreak = true;
@@ -89,6 +106,25 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
         setState(() => {});
       });
 
+      return;
+    }
+
+    if (firstUpdate) {
+      if (i % 2 == 0) {
+        _currentIndex1 = (i + 1) > lyrics.length ? i : i + 1;
+        _currentIndex2 = i;
+      } else {
+        _currentIndex1 = (i + 1) > lyrics.length ? i : i + 1;
+        _currentIndex2 = i;
+      }
+
+      info('first update');
+      info(currentPosition);
+      info(_currentIndex1);
+      info(_currentIndex2);
+      info(i);
+
+      setState(() => {});
       return;
     }
 
@@ -144,18 +180,18 @@ class _LyricsScriptViewState extends State<LyricsScriptView> with AnimationMixin
     }
 
     return Container(
+      height: MediaQuery.of(context).size.height,
+      color: Colors.blue.withOpacity(.0),
+      alignment: Alignment.center,
       child: Wrap(
-        children: children,
         runSpacing: 12,
         spacing: 12,
         runAlignment: WrapAlignment.center,
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
         direction: Axis.vertical,
+        children: children,
       ),
-      height: MediaQuery.of(context).size.height,
-      color: Colors.blue.withOpacity(.0),
-      alignment: Alignment.center,
     );
   }
 }

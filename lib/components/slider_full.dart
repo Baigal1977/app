@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
@@ -66,30 +67,18 @@ class BackgroundImageSlider extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 image: DecorationImage(
-                  image: NetworkImage(image),
+                  image: CachedNetworkImageProvider(image),
                   fit: BoxFit.cover,
                 ),
               ),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-                child: Image.network(
-                  image,
-                ),
+                child: CachedNetworkImage(imageUrl: image),
               ),
             ),
           ),
         ),
       ],
-    );
-
-    return Image.network(
-      image,
-      key: ValueKey(index),
-      width: MediaQuery.of(context).size.width,
-      height: MediaQuery.of(context).size.height,
-      color: Colors.black.withOpacity(0.65),
-      colorBlendMode: BlendMode.darken,
-      fit: BoxFit.cover,
     );
   }
 }

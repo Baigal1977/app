@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class BlurImage extends StatelessWidget {
@@ -23,13 +24,13 @@ class BlurImage extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: NetworkImage(url),
+            image: CachedNetworkImageProvider(url),
             fit: BoxFit.cover,
           ),
         ),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20.0, sigmaY: 20.0),
-          child: Image.network(url),
+          child: CachedNetworkImage(imageUrl: url),
         ),
       ),
     );

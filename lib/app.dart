@@ -32,8 +32,8 @@ class MyApp extends StatelessWidget {
     getIt.registerLazySingleton(() => Logger());
     getIt.registerLazySingleton(() => ApiService());
 
-    final audioHandler = await initKaraoke();
-    getIt.registerSingleton(audioHandler);
+    // final audioHandler = await initKaraoke();
+    // getIt.registerSingleton(audioHandler);
   }
 
   const MyApp({Key? key}) : super(key: key);

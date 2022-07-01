@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -78,17 +79,14 @@ class ImageSliderView extends StatelessWidget {
             child: BlurHash(hash: images[index % images.length].hash),
           ),
           Positioned.fill(
-            child: Image.network(
-              images[index % images.length].url,
+            child: CachedNetworkImage(
+              imageUrl: images[index % images.length].url,
               fit: BoxFit.cover,
-              loadingBuilder: (context, child, event) {
-                if (event == null) return child;
-                return SpinKitChasingDots(
-                  color: Colors.grey.withOpacity(0.8),
-                  size: 24,
-                );
-              },
-              errorBuilder: (context, err, stackTrace) => Container(),
+              placeholder: (context, url) => SpinKitChasingDots(
+                color: Colors.grey.withOpacity(0.8),
+                size: 24,
+              ),
+              errorWidget: (context, err, stackTrace) => Container(),
             ),
           ),
         ],

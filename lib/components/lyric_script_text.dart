@@ -40,6 +40,13 @@ class _LyricScriptTextViewState extends State<LyricScriptTextView> with Animatio
       return;
     }
 
+    // if (widget.position.inMilliseconds >= widget.lyricEntry.duration + widget.start) {
+    //   _animationController.play(duration: 0.seconds);
+    //
+    //   super.didUpdateWidget(oldWidget);
+    //   return;
+    // }
+
     _animationController.play(
       duration: Duration(milliseconds: widget.lyricEntry.duration),
     );

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -27,17 +28,14 @@ class BlurHashImageView extends StatelessWidget {
         children: [
           Positioned.fill(child: BlurHash(hash: hash)),
           Positioned.fill(
-            child: Image.network(
-              url,
+            child: CachedNetworkImage(
+              imageUrl: url,
               fit: boxFit,
-              loadingBuilder: (context, child, event) {
-                if (event == null) return child;
-                return SpinKitChasingDots(
-                  color: Colors.grey.withOpacity(0.8),
-                  size: 24,
-                );
-              },
-              errorBuilder: (context, err, stackTrace) => Container(),
+              placeholder: (context, url) => SpinKitChasingDots(
+                color: Colors.grey.withOpacity(0.8),
+                size: 24,
+              ),
+              errorWidget: (context, err, stackTrace) => Container(),
             ),
           ),
           if (onPressed != null)

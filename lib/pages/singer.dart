@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:heroicons/heroicons.dart';
@@ -70,7 +71,7 @@ class SingerPage extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                 image: DecorationImage(
-                  image: NetworkImage(singerData.data.images.small),
+                  image: CachedNetworkImageProvider(singerData.data.images.small),
                   fit: BoxFit.cover,
                 ),
                 boxShadow: [

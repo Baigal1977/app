@@ -7,8 +7,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/firebase_options.dart';
+import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
-import 'package:gerkaraoke/models/class/audio.dart';
+import 'package:get_it/get_it.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -65,12 +66,17 @@ Future<void> configure() async {
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 }
 
-Future<AudioHandler> initKaraoke() async {
-  return await AudioService.init(
-    builder: () => KaraokeAudioHandler(),
+Future<AudioPlayerHandler> initKaraoke() async {
+  final handler = await AudioService.init(
+    builder: () => AudioPlayerHandler(),
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.dralien.karaoke.channel.audio',
       androidNotificationChannelName: 'Karaoke',
+      androidNotificationOngoing: true,
     ),
   );
+
+  GetIt.instance.registerSingleton(handler);
+
+  return handler;
 }

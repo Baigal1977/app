@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:heroicons/heroicons.dart';
@@ -204,7 +205,7 @@ class SongPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                   image: DecorationImage(
-                    image: NetworkImage(data.data.singers.first.bigImgUrl),
+                    image: CachedNetworkImageProvider(data.data.singers.first.bigImgUrl),
                     fit: BoxFit.cover,
                   ),
                   border: Border.all(color: Colors.grey, width: 0.1),
