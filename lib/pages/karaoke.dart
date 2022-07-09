@@ -151,7 +151,7 @@ class _Model extends ChangeNotifier {
   play() async {
     handler.play();
     // handler.player().setVolume(0.2);
-    // handler.player().seek(4.minutes);
+    //handler.player().seek(230.seconds);
   }
 
   start() async {
@@ -241,7 +241,7 @@ class _Model extends ChangeNotifier {
         currentPosition = 0.seconds;
         handler.player().stop();
         handler.currentSongId = 0;
-        next();
+        next(remove: true);
       }
     });
 
@@ -260,7 +260,7 @@ class _Model extends ChangeNotifier {
     super.dispose();
   }
 
-  void next() {
+  void next({bool remove = false}) {
     final appModel = context.read<AppModel>();
     if (appModel.songs.isEmpty) return;
 
@@ -270,7 +270,9 @@ class _Model extends ChangeNotifier {
       return;
     }
 
+    final currentSong = appModel.songs[queueIdx];
     final nextSong = appModel.songs[(queueIdx + 1) % appModel.songs.length];
+    appModel.remove(currentSong);
     replace(context, KaraokePage(nextSong.id, autoPlay: true));
   }
 }

@@ -61,9 +61,10 @@ class _NewLyricsViewState extends State<NewLyricsView> {
   void calculateIndex() {
     final currentIdx = widget.lyrics.indexWhere((lyric) => lyric.startTime >= currentPosition);
     if (currentIdx < 0) {
-      info('error');
-      info(currentIdx);
-      info(currentPosition);
+      // info('error');
+      // info(currentIdx);
+      // info(currentPosition);
+      return;
     }
 
     if (currentIdx < 0) {
