@@ -425,7 +425,9 @@ class _KaraokePageState extends State<KaraokePage> {
           return;
         }
 
+        //final currentSong = appModel.songs[queueIdx];
         final previousSong = appModel.songs[(queueIdx - 1) % appModel.songs.length];
+        //appModel.remove(currentSong);
         replace(context, KaraokePage(previousSong.id, autoPlay: true));
       },
       child: const Icon(Icons.skip_previous),
@@ -444,7 +446,9 @@ class _KaraokePageState extends State<KaraokePage> {
           return;
         }
 
+        final currentSong = appModel.songs[queueIdx];
         final nextSong = appModel.songs[(queueIdx + 1) % appModel.songs.length];
+        appModel.remove(currentSong);
         replace(context, KaraokePage(nextSong.id, autoPlay: true));
       },
       child: const Icon(Icons.skip_next),
