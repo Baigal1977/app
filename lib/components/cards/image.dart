@@ -1,6 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:gerkaraoke/components/blur_image.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 
@@ -52,15 +51,7 @@ class CardImageView extends StatelessWidget {
               aspectRatio: 2 / 3,
               child: Stack(
                 children: [
-                  Positioned.fill(
-                    child: BlurHash(
-                      hash: hash,
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.center,
-                    child: CachedNetworkImage(imageUrl: imageUrl, fit: BoxFit.contain),
-                  ),
+                  BlurImage(imageUrl, width, width * 3 / 2),
                   Align(
                     alignment: Alignment.bottomRight,
                     child: Container(

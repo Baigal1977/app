@@ -13,7 +13,7 @@ class AppModel extends ChangeNotifier {
   bool queuePlaying = false;
   int queueIndex = 0;
 
-  int currentSongId = 0;
+  int _currentSongId = 0;
 
   static const tabHome = 0;
   static const tabTypes = 1;
@@ -29,6 +29,13 @@ class AppModel extends ChangeNotifier {
       songs = (jsonDecode(queueStr) as List).map((e) => SongDetailResponseData.fromJson(e)).toList();
       notifyListeners();
     });
+  }
+
+  int get currentSongId => _currentSongId;
+
+  set currentSongId(int e) {
+    _currentSongId = e;
+    notifyListeners();
   }
 
   void changeTab(int e) {

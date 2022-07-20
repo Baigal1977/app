@@ -9,7 +9,6 @@ import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:gerkaraoke/components/lyrics_script.dart';
 import 'package:gerkaraoke/components/lyrics_timer.dart';
 import 'package:gerkaraoke/components/slider_full.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -155,6 +154,8 @@ class _Model extends ChangeNotifier {
   }
 
   start() async {
+    context.read<AppModel>().currentSongId = data.data.id;
+
     isPlayLoading = true;
     notifyListeners();
 
@@ -395,7 +396,11 @@ class _KaraokePageState extends State<KaraokePage> {
     return Opacity(
       opacity: isPlayLoading ? 0.5 : 1.0,
       child: FloatingActionButton(
-        onPressed: isPlayLoading ? null : () => currentId == widget.id ? _v(context).play() : _v(context).start(),
+        onPressed: isPlayLoading
+            ? null
+            : () {
+                currentId == widget.id ? _v(context).play() : _v(context).start();
+              },
         child: const Icon(Icons.play_arrow),
       ),
     );

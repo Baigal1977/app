@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
-import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:heroicons/heroicons.dart';
@@ -65,6 +64,14 @@ class HomePage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget? _renderFloatingActionButton(BuildContext context) {
+    final currentSongId = context.select((AppModel v) => v.currentSongId);
+    if (currentSongId > 0) {
+      return FloatingActionButton(
+        onPressed: () => push(context, KaraokePage(currentSongId)),
+        child: const Icon(Icons.music_note),
+      );
+    }
+
     final isEmpty = context.select((AppModel v) => v.songs.isEmpty);
     if (isEmpty) return null;
 
