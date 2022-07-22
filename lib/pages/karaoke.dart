@@ -3,11 +3,13 @@ import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/new_lyrics_view.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/payment.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:gerkaraoke/components/lyrics_timer.dart';
 import 'package:gerkaraoke/components/slider_full.dart';
@@ -31,6 +33,8 @@ class _Model extends ChangeNotifier {
   final int id;
   final bool autoStart;
   final BuildContext context;
+
+  Map<String, dynamic>? user;
 
   late SongDetailResponse data;
   StyleListResponse? styles;
@@ -69,7 +73,10 @@ class _Model extends ChangeNotifier {
     handler = service<AudioPlayerHandler>();
 
     final api = service<ApiService>();
-    api.styles().then((styleResult) async {
+    api.me().then((value) {
+      user = value;
+      return api.styles();
+    }).then((styleResult) async {
       styles = styleResult;
 
       data = await api.songDetail(id);
@@ -189,6 +196,7 @@ class _Model extends ChangeNotifier {
       totalDuration = handler.player().duration;
 
       updateCountdown();
+      checkPayment();
 
       if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
         isPlayPosted = true;
@@ -275,6 +283,17 @@ class _Model extends ChangeNotifier {
     final nextSong = appModel.songs[(queueIdx + 1) % appModel.songs.length];
     appModel.remove(currentSong);
     replace(context, KaraokePage(nextSong.id, autoPlay: true));
+  }
+
+  void checkPayment() {
+    if (MyApp.homeResponse == null) return;
+    if (!MyApp.homeResponse!.payment.enabled) return;
+    if (user == null) return;
+    if (DateTime.parse(user!['valid_until']).isAfter(DateTime.now())) return;
+    if (currentPosition.inSeconds <= 30) return;
+
+    pause();
+    push(context, const PaymentPage());
   }
 }
 

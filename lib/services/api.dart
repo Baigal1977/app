@@ -21,6 +21,13 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
 
   static Future<String?> get token => SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));
 
+  static Future<Map<String, dynamic>?> get user {
+    return SharedPreferences.getInstance().then((prefs) {
+      if (!prefs.containsKey('user')) return null;
+      return jsonDecode(prefs.getString('user') ?? '{}');
+    });
+  }
+
   static void saveToken(String e) {
     SharedPreferences.getInstance().then((value) => value.setString('token', e));
   }

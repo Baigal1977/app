@@ -4,6 +4,7 @@ import 'package:gerkaraoke/services/entities/user/saved.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 mixin ApiUser {
   Future<Response> saveSong(int id) {
@@ -27,6 +28,15 @@ mixin ApiUser {
       return ApiService.get('/songs/user/saved', token: token).then((response) {
         info(response.body);
         return SavedSongListResponse.fromJson(jsonDecode(response.body));
+      });
+    });
+  }
+
+  Future<Map<String, dynamic>> me() {
+    return ApiService.token.then((token) {
+      return ApiService.get('/user/me', token: token).then((response) {
+        SharedPreferences.getInstance().then((value) => value.setString('user', response.body));
+        return jsonDecode(response.body);
       });
     });
   }
