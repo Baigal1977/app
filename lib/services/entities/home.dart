@@ -18,6 +18,8 @@ class HomeResponse {
   HomeMenu menus;
   HomeSongs songs;
   List<HomeSinger> singers;
+  HomePayment payment;
+  HomeColors colors;
 
   HomeResponse({
     this.name = 'GerKaraoke',
@@ -25,11 +27,43 @@ class HomeResponse {
     this.menus = _defaultHomeMenu,
     this.songs = const HomeSongs(),
     this.singers = const [],
+    this.payment = const HomePayment(),
+    this.colors = const HomeColors(),
   });
 
   factory HomeResponse.fromJson(Map<String, dynamic> json) => _$HomeResponseFromJson(json);
 
   Map<String, dynamic> toJson() => _$HomeResponseToJson(this);
+}
+
+@JsonSerializable()
+class HomeColors {
+  final String bg;
+  final String text;
+
+  const HomeColors({
+    this.bg = '#303030',
+    this.text = '#ffffff',
+  });
+
+  factory HomeColors.fromJson(Map<String, dynamic> json) => _$HomeColorsFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HomeColorsToJson(this);
+}
+
+@JsonSerializable()
+class HomePayment {
+  final String image;
+  final bool enabled;
+
+  const HomePayment({
+    this.image = '',
+    this.enabled = false,
+  });
+
+  factory HomePayment.fromJson(Map<String, dynamic> json) => _$HomePaymentFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HomePaymentToJson(this);
 }
 
 @JsonSerializable()

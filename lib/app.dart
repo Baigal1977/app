@@ -1,6 +1,8 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -14,6 +16,7 @@ class MyApp extends StatelessWidget {
   static bool debug = false;
   static final appKey = GlobalKey();
   static final routeObserver = RouteObserver<PageRoute>();
+  static HomeResponse? homeResponse;
 
   static Future init() async {
     await initProvider();
@@ -34,6 +37,13 @@ class MyApp extends StatelessWidget {
 
     // final audioHandler = await initKaraoke();
     // getIt.registerSingleton(audioHandler);
+
+    try {
+      final api = GetIt.instance<ApiService>();
+      homeResponse = await api.home();
+    } catch (e) {
+      info(e);
+    }
   }
 
   const MyApp({Key? key}) : super(key: key);

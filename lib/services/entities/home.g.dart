@@ -22,6 +22,12 @@ HomeResponse _$HomeResponseFromJson(Map<String, dynamic> json) => HomeResponse(
               ?.map((e) => HomeSinger.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      payment: json['payment'] == null
+          ? const HomePayment()
+          : HomePayment.fromJson(json['payment'] as Map<String, dynamic>),
+      colors: json['colors'] == null
+          ? const HomeColors()
+          : HomeColors.fromJson(json['colors'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$HomeResponseToJson(HomeResponse instance) =>
@@ -31,6 +37,30 @@ Map<String, dynamic> _$HomeResponseToJson(HomeResponse instance) =>
       'menus': instance.menus,
       'songs': instance.songs,
       'singers': instance.singers,
+      'payment': instance.payment,
+      'colors': instance.colors,
+    };
+
+HomeColors _$HomeColorsFromJson(Map<String, dynamic> json) => HomeColors(
+      bg: json['bg'] as String? ?? '#303030',
+      text: json['text'] as String? ?? '#ffffff',
+    );
+
+Map<String, dynamic> _$HomeColorsToJson(HomeColors instance) =>
+    <String, dynamic>{
+      'bg': instance.bg,
+      'text': instance.text,
+    };
+
+HomePayment _$HomePaymentFromJson(Map<String, dynamic> json) => HomePayment(
+      image: json['image'] as String? ?? '',
+      enabled: json['enabled'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$HomePaymentToJson(HomePayment instance) =>
+    <String, dynamic>{
+      'image': instance.image,
+      'enabled': instance.enabled,
     };
 
 HomeMenuItem _$HomeMenuItemFromJson(Map<String, dynamic> json) => HomeMenuItem(

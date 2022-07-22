@@ -84,3 +84,45 @@ void checkVersion(BuildContext context) async {
     );
   });
 }
+
+int hexToInt(String hex) {
+  hex = hex.replaceAll('#', '');
+
+  int val = 0;
+  int len = hex.length;
+  for (int i = 0; i < len; i++) {
+    int hexDigit = hex.codeUnitAt(i);
+    if (hexDigit >= 48 && hexDigit <= 57) {
+      val += (hexDigit - 48) * (1 << (4 * (len - 1 - i)));
+    } else if (hexDigit >= 65 && hexDigit <= 70) {
+      // A..F
+      val += (hexDigit - 55) * (1 << (4 * (len - 1 - i)));
+    } else if (hexDigit >= 97 && hexDigit <= 102) {
+      // a..f
+      val += (hexDigit - 87) * (1 << (4 * (len - 1 - i)));
+    } else {
+      throw const FormatException("Invalid hexadecimal value");
+    }
+  }
+  return val;
+}
+
+toMaterialColor(String hex) {
+  final intColor = hexToInt(hex);
+  final mainColor = Color(intColor);
+  final color = {
+    50: mainColor.withOpacity(0.1),
+    100: mainColor.withOpacity(.2),
+    200: mainColor.withOpacity(.3),
+    300: mainColor.withOpacity(.4),
+    400: mainColor.withOpacity(.5),
+    500: mainColor.withOpacity(.6),
+    600: mainColor.withOpacity(.7),
+    700: mainColor.withOpacity(.8),
+    800: mainColor.withOpacity(.9),
+    900: mainColor.withOpacity(1),
+  };
+  return MaterialColor(intColor, color);
+}
+
+toColor(String hex) => Color(hexToInt(hex));
