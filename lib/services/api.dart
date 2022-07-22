@@ -25,11 +25,22 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
     SharedPreferences.getInstance().then((value) => value.setString('token', e));
   }
 
-  static Future<http.Response> get(String url) {
-    info('GET: ${ApiService.baseUrl}$url');
+  static Future<http.Response> get(String url, {String? token}) {
+    final defaultHeaders = {
+      'accept': 'application/json',
+      'content-type': 'application/json; charset=UTF-8',
+    };
+
+    if (token != null) {
+      defaultHeaders['authorization'] = 'Bearer $token';
+      info('GET: ${ApiService.baseUrl}$url $token');
+    } else {
+      info('GET: ${ApiService.baseUrl}$url');
+    }
+
     return http.get(
       Uri.parse('${ApiService.baseUrl}$url'),
-      headers: {'accept': 'application/json'},
+      headers: defaultHeaders,
     );
   }
 
@@ -39,9 +50,13 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
       'content-type': 'application/json; charset=UTF-8',
     };
 
-    if (token != null) defaultHeaders['authorization'] = 'Bearer $token';
+    if (token != null) {
+      defaultHeaders['authorization'] = 'Bearer $token';
+      info('POST: ${ApiService.baseUrl}$url $token');
+    } else {
+      info('POST: ${ApiService.baseUrl}$url');
+    }
 
-    info('POST: ${ApiService.baseUrl}$url');
     return http.post(
       Uri.parse('${ApiService.baseUrl}$url'),
       headers: defaultHeaders,

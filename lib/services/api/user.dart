@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:gerkaraoke/services/entities/user/saved.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/api.dart';
@@ -9,6 +10,15 @@ mixin ApiUser {
     return ApiService.token.then((token) {
       return ApiService.post('/user/song/$id/save', token: token).then((response) {
         return response;
+      });
+    });
+  }
+
+  Future<SavedSongListResponse> saved() {
+    return ApiService.token.then((token) {
+      return ApiService.get('/songs/user/saved', token: token).then((response) {
+        info(response.body);
+        return SavedSongListResponse.fromJson(jsonDecode(response.body));
       });
     });
   }

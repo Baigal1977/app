@@ -126,7 +126,7 @@ class SongPage extends StatelessWidget {
                   'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
                   context.select((_Model v) => v.saving),
                   HeroIcons.heart,
-                      () => _saveSong(context),
+                  () => _saveSong(context),
                 ),
               ],
             ),
@@ -174,6 +174,7 @@ class SongPage extends StatelessWidget {
   void _saveSong(BuildContext context) async {
     final model = context.read<_Model>();
     final response = await model.save();
+
     if (response.statusCode == HttpStatus.unauthorized) {
       push(context, const LoginPage());
       return;
