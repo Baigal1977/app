@@ -14,6 +14,14 @@ mixin ApiUser {
     });
   }
 
+  Future<Response> removeSong(int id) {
+    return ApiService.token.then((token) {
+      return ApiService.post('/user/song/$id/remove', token: token).then((response) {
+        return response;
+      });
+    });
+  }
+
   Future<SavedSongListResponse> saved() {
     return ApiService.token.then((token) {
       return ApiService.get('/songs/user/saved', token: token).then((response) {

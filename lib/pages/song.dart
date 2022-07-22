@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:gerkaraoke/helpers/log.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -22,6 +23,7 @@ import 'package:supercharged/supercharged.dart';
 class _Model extends ChangeNotifier {
   bool loading = true;
   bool saving = false;
+  bool isSaved = false;
   final int id;
 
   late SongDetailResponse data;
@@ -30,12 +32,20 @@ class _Model extends ChangeNotifier {
 
   _Model(this.id) {
     final api = service<ApiService>();
-    api.songDetail(id).then((value) {
-      data = value;
-    }).whenComplete(() {
-      loading = false;
-      notifyListeners();
-    });
+    api
+        .songDetail(id)
+        .then((value) {
+          data = value;
+        })
+        .then((value) => api.saved())
+        .then((value) {
+          isSaved = value.data.filter((e) => e.id == id).isNotEmpty;
+        })
+        .whenComplete(() {
+          info(isSaved);
+          loading = false;
+          notifyListeners();
+        });
   }
 
   Future<Response> save() {
@@ -47,6 +57,21 @@ class _Model extends ChangeNotifier {
       return value;
     }).whenComplete(() {
       saving = false;
+      isSaved = true;
+      notifyListeners();
+    });
+  }
+
+  Future<Response> removeSong() {
+    saving = true;
+    notifyListeners();
+
+    final api = service<ApiService>();
+    return api.removeSong(id).then((value) {
+      return value;
+    }).whenComplete(() {
+      saving = false;
+      isSaved = false;
       notifyListeners();
     });
   }
@@ -123,10 +148,12 @@ class SongPage extends StatelessWidget {
                 ),
                 _renderButton(
                   context,
-                  'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
+                  context.select((_Model v) => v.isSaved) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
                   context.select((_Model v) => v.saving),
-                  HeroIcons.heart,
-                  () => _saveSong(context),
+                  context.select((_Model v) => v.isSaved) ? HeroIcons.minusCircle : HeroIcons.heart,
+                  () {
+                    context.read<_Model>().isSaved ? _removeSong(context) : _saveSong(context);
+                  },
                 ),
               ],
             ),
@@ -174,6 +201,18 @@ class SongPage extends StatelessWidget {
   void _saveSong(BuildContext context) async {
     final model = context.read<_Model>();
     final response = await model.save();
+
+    if (response.statusCode == HttpStatus.unauthorized) {
+      push(context, const LoginPage());
+      return;
+    }
+
+    _showSuccess(context);
+  }
+
+  void _removeSong(BuildContext context) async {
+    final model = context.read<_Model>();
+    final response = await model.removeSong();
 
     if (response.statusCode == HttpStatus.unauthorized) {
       push(context, const LoginPage());
