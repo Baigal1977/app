@@ -26,15 +26,19 @@ mixin ApiUser {
   Future<SavedSongListResponse> saved() {
     return ApiService.token.then((token) {
       return ApiService.get('/songs/user/saved', token: token).then((response) {
-        info(response.body);
+        if (response.statusCode != 200) return SavedSongListResponse();
         return SavedSongListResponse.fromJson(jsonDecode(response.body));
       });
     });
   }
 
-  Future<Map<String, dynamic>> me() {
+  Future<Map<String, dynamic>?> me() {
     return ApiService.token.then((token) {
       return ApiService.get('/user/me', token: token).then((response) {
+        if (response.statusCode != 200) {
+          return null;
+        }
+
         SharedPreferences.getInstance().then((value) => value.setString('user', response.body));
         return jsonDecode(response.body);
       });
@@ -48,11 +52,27 @@ mixin ApiUser {
         'email': username,
         'password': password,
       },
-    ).then((response) {
+    ).then((response) async {
       if (response.statusCode == 200) {
-        ApiService.saveToken(jsonDecode(response.body)['token']);
+        await ApiService.saveToken(jsonDecode(response.body)['token']);
       }
 
+      info(response.statusCode);
+      info(response.body);
+      return response;
+    });
+  }
+
+  Future<Response> register(String name, String email, String password) {
+    return ApiService.post(
+      '/register',
+      body: {
+        'name': name,
+        'email': email,
+        'password': password,
+        'password_confirmation': password,
+      },
+    ).then((response) async {
       info(response.statusCode);
       info(response.body);
       return response;

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:provider/provider.dart';
-
 
 class QueuePage extends StatelessWidget {
   const QueuePage({Key? key}) : super(key: key);
@@ -12,14 +13,13 @@ class QueuePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<AppModel>(
-      builder: (context, _, child) => Scaffold(
-        appBar: AppBar(),
-        body: _renderBody(context),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () => _v(context).queuePlay(context),
-          child: Icon(context.select((AppModel v) => v.queuePlaying ? Icons.play_arrow : Icons.play_arrow)),
-        ),
-      ),
+      builder: (context, _, child) {
+        return Scaffold(
+          appBar: AppBar(),
+          body: _renderBody(context),
+          floatingActionButton: _renderFloatingActionButton(context),
+        );
+      },
     );
   }
 
@@ -53,6 +53,16 @@ class QueuePage extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  Widget? _renderFloatingActionButton(BuildContext context) {
+    final currentSongId = context.select((AppModel v) => v.currentSongId);
+    if (currentSongId <= 0) return null;
+
+    return FloatingActionButton(
+      onPressed: () => push(context, KaraokePage(currentSongId)),
+      child: Icon(context.select((AppModel v) => v.queuePlaying ? Icons.play_arrow : Icons.play_arrow)),
     );
   }
 }

@@ -19,6 +19,7 @@ class HomeResponse {
   HomeSongs songs;
   List<HomeSinger> singers;
   HomePayment payment;
+  HomeLogin login;
   HomeColors colors;
 
   HomeResponse({
@@ -28,6 +29,7 @@ class HomeResponse {
     this.songs = const HomeSongs(),
     this.singers = const [],
     this.payment = const HomePayment(),
+    this.login = const HomeLogin(),
     this.colors = const HomeColors(),
   });
 
@@ -64,6 +66,19 @@ class HomePayment {
   factory HomePayment.fromJson(Map<String, dynamic> json) => _$HomePaymentFromJson(json);
 
   Map<String, dynamic> toJson() => _$HomePaymentToJson(this);
+}
+
+@JsonSerializable()
+class HomeLogin {
+  final bool enabled;
+
+  const HomeLogin({
+    this.enabled = false,
+  });
+
+  factory HomeLogin.fromJson(Map<String, dynamic> json) => _$HomeLoginFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HomeLoginToJson(this);
 }
 
 @JsonSerializable()

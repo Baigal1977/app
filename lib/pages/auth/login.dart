@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -10,6 +13,7 @@ import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:simple_animations/simple_animations.dart';
 import 'package:supercharged/supercharged.dart';
+import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {
   String username = '', password = '';
@@ -26,6 +30,18 @@ class _Model extends ChangeNotifier {
     return api.login(username, password).whenComplete(() {
       loading = false;
       notifyListeners();
+
+      return api.me().then((meData) async {
+        final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
+        if (model == null) return;
+        if (meData == null) return;
+
+        model.token = await ApiService.token;
+        model.me = meData;
+        info(model.token);
+        info(model.me);
+        info('user set');
+      });
     });
   }
 

@@ -1,8 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supercharged/supercharged.dart';
@@ -21,13 +24,51 @@ class AppModel extends ChangeNotifier {
   static const tabSingers = 3;
   static const tabSaved = 4;
 
+  String? _token;
+  Map? _me;
+
+  String? get token => _token;
+
+  Map? get me => _me;
+
+  set token(String? e) {
+    _token = e;
+    notifyListeners();
+  }
+
+  set me(Map? e) {
+    _me = e;
+    notifyListeners();
+  }
+
+  void logout() {
+    _token = null;
+    _me = null;
+
+    ApiService.logout();
+
+    notifyListeners();
+  }
+
   AppModel() {
     SharedPreferences.getInstance().then((value) {
       final queueStr = value.getString('queue');
-      if (queueStr == null) return;
+      if (queueStr != null) {
+        songs = (jsonDecode(queueStr) as List).map((e) => SongDetailResponseData.fromJson(e)).toList();
+        notifyListeners();
+      }
 
-      songs = (jsonDecode(queueStr) as List).map((e) => SongDetailResponseData.fromJson(e)).toList();
-      notifyListeners();
+      final api = service<ApiService>();
+      api.me().then((value) {
+        info(value);
+        if (value == null) return;
+
+        ApiService.token.then((tokenValue) {
+          me = value;
+          token = tokenValue;
+          notifyListeners();
+        });
+      });
     });
   }
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:gerkaraoke/services/api/payment.dart';
 import 'package:http/http.dart' as http;
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -10,7 +11,7 @@ import 'package:gerkaraoke/services/api/types.dart';
 import 'package:gerkaraoke/services/api/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
+class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayment {
   static String baseUrl = 'https://www.gerkaraoke.com/api/v1';
 
   ApiService() {
@@ -28,8 +29,15 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser {
     });
   }
 
-  static void saveToken(String e) {
-    SharedPreferences.getInstance().then((value) => value.setString('token', e));
+  static Future<bool> saveToken(String e) {
+    return SharedPreferences.getInstance().then((value) => value.setString('token', e));
+  }
+
+  static void logout() {
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.remove('token');
+      prefs.remove('user');
+    });
   }
 
   static Future<http.Response> get(String url, {String? token}) {

@@ -15,5 +15,5 @@ replace(BuildContext context, Widget page) {
 }
 
 popToRoot(BuildContext context) {
-  Navigator.of(context).pushNamedAndRemoveUntil('/', ModalRoute.withName('/'));
+  Navigator.of(context).popUntil((route) => route.isFirst);
 }

@@ -1,7 +1,10 @@
+import 'package:custom_floating_action_button/custom_floating_action_button.dart';
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -22,12 +25,32 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
-      builder: (context, _) => Scaffold(
-        //appBar: AppBar(),
-        body: _renderBody(context),
-        bottomNavigationBar: _renderBottomBar(context),
-        floatingActionButton: _renderFloatingActionButton(context),
-      ),
+      builder: (context, _) {
+        final currentSongId = context.select((AppModel v) => v.currentSongId);
+        if (currentSongId <= 0) return _renderScaffold(context);
+
+        return CustomFloatingActionButton(
+          body: _renderScaffold(context),
+          options: [
+            FloatingActionButton.small(
+              onPressed: () {
+                final currentSongId = context.read<AppModel>().currentSongId;
+                if (currentSongId <= 0) return;
+                push(context, KaraokePage(currentSongId));
+              },
+              child: const Icon(Icons.play_arrow),
+            ),
+            FloatingActionButton.small(
+              onPressed: () => push(context, const QueuePage()),
+              child: const Icon(Icons.queue_music),
+            ),
+          ],
+          backgroundColor: Colors.black12,
+          type: CustomFloatingActionButtonType.verticalUp,
+          openFloatingActionButton: const HeroIcon(HeroIcons.menu, color: Colors.black),
+          closeFloatingActionButton: const HeroIcon(HeroIcons.x, color: Colors.black),
+        );
+      },
     );
   }
 
@@ -64,6 +87,11 @@ class HomePage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget? _renderFloatingActionButton(BuildContext context) {
+    return FloatingActionButton(
+      onPressed: () => push(context, const QueuePage()),
+      child: const Icon(Icons.music_note),
+    );
+
     final currentSongId = context.select((AppModel v) => v.currentSongId);
     if (currentSongId > 0) {
       return FloatingActionButton(
@@ -78,6 +106,7 @@ class HomePage extends StatelessWidget {
     return FloatingActionButton(
       onPressed: () {
         //push(context, const QueuePage())
+
         final model = context.read<AppModel>();
         if (model.songs.isEmpty) return;
 
@@ -95,6 +124,30 @@ class HomePage extends StatelessWidget {
         push(context, KaraokePage(handler.currentSongId));
       },
       child: const Icon(Icons.music_note),
+    );
+  }
+
+  Widget _renderScaffold(BuildContext context) {
+    final currentSongId = context.select((AppModel v) => v.currentSongId);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ger Karaoke'),
+        centerTitle: true,
+        actions: [
+          if (MyApp.homeResponse?.login.enabled ?? false)
+            IconButton(
+              onPressed: () => push(context, const UserPage()),
+              icon: const HeroIcon(
+                HeroIcons.userCircle,
+                size: 24,
+                solid: true,
+              ),
+            ),
+        ],
+      ),
+      body: _renderBody(context),
+      bottomNavigationBar: _renderBottomBar(context),
+      floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
     );
   }
 }

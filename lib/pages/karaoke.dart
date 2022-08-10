@@ -9,7 +9,9 @@ import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/auth/login.dart';
 import 'package:gerkaraoke/pages/payment.dart';
+import 'package:gerkaraoke/pages/user.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:gerkaraoke/components/lyrics_timer.dart';
 import 'package:gerkaraoke/components/slider_full.dart';
@@ -33,8 +35,6 @@ class _Model extends ChangeNotifier {
   final int id;
   final bool autoStart;
   final BuildContext context;
-
-  Map<String, dynamic>? user;
 
   late SongDetailResponse data;
   StyleListResponse? styles;
@@ -65,6 +65,8 @@ class _Model extends ChangeNotifier {
 
   Duration? totalDuration;
 
+  bool checkingPayment = false;
+
   Duration get firstLyricStarts => Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
 
   _Model(this.context, this.id, this.autoStart) {
@@ -73,10 +75,7 @@ class _Model extends ChangeNotifier {
     handler = service<AudioPlayerHandler>();
 
     final api = service<ApiService>();
-    api.me().then((value) {
-      user = value;
-      return api.styles();
-    }).then((styleResult) async {
+    api.styles().then((styleResult) async {
       styles = styleResult;
 
       data = await api.songDetail(id);
@@ -177,8 +176,8 @@ class _Model extends ChangeNotifier {
     notifyListeners();
   }
 
-  pause() {
-    handler.pause();
+  Future<void> pause() {
+    return handler.pause();
   }
 
   void subscribe() {
@@ -196,7 +195,12 @@ class _Model extends ChangeNotifier {
       totalDuration = handler.player().duration;
 
       updateCountdown();
-      checkPayment();
+
+      final isPaymentEnabled = MyApp.homeResponse?.payment.enabled ?? false;
+      final isLoginEnabled = MyApp.homeResponse?.login.enabled ?? false;
+      if (isPaymentEnabled && isLoginEnabled && event > 30.seconds && !checkingPayment) {
+        checkPayment();
+      }
 
       if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
         isPlayPosted = true;
@@ -285,15 +289,44 @@ class _Model extends ChangeNotifier {
     replace(context, KaraokePage(nextSong.id, autoPlay: true));
   }
 
-  void checkPayment() {
-    if (MyApp.homeResponse == null) return;
-    if (!MyApp.homeResponse!.payment.enabled) return;
-    if (user == null) return;
-    if (DateTime.parse(user!['valid_until']).isAfter(DateTime.now())) return;
-    if (currentPosition.inSeconds <= 30) return;
+  Future<void> gotoPayment() {
+    return pause().whenComplete(() {
+      checkingPayment = false;
+      push(context, const PaymentPage());
+    });
+  }
 
-    pause();
-    push(context, const PaymentPage());
+  Future<void> checkPayment() {
+    checkingPayment = true;
+
+    final voidFuture = Future.value();
+    final isPaymentEnabled = MyApp.homeResponse?.payment.enabled ?? false;
+    final isLoginEnabled = MyApp.homeResponse?.login.enabled ?? false;
+    if (!isPaymentEnabled) return voidFuture;
+    if (!isLoginEnabled) return voidFuture;
+
+    final user = context.read<AppModel>().me;
+
+    info('user');
+    info(user);
+
+    if (user == null) {
+      return pause().whenComplete(() {
+        checkingPayment = false;
+        push(context, const UserPage());
+      });
+    }
+
+    if (user['valid_until'] == null) {
+      return gotoPayment();
+    }
+
+    info(DateTime.parse(user['valid_until']));
+
+    if (DateTime.parse(user['valid_until']).isAfter(DateTime.now())) return voidFuture;
+    if (currentPosition.inSeconds <= 30) return voidFuture;
+
+    return gotoPayment();
   }
 }
 

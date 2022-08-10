@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 class MyApp extends StatelessWidget {
   static bool debug = false;
   static final appKey = GlobalKey();
+  static final navigatorKey = GlobalKey<NavigatorState>();
   static final routeObserver = RouteObserver<PageRoute>();
   static HomeResponse? homeResponse;
 
@@ -53,6 +54,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<AppModel>.value(value: getIt<AppModel>()),
       ],
       child: MaterialApp(
+        navigatorKey: navigatorKey,
         title: 'Ger karaoke',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(

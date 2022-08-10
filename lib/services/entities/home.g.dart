@@ -28,7 +28,7 @@ HomeResponse _$HomeResponseFromJson(Map<String, dynamic> json) => HomeResponse(
       colors: json['colors'] == null
           ? const HomeColors()
           : HomeColors.fromJson(json['colors'] as Map<String, dynamic>),
-    );
+    )..login = HomeLogin.fromJson(json['login'] as Map<String, dynamic>);
 
 Map<String, dynamic> _$HomeResponseToJson(HomeResponse instance) =>
     <String, dynamic>{
@@ -38,6 +38,7 @@ Map<String, dynamic> _$HomeResponseToJson(HomeResponse instance) =>
       'songs': instance.songs,
       'singers': instance.singers,
       'payment': instance.payment,
+      'login': instance.login,
       'colors': instance.colors,
     };
 
@@ -60,6 +61,14 @@ HomePayment _$HomePaymentFromJson(Map<String, dynamic> json) => HomePayment(
 Map<String, dynamic> _$HomePaymentToJson(HomePayment instance) =>
     <String, dynamic>{
       'image': instance.image,
+      'enabled': instance.enabled,
+    };
+
+HomeLogin _$HomeLoginFromJson(Map<String, dynamic> json) => HomeLogin(
+      enabled: json['enabled'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$HomeLoginToJson(HomeLogin instance) => <String, dynamic>{
       'enabled': instance.enabled,
     };
 
