@@ -9,6 +9,7 @@ import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/singer/singer.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:just_debounce_it/just_debounce_it.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
@@ -19,15 +20,28 @@ class _Model extends ChangeNotifier {
   late SingerListResponse items;
   var controller = ScrollController();
 
+  String searchValue = '';
+
   _Model() {
+    controller.addListener(_listScrollEvent);
+    loadSingers();
+  }
+
+  void setSearchValue(String e) {
+    searchValue = e;
+    notifyListeners();
+
+    Debounce.milliseconds(1000, loadSingers, []);
+  }
+
+  void loadSingers() {
     final api = service<ApiService>();
-    api.singers().then((value) {
+    api.singers(query: searchValue).then((value) {
       items = value;
+    }).whenComplete(() {
       loading = false;
       notifyListeners();
     });
-
-    controller.addListener(_listScrollEvent);
   }
 
   void _listScrollEvent() {
@@ -40,7 +54,7 @@ class _Model extends ChangeNotifier {
 
     final api = service<ApiService>();
     final currentPage = items.meta.currentPage;
-    api.singers(page: currentPage + 1).then((value) {
+    api.singers(page: currentPage + 1, query: searchValue).then((value) {
       info(value.data.length);
       final itemsToAdd = value.data;
       if (itemsToAdd.isNotEmpty) {
@@ -59,6 +73,8 @@ class _Model extends ChangeNotifier {
 class HomeTabSingersView extends StatelessWidget {
   const HomeTabSingersView({Key? key}) : super(key: key);
 
+  _Model _v(BuildContext context) => context.read<_Model>();
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -71,21 +87,24 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _renderSearch(context),
+        Expanded(child: _renderGrid(context)),
+      ],
+    );
+  }
+
+  Widget _renderGrid(BuildContext context) {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading(key: ValueKey(0));
 
     final total = context.select((_Model v) => v.items.data.length);
-    if (total <= 0) return const EmptyState('Мэдээлэл олдсонгүй');
-
     final data = context.select((_Model v) => v.items.data);
-    if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
+    if (total == 0) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return _renderGrid(context, total, data);
-  }
-
-  _Model _v(BuildContext context) => context.read<_Model>();
-
-  Widget _renderGrid(BuildContext context, int total, List<SingerListResponseData> data) {
     return Scrollbar(
       controller: _v(context).controller,
       child: LayoutBuilder(
@@ -95,7 +114,7 @@ class HomeTabSingersView extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: constraints.maxHeight / 3,
-            mainAxisExtent: constraints.maxWidth / 2,
+            mainAxisExtent: constraints.maxWidth / 1.8,
             childAspectRatio: 1,
           ),
           itemCount: total,
@@ -105,9 +124,37 @@ class HomeTabSingersView extends StatelessWidget {
     );
   }
 
+  Widget _renderSearch(BuildContext context) {
+    return RotatedBox(
+      quarterTurns: 1,
+      child: TextField(
+        autofocus: false,
+        onChanged: (e) => _v(context).setSearchValue(e),
+        decoration: const InputDecoration(
+          contentPadding: EdgeInsets.symmetric(horizontal: pagePaddingVal),
+          prefixIcon: Icon(Icons.search, color: Colors.grey),
+          hintText: 'ᠳᠠᠭᠤᠴᠢᠨ ᠬᠠᠶᠢᠬᠤ',
+          hintStyle: TextStyle(fontFamily: 'MongolianScript', color: Colors.grey),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderRadius: BorderRadius.zero,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderRadius: BorderRadius.zero,
+          ),
+        ),
+        style: const TextStyle(fontFamily: 'MongolianScript'),
+      ),
+    );
+  }
+
   Widget _renderItem(BuildContext context, SingerListResponseData data, int index) {
     return InkWell(
-      onTap: () => push(context, SingerPage(data.id)),
+      onTap: () {
+        FocusManager.instance.primaryFocus?.unfocus();
+        push(context, SingerPage(data.id));
+      },
       child: Container(
         padding: const EdgeInsets.all(pagePaddingVal),
         decoration: BoxDecoration(

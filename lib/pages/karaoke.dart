@@ -9,7 +9,6 @@ import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/auth/login.dart';
 import 'package:gerkaraoke/pages/payment.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:just_audio/just_audio.dart';
@@ -276,6 +275,11 @@ class _Model extends ChangeNotifier {
   void next({bool remove = false}) {
     final appModel = context.read<AppModel>();
     if (appModel.songs.isEmpty) return;
+
+    if (appModel.songs.length == 1) {
+      appModel.remove(appModel.songs[0]);
+      return;
+    }
 
     final queueIdx = appModel.songs.indexWhere((e) => e.id == id);
     if (queueIdx < 0) {

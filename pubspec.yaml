@@ -43,6 +43,7 @@ dependencies:
   wakelock: ^0.6.1+2
   cached_network_image: ^3.2.1
   custom_floating_action_button: ^0.0.3
+  just_debounce_it: ^4.1.0
 
 dev_dependencies:
   flutter_test:

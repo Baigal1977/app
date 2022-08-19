@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
@@ -35,6 +36,15 @@ class _Model extends ChangeNotifier {
     api
         .songDetail(id)
         .then((value) {
+          if (value.data.id <= 0) {
+            api.removeSong(id);
+
+            final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
+            if (model != null) {
+              model.removeById(id);
+            }
+          }
+
           data = value;
         })
         .then((value) => api.saved())
@@ -54,6 +64,13 @@ class _Model extends ChangeNotifier {
 
     final api = service<ApiService>();
     return api.saveSong(id).then((value) {
+      final api = service<ApiService>();
+      api.saved().then((value) {
+        final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
+        if (model == null) return;
+        model.setSavedItems(value);
+      });
+
       return value;
     }).whenComplete(() {
       saving = false;
@@ -68,6 +85,13 @@ class _Model extends ChangeNotifier {
 
     final api = service<ApiService>();
     return api.removeSong(id).then((value) {
+      final api = service<ApiService>();
+      api.saved().then((value) {
+        final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
+        if (model == null) return;
+        model.setSavedItems(value);
+      });
+
       return value;
     }).whenComplete(() {
       saving = false;
@@ -109,12 +133,14 @@ class SongPage extends StatelessWidget {
           aspectRatio: 1,
           child: Stack(
             children: [
-              Positioned.fill(
-                child: ColorFiltered(
-                  colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
-                  child: BlurHash(hash: data.data.singers.first.bigImgBlurHash),
-                ),
-              ),
+              data.data.singers.isNotEmpty
+                  ? Positioned.fill(
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
+                        child: BlurHash(hash: data.data.singers.first.bigImgBlurHash),
+                      ),
+                    )
+                  : Container(),
               _renderHeader(context, data),
             ],
           ),
@@ -244,10 +270,12 @@ class SongPage extends StatelessWidget {
                 height: w,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-                  image: DecorationImage(
-                    image: CachedNetworkImageProvider(data.data.singers.first.bigImgUrl),
-                    fit: BoxFit.cover,
-                  ),
+                  image: data.data.singers.isNotEmpty
+                      ? DecorationImage(
+                          image: CachedNetworkImageProvider(data.data.singers.first.bigImgUrl),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
                   border: Border.all(color: Colors.grey, width: 0.1),
                   boxShadow: [
                     BoxShadow(
@@ -261,7 +289,7 @@ class SongPage extends StatelessWidget {
               ),
               w24(),
               MongolText(
-                data.data.singers.first.nameScript,
+                data.data.singers.isEmpty ? '-' : data.data.singers.first.nameScript,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
               ),
             ],

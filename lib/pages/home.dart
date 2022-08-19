@@ -4,6 +4,7 @@ import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/pages/test.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -134,6 +135,14 @@ class HomePage extends StatelessWidget {
         title: const Text('Ger Karaoke'),
         centerTitle: true,
         actions: [
+          // IconButton(
+          //   onPressed: () => push(context, const TestPage()),
+          //   icon: const HeroIcon(
+          //     HeroIcons.searchCircle,
+          //     size: 24,
+          //     solid: true,
+          //   ),
+          // ),
           if (MyApp.homeResponse?.login.enabled ?? false)
             IconButton(
               onPressed: () => push(context, const UserPage()),

@@ -7,6 +7,7 @@ import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
+import 'package:gerkaraoke/services/entities/user/saved.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -17,6 +18,8 @@ class AppModel extends ChangeNotifier {
   int queueIndex = 0;
 
   int _currentSongId = 0;
+
+  SavedSongListResponse? savedItems;
 
   static const tabHome = 0;
   static const tabTypes = 1;
@@ -69,6 +72,11 @@ class AppModel extends ChangeNotifier {
           notifyListeners();
         });
       });
+
+      api.saved().then((value) {
+        savedItems = value;
+        notifyListeners();
+      });
     });
   }
 
@@ -76,6 +84,11 @@ class AppModel extends ChangeNotifier {
 
   set currentSongId(int e) {
     _currentSongId = e;
+    notifyListeners();
+  }
+
+  void setSavedItems(SavedSongListResponse? e) {
+    savedItems = e;
     notifyListeners();
   }
 
@@ -97,6 +110,15 @@ class AppModel extends ChangeNotifier {
 
   void remove(SongDetailResponseData data) {
     songs.removeWhere((e) => e.id == data.id);
+    notifyListeners();
+
+    SharedPreferences.getInstance().then((value) {
+      value.setString('queue', jsonEncode(songs));
+    });
+  }
+
+  void removeById(int id) {
+    songs.removeWhere((e) => e.id == id);
     notifyListeners();
 
     SharedPreferences.getInstance().then((value) {

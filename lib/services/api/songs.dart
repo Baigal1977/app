@@ -6,8 +6,8 @@ import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 
 mixin ApiSongs {
-  Future<SongListResponse> songs({int page = 1}) {
-    return ApiService.get('/songs?page=$page').then((response) {
+  Future<SongListResponse> songs({int page = 1, String query = ''}) {
+    return ApiService.get('/songs?page=$page&query=$query').then((response) {
       return SongListResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);

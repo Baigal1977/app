@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
 import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:just_debounce_it/just_debounce_it.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -15,18 +19,10 @@ class _Model extends ChangeNotifier {
   late SongListResponse items;
   final controller = ScrollController();
 
+  String searchValue = '';
+
   _Model() {
-    loading = true;
-    notifyListeners();
-
-    final api = service<ApiService>();
-    api.songs().then((value) {
-      items = value;
-    }).whenComplete(() {
-      loading = false;
-      notifyListeners();
-    });
-
+    loadSongs();
     controller.addListener(_listScrollEvent);
   }
 
@@ -40,13 +36,33 @@ class _Model extends ChangeNotifier {
 
     final api = service<ApiService>();
     final currentPage = items.meta.currentPage;
-    api.songs(page: currentPage + 1).then((value) {
+    api.songs(page: currentPage + 1, query: searchValue).then((value) {
       info(value.toJson());
       items.data.addAll(value.data);
       items.meta = value.meta;
       items.links = value.links;
 
       fetching = false;
+      notifyListeners();
+    });
+  }
+
+  void setSearchValue(String e) {
+    searchValue = e;
+    notifyListeners();
+
+    Debounce.milliseconds(1000, loadSongs, []);
+  }
+
+  void loadSongs() {
+    loading = true;
+    notifyListeners();
+
+    final api = service<ApiService>();
+    api.songs(query: searchValue).then((value) {
+      items = value;
+    }).whenComplete(() {
+      loading = false;
       notifyListeners();
     });
   }
@@ -67,6 +83,19 @@ class HomeTabSongsView extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _renderSearch(context),
+        Expanded(child: _renderGrid(context)),
+      ],
+    );
+  }
+
+  _Model _v(BuildContext context) => context.read<_Model>();
+
+  Widget _renderGrid(BuildContext context) {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading(key: ValueKey(0));
 
@@ -77,12 +106,6 @@ class HomeTabSongsView extends StatelessWidget {
     final data = items.data;
     if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return _renderGrid(context, data, total);
-  }
-
-  _Model _v(BuildContext context) => context.read<_Model>();
-
-  Widget _renderGrid(BuildContext context, List<SongListResponseData> data, int total) {
     return Scrollbar(
       controller: _v(context).controller,
       child: LayoutBuilder(
@@ -98,12 +121,41 @@ class HomeTabSongsView extends StatelessWidget {
             ),
             itemCount: total,
             itemBuilder: (context, index) => SongListItemView(
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                push(context, SongPage(data[index].id));
+              },
               id: data[index].id,
               imageUrl: data[index].singers.first.smallImageUrl,
               name: data[index].nameScript,
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _renderSearch(BuildContext context) {
+    return RotatedBox(
+      quarterTurns: 1,
+      child: TextField(
+        autofocus: false,
+        onChanged: (e) => _v(context).setSearchValue(e),
+        decoration: const InputDecoration(
+          contentPadding: EdgeInsets.symmetric(horizontal: pagePaddingVal),
+          prefixIcon: Icon(Icons.search, color: Colors.grey),
+          hintText: 'ᠳᠠᠭᠤᠴᠢᠨ ᠬᠠᠶᠢᠬᠤ',
+          hintStyle: TextStyle(fontFamily: 'MongolianScript', color: Colors.grey),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderRadius: BorderRadius.zero,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderRadius: BorderRadius.zero,
+          ),
+        ),
+        style: const TextStyle(fontFamily: 'MongolianScript'),
       ),
     );
   }
