@@ -134,6 +134,12 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Ger Karaoke'),
         centerTitle: true,
+        leading: currentSongId > 0
+            ? IconButton(
+                onPressed: () => push(context, KaraokePage(currentSongId)),
+                icon: const Icon(Icons.music_note),
+              )
+            : null,
         actions: [
           // IconButton(
           //   onPressed: () => push(context, const TestPage()),

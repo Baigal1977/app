@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/pages/lifecycle.dart';
 import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -53,19 +55,9 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<AppModel>.value(value: getIt<AppModel>()),
       ],
-      child: MaterialApp(
-        navigatorKey: navigatorKey,
-        title: 'Ger karaoke',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          primarySwatch: Colors.deepPurple,
-          primaryColorLight: Colors.indigo,
-          primaryColorDark: Colors.black,
-        ),
-        home: const HomePage(),
-        navigatorObservers: [RouteObserver<PageRoute>()],
-      ),
+      child: const LifecycleWatcher(),
     );
   }
 }
+
+

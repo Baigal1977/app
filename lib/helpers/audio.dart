@@ -1,4 +1,5 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:supercharged/supercharged.dart';
@@ -59,4 +60,16 @@ class AudioPlayerHandler extends BaseAudioHandler {
 
   @override
   Future<void> pause() => _player.pause();
+
+  @override
+  Future<void> onNotificationDeleted() {
+    info(player().playing);
+    info('asd');
+
+    if (player().playing) {
+      return player().stop().then((value) => super.onNotificationDeleted());
+    }
+
+    return super.onNotificationDeleted();
+  }
 }

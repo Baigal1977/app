@@ -44,6 +44,7 @@ dependencies:
   cached_network_image: ^3.2.1
   custom_floating_action_button: ^0.0.3
   just_debounce_it: ^4.1.0
+  ms_material_color: ^1.0.0
 
 dev_dependencies:
   flutter_test:

@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/store.dart';
+import 'package:ms_material_color/ms_material_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -107,22 +110,24 @@ int hexToInt(String hex) {
   return val;
 }
 
-toMaterialColor(String hex) {
-  final intColor = hexToInt(hex);
-  final mainColor = Color(intColor);
-  final color = {
-    50: mainColor.withOpacity(0.1),
-    100: mainColor.withOpacity(.2),
-    200: mainColor.withOpacity(.3),
-    300: mainColor.withOpacity(.4),
-    400: mainColor.withOpacity(.5),
-    500: mainColor.withOpacity(.6),
-    600: mainColor.withOpacity(.7),
-    700: mainColor.withOpacity(.8),
-    800: mainColor.withOpacity(.9),
-    900: mainColor.withOpacity(1),
-  };
-  return MaterialColor(intColor, color);
+MsMaterialColor toMaterialColor(String hex) {
+  final intColor = hexToInt(hex) + 4278190080;
+  return MsMaterialColor(intColor);
 }
 
-toColor(String hex) => Color(hexToInt(hex));
+MsMaterialColor toMaterialColor2(Color color) {
+  return MsMaterialColor(color.value);
+}
+
+Color genColor(String hex, double shade) {
+  final intColor = hexToInt(hex) + 4278190080;
+  final color = Color(intColor);
+  var hue = HSVColor.fromColor(color);
+  if (shade > 1.0) {
+    return hue.withValue(min(1, (shade - 2).abs())).toColor();
+  } else {
+    return hue.withSaturation(shade).withValue(1).toColor();
+  }
+}
+
+Color toColor(String hex) => Color(hexToInt(hex));

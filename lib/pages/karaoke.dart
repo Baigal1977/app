@@ -11,6 +11,8 @@ import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/payment.dart';
 import 'package:gerkaraoke/pages/user.dart';
+import 'package:gerkaraoke/pages/user/queue.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:gerkaraoke/components/lyrics_timer.dart';
 import 'package:gerkaraoke/components/slider_full.dart';
@@ -86,7 +88,9 @@ class _Model extends ChangeNotifier {
       loading = false;
       notifyListeners();
 
-      if (autoStart) await start();
+      //if (autoStart) await start();
+
+      if (handler.currentSongId != id) await start();
     });
   }
 
@@ -154,8 +158,6 @@ class _Model extends ChangeNotifier {
 
   play() async {
     handler.play();
-    // handler.player().setVolume(0.2);
-    //handler.player().seek(230.seconds);
   }
 
   start() async {
@@ -168,8 +170,6 @@ class _Model extends ChangeNotifier {
     subscribe();
 
     handler.play();
-    // handler.player().setVolume(0.05);
-    // handler.player().seek(4.minutes);
 
     isPlayLoading = false;
     notifyListeners();
@@ -332,6 +332,10 @@ class _Model extends ChangeNotifier {
 
     return gotoPayment();
   }
+
+  void replay() async {
+    handler.player().seek(0.seconds);
+  }
 }
 
 class KaraokePage extends StatefulWidget {
@@ -373,8 +377,31 @@ class _KaraokePageState extends State<KaraokePage> {
         _renderTimer(context),
         _renderProgressBar(context),
         _renderButtons(context),
-        _renderInfo(context),
+        //_renderInfo(context),
+        _renderTopButtons(context),
       ],
+    );
+  }
+
+  Widget _renderTopButtons(BuildContext context) {
+    return Positioned(
+      top: MediaQuery.of(context).padding.top + 12,
+      left: 12,
+      right: 12,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          FloatingActionButton.small(
+            onPressed: () => popToRoot(context),
+            child: const HeroIcon(HeroIcons.home, solid: true),
+          ),
+          FloatingActionButton.small(
+            onPressed: () => push(context, const QueuePage()),
+            child: const Icon(Icons.queue_music),
+          ),
+        ],
+      ),
     );
   }
 
@@ -423,8 +450,6 @@ class _KaraokePageState extends State<KaraokePage> {
 
   Widget _renderButtons(BuildContext context) {
     final playing = context.select((_Model v) => v.playerState.playing);
-    final hasNext = context.select((AppModel v) => v.songs.isNotEmpty);
-
     return Positioned(
       bottom: MediaQuery.of(context).padding.bottom + 32,
       left: 0,
@@ -433,11 +458,11 @@ class _KaraokePageState extends State<KaraokePage> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          hasNext ? _renderPrev(context) : Container(),
+          _renderPrev(context),
           w24(),
           playing ? _renderPause(context) : _renderPlay(context),
           w24(),
-          hasNext ? _renderNext(context) : Container(),
+          _renderNext(context),
         ],
       ),
     );
@@ -470,32 +495,22 @@ class _KaraokePageState extends State<KaraokePage> {
   }
 
   Widget _renderPrev(BuildContext context) {
+    final playing = context.select((_Model v) => v.playerState.playing);
     return FloatingActionButton.small(
-      onPressed: () {
-        final appModel = context.read<AppModel>();
-        if (appModel.songs.isEmpty) return;
-
-        final queueIdx = appModel.songs.indexWhere((e) => e.id == widget.id);
-        if (queueIdx < 0) {
-          replace(context, KaraokePage(appModel.songs.last.id, autoPlay: true));
-          return;
-        }
-
-        if (queueIdx - 1 < 0) {
-          replace(context, KaraokePage(appModel.songs.last.id, autoPlay: true));
-          return;
-        }
-
-        //final currentSong = appModel.songs[queueIdx];
-        final previousSong = appModel.songs[(queueIdx - 1) % appModel.songs.length];
-        //appModel.remove(currentSong);
-        replace(context, KaraokePage(previousSong.id, autoPlay: true));
-      },
-      child: const Icon(Icons.skip_previous),
+      onPressed: playing ? () => _v(context).replay() : null,
+      child: const Icon(Icons.replay),
     );
   }
 
   Widget _renderNext(BuildContext context) {
+    final hasNext = context.select((AppModel v) => v.songs.isNotEmpty);
+    if (!hasNext) {
+      return const FloatingActionButton.small(
+        onPressed: null,
+        child: Icon(Icons.skip_next),
+      );
+    }
+
     return FloatingActionButton.small(
       onPressed: () {
         final appModel = context.read<AppModel>();
