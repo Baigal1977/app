@@ -72,4 +72,12 @@ class AudioPlayerHandler extends BaseAudioHandler {
 
     return super.onNotificationDeleted();
   }
+
+  @override
+  Future<void> onTaskRemoved() {
+    info('task removed');
+    if (!player().playing) return super.onTaskRemoved();
+
+    return player().stop().then((value) => super.onTaskRemoved());
+  }
 }

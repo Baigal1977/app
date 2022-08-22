@@ -72,7 +72,6 @@ Future<AudioPlayerHandler> initKaraoke() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.dralien.karaoke.channel.audio',
       androidNotificationChannelName: 'Karaoke',
-      androidNotificationOngoing: false,
     ),
   );
 
