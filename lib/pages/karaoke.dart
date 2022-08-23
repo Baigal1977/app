@@ -179,6 +179,10 @@ class _Model extends ChangeNotifier {
     return handler.pause();
   }
 
+  Future<void> stop() {
+    return handler.player().stop();
+  }
+
   void subscribe() {
     Wakelock.enable();
 
@@ -278,10 +282,13 @@ class _Model extends ChangeNotifier {
 
     if (appModel.songs.length == 1) {
       appModel.remove(appModel.songs[0]);
+      popToRoot(context);
       return;
     }
 
     final queueIdx = appModel.songs.indexWhere((e) => e.id == id);
+    info('asd');
+    info(queueIdx);
     if (queueIdx < 0) {
       replace(context, KaraokePage(appModel.songs.first.id, autoPlay: true));
       return;
@@ -508,17 +515,27 @@ class _KaraokePageState extends State<KaraokePage> {
 
   Widget _renderNext(BuildContext context) {
     final hasNext = context.select((AppModel v) => v.songs.isNotEmpty);
-    if (!hasNext) {
-      return const FloatingActionButton.small(
-        onPressed: null,
-        child: Icon(Icons.skip_next),
-      );
-    }
+    // if (!hasNext) {
+    //   return const FloatingActionButton.small(
+    //     onPressed: null,
+    //     child: Icon(Icons.skip_next),
+    //   );
+    // }
 
     return FloatingActionButton.small(
       onPressed: () {
         final appModel = context.read<AppModel>();
-        if (appModel.songs.isEmpty) return;
+        if (appModel.songs.isEmpty) {
+          _v(context).stop();
+          popToRoot(context);
+          return;
+        }
+
+        if (appModel.songs.length == 1 && appModel.songs[0].id == widget.id) {
+          _v(context).stop();
+          popToRoot(context);
+          return;
+        }
 
         final queueIdx = appModel.songs.indexWhere((e) => e.id == widget.id);
         if (queueIdx < 0) {

@@ -14,6 +14,10 @@ replace(BuildContext context, Widget page) {
   );
 }
 
+pop(BuildContext context) {
+  Navigator.pop(context);
+}
+
 popToRoot(BuildContext context) {
   Navigator.of(context).popUntil((route) => route.isFirst);
 }
