@@ -30,6 +30,8 @@ class HomePage extends StatelessWidget {
         final currentSongId = context.select((AppModel v) => v.currentSongId);
         if (currentSongId <= 0) return _renderScaffold(context);
 
+        return _renderScaffold(context);
+
         return CustomFloatingActionButton(
           body: _renderScaffold(context),
           options: [
@@ -162,7 +164,7 @@ class HomePage extends StatelessWidget {
       ),
       body: _renderBody(context),
       bottomNavigationBar: _renderBottomBar(context),
-      floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
+      //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
     );
   }
 }

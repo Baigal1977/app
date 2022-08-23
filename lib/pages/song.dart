@@ -104,10 +104,12 @@ class _Model extends ChangeNotifier {
 class SongPage extends StatelessWidget {
   const SongPage(
     this.id, {
+    this.ref = 0,
     Key? key,
   }) : super(key: key);
 
   final int id;
+  final int ref;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +139,11 @@ class SongPage extends StatelessWidget {
                   ? Positioned.fill(
                       child: ColorFiltered(
                         colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
-                        child: BlurHash(hash: data.data.singers.first.bigImgBlurHash),
+                        child: BlurHash(
+                          hash: ref == 0
+                              ? data.data.singers.first.smallImgBlurHash
+                              : data.data.singers.filter((e) => e.id == ref).first.smallImgBlurHash,
+                        ),
                       ),
                     )
                   : Container(),
@@ -250,6 +256,13 @@ class SongPage extends StatelessWidget {
 
   Widget _renderHeader(BuildContext context, SongDetailResponse data) {
     final w = MediaQuery.of(context).size.width / 2;
+    String singerName = '-';
+    if (data.data.singers.isNotEmpty && ref == 0) {
+      singerName = data.data.singers.first.nameScript;
+    } else if (data.data.singers.isNotEmpty && ref > 0) {
+      singerName = data.data.singers.filter((e) => e.id == ref).first.nameScript;
+    }
+
     return Align(
       alignment: Alignment.center,
       child: Column(
@@ -272,7 +285,11 @@ class SongPage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                   image: data.data.singers.isNotEmpty
                       ? DecorationImage(
-                          image: CachedNetworkImageProvider(data.data.singers.first.bigImgUrl),
+                          image: CachedNetworkImageProvider(
+                            ref == 0
+                                ? data.data.singers.first.smallImgUrl
+                                : data.data.singers.filter((e) => e.id == ref).first.smallImgUrl,
+                          ),
                           fit: BoxFit.cover,
                         )
                       : null,
@@ -289,7 +306,7 @@ class SongPage extends StatelessWidget {
               ),
               w24(),
               MongolText(
-                data.data.singers.isEmpty ? '-' : data.data.singers.first.nameScript,
+                singerName,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
               ),
             ],

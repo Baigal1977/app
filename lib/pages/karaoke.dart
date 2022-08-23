@@ -576,11 +576,14 @@ class _KaraokePageState extends State<KaraokePage> {
             ? Container(key: ValueKey(started))
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   MongolText(
                     data.data.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
+                    style: const TextStyle(
+                      fontFamily: 'MongolianScript',
+                      fontSize: 24,
+                    ),
                   ),
                   // w12(),
                   // Container(
@@ -606,7 +609,10 @@ class _KaraokePageState extends State<KaraokePage> {
                   w12(),
                   MongolText(
                     data.data.singers.map((e) => e.nameScript).join("\n"),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
+                    style: const TextStyle(
+                      fontFamily: 'MongolianScript',
+                      fontSize: 24,
+                    ),
                   ),
                 ],
               ),

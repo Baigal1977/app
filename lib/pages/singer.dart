@@ -101,7 +101,7 @@ class SingerPage extends StatelessWidget {
 
   Widget _renderItem(BuildContext context, SingerDetailResponseDataSongs data, int index) {
     return InkWell(
-      onTap: () => push(context, SongPage(data.id)),
+      onTap: () => push(context, SongPage(data.id, ref: id)),
       child: Padding(
         padding: pagePadding(context),
         child: Column(
