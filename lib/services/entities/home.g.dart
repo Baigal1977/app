@@ -25,10 +25,13 @@ HomeResponse _$HomeResponseFromJson(Map<String, dynamic> json) => HomeResponse(
       payment: json['payment'] == null
           ? const HomePayment()
           : HomePayment.fromJson(json['payment'] as Map<String, dynamic>),
+      login: json['login'] == null
+          ? const HomeLogin()
+          : HomeLogin.fromJson(json['login'] as Map<String, dynamic>),
       colors: json['colors'] == null
           ? const HomeColors()
           : HomeColors.fromJson(json['colors'] as Map<String, dynamic>),
-    )..login = HomeLogin.fromJson(json['login'] as Map<String, dynamic>);
+    );
 
 Map<String, dynamic> _$HomeResponseToJson(HomeResponse instance) =>
     <String, dynamic>{
@@ -44,12 +47,14 @@ Map<String, dynamic> _$HomeResponseToJson(HomeResponse instance) =>
 
 HomeColors _$HomeColorsFromJson(Map<String, dynamic> json) => HomeColors(
       bg: json['bg'] as String? ?? '#303030',
+      nav: json['nav'] as String? ?? '#303030',
       text: json['text'] as String? ?? '#ffffff',
     );
 
 Map<String, dynamic> _$HomeColorsToJson(HomeColors instance) =>
     <String, dynamic>{
       'bg': instance.bg,
+      'nav': instance.nav,
       'text': instance.text,
     };
 

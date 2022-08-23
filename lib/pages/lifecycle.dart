@@ -53,6 +53,7 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     final bgColor = toMaterialColor(MyApp.homeResponse?.colors.bg ?? '#333333');
+    final navColor = toMaterialColor(MyApp.homeResponse?.colors.nav ?? '#333333');
     final themeData = ThemeData(
       brightness: Brightness.dark,
       primarySwatch: Colors.deepPurple,
@@ -60,10 +61,10 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
       primaryColorDark: Colors.black,
       scaffoldBackgroundColor: bgColor,
       appBarTheme: AppBarTheme(
-        backgroundColor: toMaterialColor2(bgColor.shade600),
+        backgroundColor: toMaterialColor2(navColor),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: toMaterialColor2(bgColor.shade600),
+        backgroundColor: toMaterialColor2(navColor),
       ),
     );
 

@@ -41,10 +41,12 @@ class HomeResponse {
 @JsonSerializable()
 class HomeColors {
   final String bg;
+  final String nav;
   final String text;
 
   const HomeColors({
     this.bg = '#303030',
+    this.nav = '#303030',
     this.text = '#ffffff',
   });
 
