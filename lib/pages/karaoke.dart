@@ -377,7 +377,7 @@ class _KaraokePageState extends State<KaraokePage> {
         _renderTimer(context),
         _renderProgressBar(context),
         _renderButtons(context),
-        //_renderInfo(context),
+        _renderInfo(context),
         _renderTopButtons(context),
       ],
     );
@@ -582,27 +582,27 @@ class _KaraokePageState extends State<KaraokePage> {
                     data.data.name,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
                   ),
-                  w12(),
-                  Container(
-                    width: MediaQuery.of(context).size.shortestSide / 2.5,
-                    height: MediaQuery.of(context).size.shortestSide / 2.5,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-                      image: DecorationImage(
-                        image: NetworkImage(data.data.singers.first.bigImgUrl),
-                        fit: BoxFit.cover,
-                      ),
-                      border: Border.all(color: Colors.grey, width: 0.1),
-                      boxShadow: [
-                        BoxShadow(
-                          offset: const Offset(0, 2),
-                          color: Colors.black.withOpacity(0.2),
-                          spreadRadius: 2,
-                          blurRadius: 2,
-                        ),
-                      ],
-                    ),
-                  ),
+                  // w12(),
+                  // Container(
+                  //   width: MediaQuery.of(context).size.shortestSide / 2.5,
+                  //   height: MediaQuery.of(context).size.shortestSide / 2.5,
+                  //   decoration: BoxDecoration(
+                  //     borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+                  //     image: DecorationImage(
+                  //       image: NetworkImage(data.data.singers.first.bigImgUrl),
+                  //       fit: BoxFit.cover,
+                  //     ),
+                  //     border: Border.all(color: Colors.grey, width: 0.1),
+                  //     boxShadow: [
+                  //       BoxShadow(
+                  //         offset: const Offset(0, 2),
+                  //         color: Colors.black.withOpacity(0.2),
+                  //         spreadRadius: 2,
+                  //         blurRadius: 2,
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
                   w12(),
                   MongolText(
                     data.data.singers.map((e) => e.nameScript).join("\n"),
