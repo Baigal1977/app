@@ -576,7 +576,7 @@ class _KaraokePageState extends State<KaraokePage> {
             ? Container(key: ValueKey(started))
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   MongolText(
                     data.data.name,
@@ -614,6 +614,7 @@ class _KaraokePageState extends State<KaraokePage> {
                       fontFamily: 'MongolianScript',
                       fontSize: 21,
                     ),
+                    textAlign: MongolTextAlign.center,
                   ),
                 ],
               ),
