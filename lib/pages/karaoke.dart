@@ -393,7 +393,11 @@ class _KaraokePageState extends State<KaraokePage> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           FloatingActionButton.small(
-            onPressed: () => popToRoot(context),
+            onPressed: () {
+              popToRoot(context);
+              final model = context.read<AppModel>();
+              model.changeTab(0);
+            },
             child: const HeroIcon(HeroIcons.home, solid: true),
           ),
           FloatingActionButton.small(
