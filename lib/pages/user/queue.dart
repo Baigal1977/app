@@ -17,7 +17,7 @@ class QueuePage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(),
           body: _renderBody(context),
-          floatingActionButton: _renderFloatingActionButton(context),
+          //floatingActionButton: _renderFloatingActionButton(context),
         );
       },
     );

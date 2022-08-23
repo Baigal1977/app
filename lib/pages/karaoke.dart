@@ -180,6 +180,8 @@ class _Model extends ChangeNotifier {
   }
 
   Future<void> stop() {
+    handler.currentSongId = 0;
+    context.read<AppModel>().currentSongId = 0;
     return handler.player().stop();
   }
 
