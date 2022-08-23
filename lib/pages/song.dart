@@ -280,7 +280,7 @@ class SongPage extends StatelessWidget {
               w24(),
               Container(
                 width: w,
-                height: w * 800 / 600,
+                height: w * 960 / 680,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                   image: data.data.singers.isNotEmpty
