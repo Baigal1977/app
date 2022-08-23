@@ -582,7 +582,7 @@ class _KaraokePageState extends State<KaraokePage> {
                     data.data.name,
                     style: const TextStyle(
                       fontFamily: 'MongolianScript',
-                      fontSize: 28,
+                      fontSize: 32,
                     ),
                   ),
                   // w12(),
