@@ -582,7 +582,7 @@ class _KaraokePageState extends State<KaraokePage> {
                     data.data.name,
                     style: const TextStyle(
                       fontFamily: 'MongolianScript',
-                      fontSize: 24,
+                      fontSize: 28,
                     ),
                   ),
                   // w12(),
@@ -607,11 +607,12 @@ class _KaraokePageState extends State<KaraokePage> {
                   //   ),
                   // ),
                   w12(),
+                  w12(),
                   MongolText(
                     data.data.singers.map((e) => e.nameScript).join("\n"),
                     style: const TextStyle(
                       fontFamily: 'MongolianScript',
-                      fontSize: 24,
+                      fontSize: 21,
                     ),
                   ),
                 ],
