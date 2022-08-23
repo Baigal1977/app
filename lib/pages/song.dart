@@ -141,8 +141,8 @@ class SongPage extends StatelessWidget {
                         colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
                         child: BlurHash(
                           hash: ref == 0
-                              ? data.data.singers.first.smallImgBlurHash
-                              : data.data.singers.filter((e) => e.id == ref).first.smallImgBlurHash,
+                              ? data.data.singers.first.bigImgBlurHash
+                              : data.data.singers.filter((e) => e.id == ref).first.bigImgBlurHash,
                         ),
                       ),
                     )
@@ -280,15 +280,15 @@ class SongPage extends StatelessWidget {
               w24(),
               Container(
                 width: w,
-                height: w,
+                height: w * 800 / 600,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(pagePaddingVal / 4),
                   image: data.data.singers.isNotEmpty
                       ? DecorationImage(
                           image: CachedNetworkImageProvider(
                             ref == 0
-                                ? data.data.singers.first.smallImgUrl
-                                : data.data.singers.filter((e) => e.id == ref).first.smallImgUrl,
+                                ? data.data.singers.first.bigImgUrl
+                                : data.data.singers.filter((e) => e.id == ref).first.bigImgUrl,
                           ),
                           fit: BoxFit.cover,
                         )
