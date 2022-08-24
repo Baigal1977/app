@@ -157,7 +157,7 @@ class _Model extends ChangeNotifier {
   }
 
   play() async {
-    handler.player().setSpeed(4);
+    //handler.player().setSpeed(4);
     handler.play();
   }
 
