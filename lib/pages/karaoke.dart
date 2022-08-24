@@ -534,6 +534,7 @@ class _KaraokePageState extends State<KaraokePage> {
         }
 
         if (appModel.songs.length == 1 && appModel.songs[0].id == widget.id) {
+          appModel.remove(appModel.songs[0]);
           _v(context).stop();
           popToRoot(context);
           return;

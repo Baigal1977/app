@@ -131,40 +131,67 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderScaffold(BuildContext context) {
-    final currentSongId = context.select((AppModel v) => v.currentSongId);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ger Karaoke'),
-        centerTitle: true,
-        leading: currentSongId > 0
-            ? IconButton(
-                onPressed: () => push(context, KaraokePage(currentSongId)),
-                icon: const Icon(Icons.music_note),
-              )
-            : null,
-        actions: [
-          // IconButton(
-          //   onPressed: () => push(context, const TestPage()),
-          //   icon: const HeroIcon(
-          //     HeroIcons.searchCircle,
-          //     size: 24,
-          //     solid: true,
-          //   ),
-          // ),
-          if (MyApp.homeResponse?.login.enabled ?? false)
-            IconButton(
-              onPressed: () => push(context, const UserPage()),
-              icon: const HeroIcon(
-                HeroIcons.userCircle,
-                size: 24,
-                solid: true,
+    return WillPopScope(
+      onWillPop: () => _onWillPop(context),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Ger Karaoke'),
+          centerTitle: true,
+          leading: _renderLeading(context),
+          actions: [
+            // IconButton(
+            //   onPressed: () => push(context, const TestPage()),
+            //   icon: const HeroIcon(
+            //     HeroIcons.searchCircle,
+            //     size: 24,
+            //     solid: true,
+            //   ),
+            // ),
+            if (MyApp.homeResponse?.login.enabled ?? false)
+              IconButton(
+                onPressed: () => push(context, const UserPage()),
+                icon: const HeroIcon(
+                  HeroIcons.userCircle,
+                  size: 24,
+                  solid: true,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
+        body: _renderBody(context),
+        bottomNavigationBar: _renderBottomBar(context),
+        //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
       ),
-      body: _renderBody(context),
-      bottomNavigationBar: _renderBottomBar(context),
-      //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
     );
+  }
+
+  Future<bool> _onWillPop(BuildContext context) {
+    final app = context.read<AppModel>();
+    if (app.tabIdx == 0) {
+      return Future.value(true);
+    }
+
+    app.changeTab(0);
+    return Future.value(false);
+  }
+
+  Widget? _renderLeading(BuildContext context) {
+    final currentSongId = context.select((AppModel v) => v.currentSongId);
+    if (currentSongId > 0) {
+      return IconButton(
+        onPressed: () => push(context, KaraokePage(currentSongId)),
+        icon: const Icon(Icons.music_note),
+      );
+    }
+
+    final tab = context.select((AppModel v) => v.tabIdx);
+    if (tab > 0) {
+      return IconButton(
+        onPressed: () => context.read<AppModel>().changeTab(0),
+        icon: const Icon(Icons.arrow_back),
+      );
+    }
+
+    return null;
   }
 }
