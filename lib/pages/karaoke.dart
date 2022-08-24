@@ -281,7 +281,11 @@ class _Model extends ChangeNotifier {
 
   void next({bool remove = false}) {
     final appModel = context.read<AppModel>();
-    if (appModel.songs.isEmpty) return;
+    if (appModel.songs.isEmpty) {
+      stop();
+      popToRoot(context);
+      return;
+    }
 
     if (appModel.songs.length == 1 && appModel.songs[0].id == id) {
       appModel.remove(appModel.songs[0]);
