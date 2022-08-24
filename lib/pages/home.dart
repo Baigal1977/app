@@ -192,6 +192,7 @@ class HomePage extends StatelessWidget {
       );
     }
 
+    return null;
     return IconButton(
       onPressed: () => push(context, const QueuePage()),
       icon: const Icon(Icons.queue_music),
