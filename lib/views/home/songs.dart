@@ -144,7 +144,7 @@ class HomeTabSongsView extends StatelessWidget {
         decoration: const InputDecoration(
           contentPadding: EdgeInsets.symmetric(horizontal: pagePaddingVal),
           prefixIcon: Icon(Icons.search, color: Colors.grey),
-          hintText: 'ᠳᠠᠭᠤᠴᠢᠨ ᠬᠠᠶᠢᠬᠤ',
+          hintText: 'ᠳᠠᠭᠤ ᠬᠠᠶᠢᠬᠤ',
           hintStyle: TextStyle(fontFamily: 'MongolianScript', color: Colors.grey),
           focusedBorder: OutlineInputBorder(
             borderSide: BorderSide(color: Colors.grey, width: 0.5),
