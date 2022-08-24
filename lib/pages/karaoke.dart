@@ -157,6 +157,7 @@ class _Model extends ChangeNotifier {
   }
 
   play() async {
+    handler.player().setSpeed(4);
     handler.play();
   }
 
@@ -282,15 +283,14 @@ class _Model extends ChangeNotifier {
     final appModel = context.read<AppModel>();
     if (appModel.songs.isEmpty) return;
 
-    if (appModel.songs.length == 1) {
+    if (appModel.songs.length == 1 && appModel.songs[0].id == id) {
       appModel.remove(appModel.songs[0]);
+      stop();
       popToRoot(context);
       return;
     }
 
     final queueIdx = appModel.songs.indexWhere((e) => e.id == id);
-    info('asd');
-    info(queueIdx);
     if (queueIdx < 0) {
       replace(context, KaraokePage(appModel.songs.first.id, autoPlay: true));
       return;
