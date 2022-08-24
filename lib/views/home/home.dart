@@ -78,7 +78,7 @@ class HomeTabSectionView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _renderHeader('ᠰᠢᠨ᠎ᠡ', context),
+          _renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ ᠎ᠨᠤᠭᠤᠳ', context),
           w24(),
           ...items
               .map((e) => GestureDetector(
@@ -107,7 +107,7 @@ class HomeTabSectionView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _renderHeader('ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
+          _renderHeader('ᠶᠡᢈᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
           w24(),
           ...items
               .map((e) => GestureDetector(
