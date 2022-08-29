@@ -29,12 +29,14 @@ class SongListResponse {
 @JsonSerializable()
 class SongListResponseData {
   final int id;
+  final String name;
   final String nameScript;
   final List<SongListSingerResponseData> singers;
   final int viewCount;
 
   SongListResponseData({
     this.id = 0,
+    this.name = '- Not set -',
     this.nameScript = '- Not set -',
     this.singers = const [],
     this.viewCount = 0,
@@ -48,6 +50,7 @@ class SongListResponseData {
 @JsonSerializable()
 class SongListSingerResponseData {
   final int id;
+  final String name;
   final String nameScript;
 
   @JsonKey(name: 'small_img_url')
@@ -56,6 +59,7 @@ class SongListSingerResponseData {
 
   SongListSingerResponseData({
     this.id = 0,
+    this.name = '- Not set -',
     this.nameScript = '- Not set -',
     this.smallImageUrl = _defaultImgUrl,
     this.songsCount = 0,

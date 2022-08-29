@@ -19,6 +19,7 @@ class SavedSongListResponse {
 @JsonSerializable()
 class SavedSongListResponseData {
   final int id;
+  final String name;
   final String nameScript;
   final List<SongListSingerResponseData> singers;
   final int viewCount;
@@ -26,6 +27,7 @@ class SavedSongListResponseData {
 
   SavedSongListResponseData({
     this.id = 0,
+    this.name = '- Not set -',
     this.nameScript = '- Not set -',
     this.singers = const [],
     this.viewCount = 0,

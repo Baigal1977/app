@@ -87,10 +87,12 @@ class HomeLogin {
 class HomeMenuItem {
   final String hash;
   final String image;
+  final String imageNew;
 
   const HomeMenuItem({
     this.hash = _defaultBlurHash,
     this.image = _defaultImgUrl,
+    this.imageNew = _defaultImgUrl,
   });
 
   factory HomeMenuItem.fromJson(Map<String, dynamic> json) => _$HomeMenuItemFromJson(json);
@@ -138,6 +140,7 @@ class HomeSlider {
 class HomeSinger {
   final int id;
   final String nameScript;
+  final String name;
 
   @JsonKey(name: 'small_img_url')
   final String smallImageUrl;
@@ -155,6 +158,7 @@ class HomeSinger {
 
   HomeSinger({
     this.id = 0,
+    this.name = '',
     this.nameScript = '',
     this.smallImageUrl = _defaultImgUrl,
     this.smallImageBlurHash = _defaultBlurHash,
@@ -186,6 +190,7 @@ class HomeSongs {
 @JsonSerializable()
 class HomeSong {
   final int id;
+  final String name;
   final String nameScript;
   final List<HomeSinger> singers;
   final int viewCount;
@@ -193,6 +198,7 @@ class HomeSong {
 
   HomeSong({
     this.id = 0,
+    this.name = '',
     this.nameScript = '',
     this.singers = const [],
     this.viewCount = 0,

@@ -23,6 +23,7 @@ class SongDetailResponse {
 class SongDetailResponseData {
   final int id;
   final String name;
+  final String nameNew;
   final int viewCount;
   final String? lyrics;
   final List<SingerListResponseData> singers;
@@ -33,6 +34,7 @@ class SongDetailResponseData {
   const SongDetailResponseData({
     this.id = 0,
     this.name = '- Not set -',
+    this.nameNew = '- Not set -',
     this.viewCount = 0,
     this.lyrics,
     this.singers = const [],
