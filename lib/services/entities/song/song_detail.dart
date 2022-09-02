@@ -29,6 +29,11 @@ class SongDetailResponseData {
   final List<TypeListResponseData> types;
   final String? mp3Url;
   final String? xmlUrl;
+  final String authorScript;
+  final String composerScript;
+  final String author;
+  final String composer;
+  final String style;
 
   const SongDetailResponseData({
     this.id = 0,
@@ -39,6 +44,11 @@ class SongDetailResponseData {
     this.types = const [],
     this.mp3Url,
     this.xmlUrl,
+    this.authorScript = 'Unknown',
+    this.composerScript = 'Unknown',
+    this.author = 'Unknown',
+    this.composer = 'Unknown',
+    this.style = 'Unknown',
   });
 
   factory SongDetailResponseData.fromJson(Map<String, dynamic> json) => _$SongDetailResponseDataFromJson(json);

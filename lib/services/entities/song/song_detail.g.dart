@@ -38,6 +38,11 @@ SongDetailResponseData _$SongDetailResponseDataFromJson(
           const [],
       mp3Url: json['mp3_url'] as String?,
       xmlUrl: json['xml_url'] as String?,
+      authorScript: json['author_script'] as String? ?? 'Unknown',
+      composerScript: json['composer_script'] as String? ?? 'Unknown',
+      author: json['author'] as String? ?? 'Unknown',
+      composer: json['composer'] as String? ?? 'Unknown',
+      style: json['style'] as String? ?? 'Unknown',
     );
 
 Map<String, dynamic> _$SongDetailResponseDataToJson(
@@ -51,4 +56,9 @@ Map<String, dynamic> _$SongDetailResponseDataToJson(
       'types': instance.types,
       'mp3_url': instance.mp3Url,
       'xml_url': instance.xmlUrl,
+      'author_script': instance.authorScript,
+      'composer_script': instance.composerScript,
+      'author': instance.author,
+      'composer': instance.composer,
+      'style': instance.style,
     };

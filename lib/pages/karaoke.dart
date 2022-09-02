@@ -103,14 +103,15 @@ class _Model extends ChangeNotifier {
         transformer.parse(utf8.decode(value.bodyBytes));
 
         final jsonString = transformer.toBadgerfish();
-        final data = jsonDecode(jsonString) as Map;
+        final xmlData = jsonDecode(jsonString) as Map;
 
-        songName = data['music']['details']['name']?['\$'] ?? '';
-        singer = data['music']['details']['singer']?['\$'] ?? '';
-        author = data['music']['details']['lyric']?['\$'] ?? '';
-        styleCode = data['music']['details']['style']?['\$'] ?? '';
+        songName = xmlData['music']['details']['name']?['\$'] ?? '';
+        singer = xmlData['music']['details']['singer']?['\$'] ?? '';
+        author = xmlData['music']['details']['lyric']?['\$'] ?? '';
+        //styleCode = xmlData['music']['details']['style']?['\$'] ?? '';
+        styleCode = data.data.style;
 
-        final items = (data['music']['karaoke']['add'] as List);
+        final items = (xmlData['music']['karaoke']['add'] as List);
 
         lyrics.clear();
         for (var e in items) {
@@ -634,6 +635,24 @@ class _KaraokePageState extends State<KaraokePage> {
                   w12(),
                   MongolText(
                     data.data.singers.map((e) => e.nameScript).join("\n"),
+                    style: const TextStyle(
+                      fontFamily: 'MongolianScript',
+                      fontSize: 21,
+                    ),
+                    textAlign: MongolTextAlign.center,
+                  ),
+                  w12(),
+                  MongolText(
+                    'ᠦᢉᠡ: ${data.data.authorScript}',
+                    style: const TextStyle(
+                      fontFamily: 'MongolianScript',
+                      fontSize: 21,
+                    ),
+                    textAlign: MongolTextAlign.center,
+                  ),
+                  w12(),
+                  MongolText(
+                    'ᠠᠶ᠎ᠠ: ${data.data.authorScript}',
                     style: const TextStyle(
                       fontFamily: 'MongolianScript',
                       fontSize: 21,
