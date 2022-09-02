@@ -24,6 +24,7 @@ SongDetailResponseData _$SongDetailResponseDataFromJson(
     SongDetailResponseData(
       id: json['id'] as int? ?? 0,
       name: json['name'] as String? ?? '- Not set -',
+      nameNew: json['name_new'] as String? ?? '- Not set -',
       viewCount: json['view_count'] as int? ?? 0,
       lyrics: json['lyrics'] as String?,
       singers: (json['singers'] as List<dynamic>?)
@@ -50,6 +51,7 @@ Map<String, dynamic> _$SongDetailResponseDataToJson(
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
+      'name_new': instance.nameNew,
       'view_count': instance.viewCount,
       'lyrics': instance.lyrics,
       'singers': instance.singers,

@@ -80,12 +80,14 @@ Map<String, dynamic> _$HomeLoginToJson(HomeLogin instance) => <String, dynamic>{
 HomeMenuItem _$HomeMenuItemFromJson(Map<String, dynamic> json) => HomeMenuItem(
       hash: json['hash'] as String? ?? _defaultBlurHash,
       image: json['image'] as String? ?? _defaultImgUrl,
+      imageNew: json['image_new'] as String? ?? _defaultImgUrl,
     );
 
 Map<String, dynamic> _$HomeMenuItemToJson(HomeMenuItem instance) =>
     <String, dynamic>{
       'hash': instance.hash,
       'image': instance.image,
+      'image_new': instance.imageNew,
     };
 
 HomeMenu _$HomeMenuFromJson(Map<String, dynamic> json) => HomeMenu(
@@ -127,6 +129,7 @@ Map<String, dynamic> _$HomeSliderToJson(HomeSlider instance) =>
 
 HomeSinger _$HomeSingerFromJson(Map<String, dynamic> json) => HomeSinger(
       id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '',
       nameScript: json['name_script'] as String? ?? '',
       smallImageUrl: json['small_img_url'] as String? ?? _defaultImgUrl,
       smallImageBlurHash:
@@ -141,6 +144,7 @@ Map<String, dynamic> _$HomeSingerToJson(HomeSinger instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name_script': instance.nameScript,
+      'name': instance.name,
       'small_img_url': instance.smallImageUrl,
       'small_img_blur_hash': instance.smallImageBlurHash,
       'big_img_url': instance.bigImageUrl,
@@ -166,6 +170,7 @@ Map<String, dynamic> _$HomeSongsToJson(HomeSongs instance) => <String, dynamic>{
 
 HomeSong _$HomeSongFromJson(Map<String, dynamic> json) => HomeSong(
       id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '',
       nameScript: json['name_script'] as String? ?? '',
       singers: (json['singers'] as List<dynamic>?)
               ?.map((e) => HomeSinger.fromJson(e as Map<String, dynamic>))
@@ -177,6 +182,7 @@ HomeSong _$HomeSongFromJson(Map<String, dynamic> json) => HomeSong(
 
 Map<String, dynamic> _$HomeSongToJson(HomeSong instance) => <String, dynamic>{
       'id': instance.id,
+      'name': instance.name,
       'name_script': instance.nameScript,
       'singers': instance.singers,
       'view_count': instance.viewCount,

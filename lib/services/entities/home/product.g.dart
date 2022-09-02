@@ -26,6 +26,7 @@ ProductListResponseData _$ProductListResponseDataFromJson(
     ProductListResponseData(
       id: json['id'] as int? ?? 0,
       name: json['name'] as String? ?? '',
+      nameNew: json['name_new'] as String? ?? '',
       url: json['url'] as String? ?? _defaultImgUrl,
       hash: json['hash'] as String? ?? _defaultBlurHash,
       content: (json['content'] as List<dynamic>?)
@@ -39,6 +40,7 @@ Map<String, dynamic> _$ProductListResponseDataToJson(
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
+      'name_new': instance.nameNew,
       'url': instance.url,
       'hash': instance.hash,
       'content': instance.content,

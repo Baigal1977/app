@@ -26,6 +26,7 @@ SingerDetailResponseData _$SingerDetailResponseDataFromJson(
     SingerDetailResponseData(
       id: json['id'] as int? ?? 0,
       name: json['name'] as String? ?? '- Not set -',
+      nameNew: json['name_new'] as String? ?? '- Not set -',
       images: json['images'] == null
           ? _defaultImagesData
           : SingerDetailResponseDataImages.fromJson(
@@ -49,6 +50,7 @@ Map<String, dynamic> _$SingerDetailResponseDataToJson(
       'images': instance.images,
       'blur_hash': instance.blurHash,
       'name': instance.name,
+      'name_new': instance.nameNew,
       'songs_count': instance.songsCount,
       'songs': instance.songs,
     };
@@ -85,6 +87,7 @@ SingerDetailResponseDataSongs _$SingerDetailResponseDataSongsFromJson(
         Map<String, dynamic> json) =>
     SingerDetailResponseDataSongs(
       id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '- Not set -',
       nameScript: json['name_script'] as String? ?? '- Not set -',
       viewCount: json['view_count'] as int? ?? 0,
     );
@@ -93,6 +96,7 @@ Map<String, dynamic> _$SingerDetailResponseDataSongsToJson(
         SingerDetailResponseDataSongs instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'name': instance.name,
       'name_script': instance.nameScript,
       'view_count': instance.viewCount,
     };

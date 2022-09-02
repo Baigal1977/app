@@ -32,6 +32,7 @@ SingerListResponseData _$SingerListResponseDataFromJson(
         Map<String, dynamic> json) =>
     SingerListResponseData(
       id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '- Not set -',
       nameScript: json['name_script'] as String? ?? '- Not set -',
       smallImgUrl: json['small_img_url'] as String? ?? _defaultImgUrl,
       smallImgBlurHash:
@@ -45,6 +46,7 @@ Map<String, dynamic> _$SingerListResponseDataToJson(
         SingerListResponseData instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'name': instance.name,
       'name_script': instance.nameScript,
       'small_img_url': instance.smallImgUrl,
       'small_img_blur_hash': instance.smallImgBlurHash,

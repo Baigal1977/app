@@ -32,6 +32,7 @@ SongListResponseData _$SongListResponseDataFromJson(
         Map<String, dynamic> json) =>
     SongListResponseData(
       id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '- Not set -',
       nameScript: json['name_script'] as String? ?? '- Not set -',
       singers: (json['singers'] as List<dynamic>?)
               ?.map((e) => SongListSingerResponseData.fromJson(
@@ -45,6 +46,7 @@ Map<String, dynamic> _$SongListResponseDataToJson(
         SongListResponseData instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'name': instance.name,
       'name_script': instance.nameScript,
       'singers': instance.singers,
       'view_count': instance.viewCount,
@@ -54,6 +56,7 @@ SongListSingerResponseData _$SongListSingerResponseDataFromJson(
         Map<String, dynamic> json) =>
     SongListSingerResponseData(
       id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '- Not set -',
       nameScript: json['name_script'] as String? ?? '- Not set -',
       smallImageUrl: json['small_img_url'] as String? ?? _defaultImgUrl,
       songsCount: json['songs_count'] as int? ?? 0,
@@ -63,6 +66,7 @@ Map<String, dynamic> _$SongListSingerResponseDataToJson(
         SongListSingerResponseData instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'name': instance.name,
       'name_script': instance.nameScript,
       'small_img_url': instance.smallImageUrl,
       'songs_count': instance.songsCount,

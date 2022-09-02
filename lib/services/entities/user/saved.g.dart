@@ -26,6 +26,7 @@ SavedSongListResponseData _$SavedSongListResponseDataFromJson(
         Map<String, dynamic> json) =>
     SavedSongListResponseData(
       id: json['id'] as int? ?? 0,
+      name: json['name'] as String? ?? '- Not set -',
       nameScript: json['name_script'] as String? ?? '- Not set -',
       singers: (json['singers'] as List<dynamic>?)
               ?.map((e) => SongListSingerResponseData.fromJson(
@@ -40,6 +41,7 @@ Map<String, dynamic> _$SavedSongListResponseDataToJson(
         SavedSongListResponseData instance) =>
     <String, dynamic>{
       'id': instance.id,
+      'name': instance.name,
       'name_script': instance.nameScript,
       'singers': instance.singers,
       'view_count': instance.viewCount,
