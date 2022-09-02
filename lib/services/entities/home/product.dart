@@ -24,6 +24,7 @@ class ProductListResponse {
 class ProductListResponseData {
   final int id;
   final String name;
+  final String nameNew;
   final String url;
   final String hash;
   final List<Map> content;
@@ -31,6 +32,7 @@ class ProductListResponseData {
   const ProductListResponseData({
     this.id = 0,
     this.name = '',
+    this.nameNew = '',
     this.url = _defaultImgUrl,
     this.hash = _defaultBlurHash,
     this.content = const [],

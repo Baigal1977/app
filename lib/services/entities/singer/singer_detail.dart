@@ -30,12 +30,14 @@ class SingerDetailResponseData {
   final SingerDetailResponseDataImages images;
   final SingerDetailResponseDataBlurHash blurHash;
   final String name;
+  final String nameNew;
   final int songsCount;
   final List<SingerDetailResponseDataSongs> songs;
 
   const SingerDetailResponseData({
     this.id = 0,
     this.name = '- Not set -',
+    this.nameNew = '- Not set -',
     this.images = _defaultImagesData,
     this.blurHash = _defaultBlurHashData,
     this.songs = const [],
@@ -82,11 +84,13 @@ class SingerDetailResponseDataBlurHash {
 @JsonSerializable()
 class SingerDetailResponseDataSongs {
   final int id;
+  final String name;
   final String nameScript;
   final int viewCount;
 
   const SingerDetailResponseDataSongs({
     this.id = 0,
+    this.name = '- Not set -',
     this.nameScript = '- Not set -',
     this.viewCount = 0,
   });

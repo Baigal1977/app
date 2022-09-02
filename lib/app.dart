@@ -59,5 +59,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-

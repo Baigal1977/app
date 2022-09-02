@@ -31,6 +31,7 @@ class SingerListResponse {
 @JsonSerializable()
 class SingerListResponseData {
   int id;
+  String name;
   String nameScript;
   String smallImgUrl;
   String smallImgBlurHash;
@@ -40,6 +41,7 @@ class SingerListResponseData {
 
   SingerListResponseData({
     this.id = 0,
+    this.name = '- Not set -',
     this.nameScript = '- Not set -',
     this.smallImgUrl = _defaultImgUrl,
     this.smallImgBlurHash = _defaultBlurHash,
