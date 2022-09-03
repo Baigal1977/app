@@ -10,9 +10,11 @@ class _Model extends ChangeNotifier {
   final List<String> images;
   late Timer timer;
   int index = 0;
+  int oldIndex = 0;
 
   _Model(this.images) {
     timer = Timer.periodic(10.seconds, (timer) {
+      oldIndex = index;
       index = (index + 1) % total;
       notifyListeners();
     });
@@ -24,6 +26,10 @@ class _Model extends ChangeNotifier {
 
   String get image {
     return images[index % total];
+  }
+
+  String get oldImage {
+    return images[oldIndex % total];
   }
 
   @override
@@ -52,9 +58,42 @@ class BackgroundImageSlider extends StatelessWidget {
     );
   }
 
+  // TODO:
   Widget _renderPageView(BuildContext context) {
     final index = context.select((_Model v) => v.index);
     final image = context.select((_Model v) => v.image);
+    final images = context.select((_Model v) => v.images);
+    return Stack(
+      children: images
+          .asMap()
+          .entries
+          .map((e) => Positioned.fill(
+                child: AnimatedOpacity(
+                  opacity: e.key == index ? 1.0 : 0.0,
+                  duration: e.key == index ? 1.seconds : 3.seconds,
+                  child: ColorFiltered(
+                    colorFilter: ColorFilter.mode(
+                      Colors.black.withOpacity(0.4),
+                      BlendMode.darken,
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        image: DecorationImage(
+                          image: CachedNetworkImageProvider(image),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                        child: CachedNetworkImage(imageUrl: image),
+                      ),
+                    ),
+                  ),
+                ),
+              ))
+          .toList(),
+    );
+
     return Stack(
       key: ValueKey(index),
       children: [
@@ -67,13 +106,31 @@ class BackgroundImageSlider extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 image: DecorationImage(
-                  image: CachedNetworkImageProvider(image),
+                  //image: CachedNetworkImageProvider(image),
+                  image: NetworkImage(
+                    image,
+                  ),
                   fit: BoxFit.cover,
                 ),
               ),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-                child: CachedNetworkImage(imageUrl: image),
+                // child: CachedNetworkImage(
+                //   imageUrl: image,
+                //   placeholder: (context, url) {
+                //     return Image.network(oldImage);
+                //   },
+                // ),
+                // child: FadeInImage.memoryNetwork(
+                //   placeholder: placeholder,
+                //   image: image,
+                // ),
+                child: Image.network(
+                  image,
+                  // loadingBuilder: (context, widget, chunk) {
+                  //   return Image.network(oldImage);
+                  // },
+                ),
               ),
             ),
           ),

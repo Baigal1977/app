@@ -652,7 +652,7 @@ class _KaraokePageState extends State<KaraokePage> {
                   ),
                   w12(),
                   MongolText(
-                    'ᠠᠶ᠎ᠠ: ${data.data.authorScript}',
+                    'ᠠᠶ᠎ᠠ: ${data.data.composerScript}',
                     style: const TextStyle(
                       fontFamily: 'MongolianScript',
                       fontSize: 21,
