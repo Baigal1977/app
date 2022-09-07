@@ -209,7 +209,13 @@ class _Model extends ChangeNotifier {
         checkPayment();
       }
 
-      if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
+      // if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
+      //   isPlayPosted = true;
+      //   final api = service<ApiService>();
+      //   api.playSong(id);
+      // }
+
+      if (!isPlayPosted && event > 40.seconds) {
         isPlayPosted = true;
         final api = service<ApiService>();
         api.playSong(id);
