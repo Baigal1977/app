@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
@@ -9,25 +10,17 @@ class _Model extends ChangeNotifier {
   final List<String> images;
   late Timer timer;
   int index = 0;
-
-  Uint8List? image1, image2;
-
-  CrossFadeState crossState = CrossFadeState.showFirst;
+  int bgIndex = 0;
 
   _Model(this.images) {
-    loadImage1(0);
-    // loadImage2(1);
-    // index = 1;
-
     timer = Timer.periodic(10.seconds, (timer) {
       index = (index + 1) % total;
-      loadImage1(index);
+      notifyListeners();
 
-      // if (index % 2 == 0) {
-      //   loadImage1(index);
-      // } else {
-      //   loadImage2(index);
-      // }
+      Future.delayed(3.seconds, () {
+        bgIndex = (bgIndex + 1) % total;
+        notifyListeners();
+      });
     });
   }
 
@@ -35,26 +28,14 @@ class _Model extends ChangeNotifier {
     return images.length;
   }
 
+  String get image => images[index];
+
+  String get bgImage => images[bgIndex];
+
   @override
   void dispose() {
     timer.cancel();
     super.dispose();
-  }
-
-  void loadImage1(int index) {
-    http.readBytes(Uri.parse(images[index])).then((value) {
-      image1 = value;
-      crossState = CrossFadeState.showFirst;
-      notifyListeners();
-    });
-  }
-
-  void loadImage2(int index) {
-    http.readBytes(Uri.parse(images[index])).then((value) {
-      image2 = value;
-      crossState = CrossFadeState.showSecond;
-      notifyListeners();
-    });
   }
 }
 
@@ -75,29 +56,33 @@ class BackgroundImageSlider extends StatelessWidget {
   }
 
   Widget _renderStack(BuildContext context) {
-    final index = context.select((_Model v) => v.index);
-    final image = context.select((_Model v) => v.image1);
+    final index = context.select((_Model v) => v.bgIndex);
+    final image = context.select((_Model v) => v.bgImage);
     return Stack(
       children: [
-        if (image != null)
-          Positioned.fill(
-            child: AnimatedSwitcher(
-              duration: 3.seconds,
-              child: Container(
-                key: ValueKey(index),
-                decoration: BoxDecoration(image: DecorationImage(image: MemoryImage(image), fit: BoxFit.cover)),
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: 3.seconds,
+            child: Container(
+              key: ValueKey(index),
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: CachedNetworkImageProvider(image),
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           ),
+        ),
         Positioned.fill(
           child: AnimatedSwitcher(
-            duration: 1.seconds,
+            duration: 3.seconds,
             child: _renderPageView(context),
           ),
         ),
         Positioned.fill(
           child: Container(
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withOpacity(0.5),
           ),
         ),
       ],
@@ -106,12 +91,13 @@ class BackgroundImageSlider extends StatelessWidget {
 
   Widget _renderPageView(BuildContext context) {
     final index = context.select((_Model v) => v.index);
-    final image1 = context.select((_Model v) => v.image1);
-    if (image1 == null) return Container();
+    final image = context.select((_Model v) => v.image);
     return Container(
       key: ValueKey(index),
-      alignment: Alignment.center,
-      child: Image.memory(image1, fit: BoxFit.cover),
+      child: CachedNetworkImage(
+        imageUrl: image,
+        fit: BoxFit.cover,
+      ),
     );
   }
 }
