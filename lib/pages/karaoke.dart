@@ -648,23 +648,25 @@ class _KaraokePageState extends State<KaraokePage> {
                     textAlign: MongolTextAlign.center,
                   ),
                   w12(),
-                  MongolText(
-                    'ᠦᢉᠡ: ${data.data.authorScript}',
-                    style: const TextStyle(
-                      fontFamily: 'MongolianScript',
-                      fontSize: 21,
+                  if (data.data.authorScript.isNotEmpty)
+                    MongolText(
+                      'ᠦᢉᠡ: ${data.data.authorScript}',
+                      style: const TextStyle(
+                        fontFamily: 'MongolianScript',
+                        fontSize: 21,
+                      ),
+                      textAlign: MongolTextAlign.center,
                     ),
-                    textAlign: MongolTextAlign.center,
-                  ),
-                  w12(),
-                  MongolText(
-                    'ᠠᠶ᠎ᠠ: ${data.data.composerScript}',
-                    style: const TextStyle(
-                      fontFamily: 'MongolianScript',
-                      fontSize: 21,
+                  if (data.data.composerScript.isNotEmpty || data.data.authorScript.isNotEmpty) w12(),
+                  if (data.data.composerScript.isNotEmpty)
+                    MongolText(
+                      'ᠠᠶ᠎ᠠ: ${data.data.composerScript}',
+                      style: const TextStyle(
+                        fontFamily: 'MongolianScript',
+                        fontSize: 21,
+                      ),
+                      textAlign: MongolTextAlign.center,
                     ),
-                    textAlign: MongolTextAlign.center,
-                  ),
                 ],
               ),
       ),

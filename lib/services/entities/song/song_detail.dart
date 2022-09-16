@@ -46,10 +46,10 @@ class SongDetailResponseData {
     this.types = const [],
     this.mp3Url,
     this.xmlUrl,
-    this.authorScript = 'Unknown',
-    this.composerScript = 'Unknown',
-    this.author = 'Unknown',
-    this.composer = 'Unknown',
+    this.authorScript = '',
+    this.composerScript = '',
+    this.author = '',
+    this.composer = '',
     this.style = 'Unknown',
   });
 

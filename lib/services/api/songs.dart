@@ -17,6 +17,7 @@ mixin ApiSongs {
 
   Future<SongDetailResponse> songDetail(int id) {
     return ApiService.get('/songs/$id').then((response) {
+      info(jsonDecode(response.body));
       return SongDetailResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);

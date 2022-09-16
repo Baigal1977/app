@@ -17,7 +17,7 @@ class _Model extends ChangeNotifier {
       index = (index + 1) % total;
       notifyListeners();
 
-      Future.delayed(3.seconds, () {
+      Future.delayed(1.seconds, () {
         bgIndex = (bgIndex + 1) % total;
         notifyListeners();
       });
@@ -76,13 +76,13 @@ class BackgroundImageSlider extends StatelessWidget {
         ),
         Positioned.fill(
           child: AnimatedSwitcher(
-            duration: 3.seconds,
+            duration: 1.seconds,
             child: _renderPageView(context),
           ),
         ),
         Positioned.fill(
           child: Container(
-            color: Colors.black.withOpacity(0.5),
+            color: Colors.black.withOpacity(0.6),
           ),
         ),
       ],

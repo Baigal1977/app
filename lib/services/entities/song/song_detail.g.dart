@@ -39,10 +39,10 @@ SongDetailResponseData _$SongDetailResponseDataFromJson(
           const [],
       mp3Url: json['mp3_url'] as String?,
       xmlUrl: json['xml_url'] as String?,
-      authorScript: json['author_script'] as String? ?? 'Unknown',
-      composerScript: json['composer_script'] as String? ?? 'Unknown',
-      author: json['author'] as String? ?? 'Unknown',
-      composer: json['composer'] as String? ?? 'Unknown',
+      authorScript: json['author_script'] as String? ?? '',
+      composerScript: json['composer_script'] as String? ?? '',
+      author: json['author'] as String? ?? '',
+      composer: json['composer'] as String? ?? '',
       style: json['style'] as String? ?? 'Unknown',
     );
 
