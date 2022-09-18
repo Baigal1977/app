@@ -60,24 +60,30 @@ class BackgroundImageSlider extends StatelessWidget {
     final image = context.select((_Model v) => v.bgImage);
     return Stack(
       children: [
-        Positioned.fill(
-          child: AnimatedSwitcher(
-            duration: 3.seconds,
-            child: Container(
-              key: ValueKey(index),
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: CachedNetworkImageProvider(image),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ),
-        ),
+        // Positioned.fill(
+        //   child: AnimatedSwitcher(
+        //     duration: 3.seconds,
+        //     child: Container(
+        //       key: ValueKey(index),
+        //       decoration: BoxDecoration(
+        //         image: DecorationImage(
+        //           image: CachedNetworkImageProvider(image),
+        //           fit: BoxFit.cover,
+        //         ),
+        //       ),
+        //     ),
+        //   ),
+        // ),
+        // Positioned.fill(
+        //   child: AnimatedSwitcher(
+        //     duration: 1.seconds,
+        //     child: _renderPageView(context),
+        //   ),
+        // ),
         Positioned.fill(
           child: AnimatedSwitcher(
             duration: 1.seconds,
-            child: _renderPageView(context),
+            child: _renderPageViewNew(context),
           ),
         ),
         Positioned.fill(
@@ -93,6 +99,20 @@ class BackgroundImageSlider extends StatelessWidget {
     final index = context.select((_Model v) => v.index);
     final image = context.select((_Model v) => v.image);
     return Container(
+      key: ValueKey(index),
+      child: CachedNetworkImage(
+        imageUrl: image,
+        fit: BoxFit.cover,
+      ),
+    );
+  }
+
+  Widget _renderPageViewNew(BuildContext context) {
+    final index = context.select((_Model v) => v.index);
+    final image = context.select((_Model v) => v.image);
+    return SizedBox(
+      width: MediaQuery.of(context).size.width,
+      height: MediaQuery.of(context).size.height,
       key: ValueKey(index),
       child: CachedNetworkImage(
         imageUrl: image,
