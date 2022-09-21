@@ -40,7 +40,7 @@ dependencies:
   flutter_launcher_icons: ^0.9.2
   flutter_html: ^3.0.0-alpha.3
   audio_service: ^0.18.5
-  wakelock: ^0.6.1+2
+  wakelock: ^0.6.2
   cached_network_image: ^3.2.1
   custom_floating_action_button: ^0.0.3
   just_debounce_it: ^4.1.0
