@@ -171,7 +171,7 @@ class PaymentPage extends StatelessWidget {
             ),
             h12(),
             Text(
-              e['amount'],
+              '${e['amount']}MNT',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             h12(),
