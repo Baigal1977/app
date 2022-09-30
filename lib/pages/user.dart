@@ -22,6 +22,7 @@ class UserPage extends StatelessWidget with RouteAware {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
       builder: (context, _) => Scaffold(
+        appBar: AppBar(),
         body: Consumer<AppModel>(
           builder: (context, model, _) => AnimatedSwitcher(
             duration: 300.milliseconds,

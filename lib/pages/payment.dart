@@ -10,6 +10,7 @@ import 'package:gerkaraoke/views/loading.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart' as intl;
 
 class _Model extends ChangeNotifier {
   bool loading = true;
@@ -62,6 +63,7 @@ class PaymentPage extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
       builder: (context, _) => Scaffold(
+        appBar: AppBar(),
         body: _renderBody(context),
       ),
     );
@@ -149,6 +151,7 @@ class PaymentPage extends StatelessWidget {
 
   Widget _renderPlan(BuildContext context, Map<String, dynamic> e, int idx) {
     final currentIdx = context.select((_Model v) => v.currentIdx);
+    final amount = double.parse(e['amount']);
     return GestureDetector(
       onTap: () {
         final model = context.read<_Model>();
@@ -171,8 +174,9 @@ class PaymentPage extends StatelessWidget {
             ),
             h12(),
             Text(
-              '${e['amount']}MNT',
+              '${intl.NumberFormat.decimalPattern().format(amount)} ₮(MNT)',
               style: Theme.of(context).textTheme.bodyLarge,
+              textAlign: TextAlign.center,
             ),
             h12(),
             Opacity(
