@@ -76,6 +76,15 @@ class _Model extends ChangeNotifier {
     handler = service<AudioPlayerHandler>();
 
     final api = service<ApiService>();
+    api.me().then((value) {
+      final appModel = context.read<AppModel>();
+      appModel.me = value;
+
+      ApiService.token.then((tokenValue) {
+        appModel.token = tokenValue;
+      });
+    });
+
     api.styles().then((styleResult) async {
       styles = styleResult;
 
@@ -345,10 +354,8 @@ class _Model extends ChangeNotifier {
       return gotoPayment();
     }
 
-    info(DateTime.parse(user['valid_until']));
-
-    if (DateTime.parse(user['valid_until']).isAfter(DateTime.now())) return voidFuture;
-    if (currentPosition.inSeconds <= 30) return voidFuture;
+    final validUntil = DateTime.parse(user['valid_until']);
+    if (validUntil.isAfter(DateTime.now())) return voidFuture;
 
     return gotoPayment();
   }
