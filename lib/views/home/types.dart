@@ -9,6 +9,7 @@ import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/type.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -52,11 +53,63 @@ class HomeTabTypesView extends StatelessWidget {
     final total = context.select((_Model v) => v.items.data.length);
     if (total <= 5) return const EmptyState('Мэдээлэл олдсонгүй');
 
+    final items = context.select((_Model v) => v.items);
+
+    return Container(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          h24(),
+          const Center(
+            child: MongolText(
+              'ᠳᠠᠭᠤ ᠲᠥᠷᠦᠯ',
+              style: TextStyle(
+                color: Color(0xff5c6bef),
+                fontSize: 28,
+                fontFamily: 'MongolianScript',
+                shadows: [
+                  BoxShadow(
+                    color: Color(0x29000000),
+                    offset: Offset(0, 3),
+                    blurRadius: 6,
+                    spreadRadius: 0,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          h24(),
+          Expanded(
+            child: GridView.count(
+              primary: false,
+              padding: const EdgeInsets.all(pagePaddingVal),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              crossAxisCount: 2,
+              childAspectRatio: 1.5,
+              children: <Widget>[
+                _renderItemNew(context, items.data[0]),
+                _renderItemNew(context, items.data[1]),
+                _renderItemNew(context, items.data[2]),
+                _renderItemNew(context, items.data[3]),
+                _renderItemNew(context, items.data[4]),
+                _renderItemNew(context, items.data[5]),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // final total = context.select((_Model v) => v.items.data.length);
+    // if (total <= 5) return const EmptyState('Мэдээлэл олдсонгүй');
+    //
     final h = MediaQuery.of(context).size.width / 2 - pagePaddingVal;
     final maxHeight = MediaQuery.of(context).size.height - (h * 3 + pagePaddingVal * 3) - 80;
     print(maxHeight);
-
-    final items = context.select((_Model v) => v.items);
+    //
+    // final items = context.select((_Model v) => v.items);
     return Align(
       alignment: Alignment.center,
       child: Wrap(
@@ -177,6 +230,52 @@ class HomeTabTypesView extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _renderItemNew(BuildContext context, TypeListResponseData data) {
+    return Container(
+      color: Colors.black,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.network(
+              data.imageUrl,
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.8),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: MongolText(
+                data.name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontFamily: 'MongolianScript',
+                  shadows: [
+                    BoxShadow(
+                      color: Color(0x29000000),
+                      offset: Offset(0, 3),
+                      blurRadius: 6,
+                      spreadRadius: 0,
+                    ),
+                  ],
+                ),
+                textAlign: MongolTextAlign.center,
+              ),
+            ),
+          )
+        ],
       ),
     );
   }

@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:custom_floating_action_button/custom_floating_action_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -15,6 +18,7 @@ import 'package:gerkaraoke/views/home/saved.dart';
 import 'package:gerkaraoke/views/home/singers.dart';
 import 'package:gerkaraoke/views/home/songs.dart';
 import 'package:gerkaraoke/views/home/types.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {}
@@ -62,10 +66,10 @@ class HomePage extends StatelessWidget {
       index: context.select((AppModel v) => v.tabIdx),
       children: const [
         HomeTabSectionView(),
-        HomeTabTypesView(),
         HomeTabSongsView(),
         HomeTabSingersView(),
         HomeTabSavedView(),
+        HomeTabTypesView(),
       ],
     );
   }
@@ -77,11 +81,11 @@ class HomePage extends StatelessWidget {
       showUnselectedLabels: false,
       currentIndex: context.select((AppModel v) => v.tabIdx),
       items: const [
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.home, solid: true), label: 'a'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: true), label: 'b'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicNote, solid: true), label: 'c'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: true), label: 'b'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: true), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.home, solid: false), label: 'a'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicNote, solid: false), label: 'c'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: false), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: false), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: false), label: 'b'),
       ],
       onTap: (e) => context.read<AppModel>().changeTab(e),
     );
@@ -158,7 +162,25 @@ class HomePage extends StatelessWidget {
               ),
           ],
         ),
-        body: _renderBody(context),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: Transform.scale(
+                scale: 1.2,
+                child: Image.asset('assets/img/home_background.png'),
+              ),
+            ),
+            Positioned.fill(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
+                child: Container(
+                  color: Colors.black.withOpacity(0.1),
+                ),
+              ),
+            ),
+            Positioned.fill(child: _renderBody(context)),
+          ],
+        ),
         bottomNavigationBar: _renderBottomBar(context),
         //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
       ),

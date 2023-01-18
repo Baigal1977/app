@@ -21,6 +21,8 @@ class AppModel extends ChangeNotifier {
 
   SavedSongListResponse? savedItems;
 
+  bool _isLight = true;
+
   static const tabHome = 0;
   static const tabTypes = 1;
   static const tabSongs = 2;
@@ -33,6 +35,13 @@ class AppModel extends ChangeNotifier {
   String? get token => _token;
 
   Map? get me => _me;
+
+  bool get isLight => _isLight;
+
+  set isLight(bool e) {
+    _isLight = e;
+    notifyListeners();
+  }
 
   set token(String? e) {
     _token = e;

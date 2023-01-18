@@ -46,6 +46,7 @@ dependencies:
   just_debounce_it: ^4.1.0
   ms_material_color: ^1.0.0
   intl: ^0.17.0
+  flutter_svg: ^1.0.3
 
 dev_dependencies:
   flutter_test:
@@ -156,15 +157,15 @@ flutter:
         - asset: assets/fonts/monbaiti.ttf
 
 flutter_native_splash:
-  color: "#303030"
-  #background_image: "assets/background.png"
-  image: assets/img/logo.png
+  #color: "#303030"
+  background_image: assets/_/splash_light.png
+  #image: assets/img/splash.png
   #branding: assets/img/logo.png
   #branding_mode: bottom
 
-  color_dark: "#303030"
-  #background_image_dark: "assets/dark-background.png"
-  image_dark: assets/img/logo.png
+  #color_dark: "#303030"
+  background_image_dark: assets/_/splash_dark.png
+  #image_dark: assets/img/splash.png
   #branding_dark: assets/dart_dark.png
   android_12:
   # The image parameter sets the splash screen icon image.  If this parameter is not specified,

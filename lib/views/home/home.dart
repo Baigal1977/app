@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/blurhash_image.dart';
+import 'package:gerkaraoke/components/card_image_new.dart';
 import 'package:gerkaraoke/components/cards/image.dart';
 import 'package:gerkaraoke/components/slider.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -57,9 +60,23 @@ class HomeTabSectionView extends StatelessWidget {
             const DividerView(),
             _renderMenu(context),
             const DividerView(),
-            _renderSection1(context),
-            const DividerView(),
-            _renderSection2(context),
+            // _renderSection1(context),
+            // const DividerView(),
+            // _renderSection2(context),
+
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _renderSection1(context)),
+                  w12(),
+                  Expanded(child: _renderSection2(context)),
+                ],
+              ),
+            ),
+
             // const DividerView(),
             // _renderSection3(context),
             h24(),
@@ -71,6 +88,37 @@ class HomeTabSectionView extends StatelessWidget {
 
   Widget _renderSection1(BuildContext context) {
     final items = context.select((_Model v) => v.response.songs.latest);
+    final isLight = context.select((AppModel v) => v.isLight);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ', context),
+        w12(),
+        Expanded(
+          child: Column(
+            children: items
+                .map(
+                  (e) => GestureDetector(
+                    onTap: () => push(context, SongPage(e.id)),
+                    child: CardImageViewNew(e),
+                    // child: CardImageView(
+                    //   width: MediaQuery.of(context).size.width / 3,
+                    //   name: e.nameScript,
+                    //   singerName: e.singers.first.nameScript,
+                    //   imageUrl: e.singers.first.smallImageUrl,
+                    //   hash: e.singers.first.smallImageBlurHash,
+                    //   count: e.playCount,
+                    // ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ],
+    );
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
@@ -78,7 +126,8 @@ class HomeTabSectionView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ ᠎ᠨᠤᠭᠤᠳ', context),
+          //_renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ ᠎ᠨᠤᠭᠤᠳ', context),
+          _renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ', context),
           w24(),
           ...items
               .map((e) => GestureDetector(
@@ -100,6 +149,34 @@ class HomeTabSectionView extends StatelessWidget {
 
   Widget _renderSection2(BuildContext context) {
     final items = context.select((_Model v) => v.response.songs.popular);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _renderHeader('ᠶᠡᢈᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
+        w12(),
+        Expanded(
+          child: Column(
+            children: items
+                .map((e) => GestureDetector(
+                      onTap: () => push(context, SongPage(e.id)),
+                      child: CardImageViewNew(e),
+                      // child: CardImageView(
+                      //   width: MediaQuery.of(context).size.width / 3,
+                      //   name: e.nameScript,
+                      //   singerName: e.singers.first.nameScript,
+                      //   imageUrl: e.singers.first.smallImageUrl,
+                      //   hash: e.singers.first.smallImageBlurHash,
+                      //   count: e.playCount,
+                      // ),
+                    ))
+                .toList(),
+          ),
+        ),
+      ],
+    );
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
@@ -155,6 +232,50 @@ class HomeTabSectionView extends StatelessWidget {
   }
 
   Widget _renderHeader(String label, BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: const Color(0xff5c6bef),
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+        Transform.translate(
+          offset: const Offset(0, -10),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 3.0, sigmaY: 3.0),
+              child: Container(
+                width: 25.0,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.15),
+                ),
+                child: Center(
+                  child: MongolText(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: 'MongolianScript',
+                      fontSize: 14,
+                      color: Color(0xff272727),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          width: 1,
+          decoration: const BoxDecoration(color: Colors.black),
+        ),
+      ],
+    );
     return MongolText(
       label,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
@@ -174,7 +295,7 @@ class HomeTabSectionView extends StatelessWidget {
         children: [
           Expanded(
             child: AspectRatio(
-              aspectRatio: 1,
+              aspectRatio: 1.3,
               child: BlurHashImageView(
                 hash: response.menus.songs.hash,
                 url: response.menus.songs.image,
@@ -185,14 +306,14 @@ class HomeTabSectionView extends StatelessWidget {
           w12(),
           Expanded(
             child: AspectRatio(
-              aspectRatio: 1,
+              aspectRatio: 1.3,
               child: Column(
                 children: [
                   Row(
                     children: [
                       Expanded(
                         child: AspectRatio(
-                          aspectRatio: 1,
+                          aspectRatio: 1.3,
                           child: BlurHashImageView(
                             hash: response.menus.singers.hash,
                             url: response.menus.singers.image,
@@ -203,7 +324,7 @@ class HomeTabSectionView extends StatelessWidget {
                       w12(),
                       Expanded(
                         child: AspectRatio(
-                          aspectRatio: 1,
+                          aspectRatio: 1.3,
                           child: BlurHashImageView(
                             hash: response.menus.saved.hash,
                             url: response.menus.saved.image,
@@ -213,12 +334,12 @@ class HomeTabSectionView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  h12(),
+                  h6(),
                   Row(
                     children: [
                       Expanded(
                         child: AspectRatio(
-                          aspectRatio: 1,
+                          aspectRatio: 1.3,
                           child: BlurHashImageView(
                             hash: response.menus.types.hash,
                             url: response.menus.types.image,
@@ -229,7 +350,7 @@ class HomeTabSectionView extends StatelessWidget {
                       w12(),
                       Expanded(
                         child: AspectRatio(
-                          aspectRatio: 1,
+                          aspectRatio: 1.3,
                           child: BlurHashImageView(
                             hash: response.menus.products.hash,
                             url: response.menus.products.image,

@@ -7,12 +7,30 @@ class DividerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: 0.1,
+      opacity: 0.2,
       child: _renderBody(context),
     );
   }
 
   Widget _renderBody(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: pagePaddingVal / 1,
+        vertical: 12,
+      ),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Color(0xffd2d2d2),
+            Colors.white,
+            Color(0xffd2d2d2),
+          ],
+        ),
+      ),
+      height: 1,
+    );
     return Padding(
       //padding: pagePadding(context),
       padding: const EdgeInsets.all(pagePaddingVal / 3),
