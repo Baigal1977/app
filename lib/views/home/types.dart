@@ -56,11 +56,13 @@ class HomeTabTypesView extends StatelessWidget {
     final items = context.select((_Model v) => v.items);
 
     return Container(
+      padding: const EdgeInsets.all(pagePaddingVal),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           h24(),
+          const Spacer(),
           const Center(
             child: MongolText(
               'ᠳᠠᠭᠤ ᠲᠥᠷᠦᠯ',
@@ -80,24 +82,11 @@ class HomeTabTypesView extends StatelessWidget {
             ),
           ),
           h24(),
-          Expanded(
-            child: GridView.count(
-              primary: false,
-              padding: const EdgeInsets.all(pagePaddingVal),
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              crossAxisCount: 2,
-              childAspectRatio: 1.5,
-              children: <Widget>[
-                _renderItemNew(context, items.data[0]),
-                _renderItemNew(context, items.data[1]),
-                _renderItemNew(context, items.data[2]),
-                _renderItemNew(context, items.data[3]),
-                _renderItemNew(context, items.data[4]),
-                _renderItemNew(context, items.data[5]),
-              ],
-            ),
-          ),
+          _renderRowNew(context, items, 0),
+          h12(),
+          _renderRowNew(context, items, 2),
+          h12(),
+          _renderRowNew(context, items, 4),
         ],
       ),
     );
@@ -277,6 +266,28 @@ class HomeTabTypesView extends StatelessWidget {
           )
         ],
       ),
+    );
+  }
+
+  Widget _renderRowNew(BuildContext context, TypeListResponse items, int i) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: AspectRatio(
+            aspectRatio: 1.5,
+            child: _renderItemNew(context, items.data[i + 0]),
+          ),
+        ),
+        w12(),
+        Expanded(
+          child: AspectRatio(
+            aspectRatio: 1.5,
+            child: _renderItemNew(context, items.data[i + 1]),
+          ),
+        ),
+      ],
     );
   }
 }
