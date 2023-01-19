@@ -135,6 +135,8 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderScaffold(BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
+
     return WillPopScope(
       onWillPop: () => _onWillPop(context),
       child: Scaffold(
@@ -160,6 +162,15 @@ class HomePage extends StatelessWidget {
                   solid: true,
                 ),
               ),
+
+            IconButton(
+              onPressed: () => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
+              icon: const HeroIcon(
+                HeroIcons.reply,
+                size: 24,
+                solid: true,
+              ),
+            ),
           ],
         ),
         body: Stack(
@@ -174,7 +185,7 @@ class HomePage extends StatelessWidget {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
                 child: Container(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withOpacity(isLight ? 0.1 : 0.8),
                 ),
               ),
             ),

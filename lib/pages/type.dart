@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -65,8 +66,10 @@ class TypePage extends StatelessWidget {
       appBar: AppBar(),
       body: ChangeNotifierProvider(
         create: (_) => _Model(data.id),
-        builder: (context, _) => SafeArea(
-          child: _renderBody(context),
+        builder: (context, _) => BackgroundImage(
+          child: SafeArea(
+            child: _renderBody(context),
+          ),
         ),
       ),
     );

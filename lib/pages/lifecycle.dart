@@ -52,33 +52,43 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
     // }
   }
 
+  ThemeData buildTheme(bool isLight) {
+    return ThemeData(
+      brightness: Brightness.dark,
+      primarySwatch: Colors.deepPurple,
+      primaryColorLight: Colors.indigo,
+      primaryColorDark: Colors.black,
+      scaffoldBackgroundColor: Colors.white,
+      //bgColor,
+      appBarTheme: const AppBarTheme(
+          //backgroundColor: toMaterialColor2(navColor),
+          ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: isLight ? Colors.white : Colors.black,
+        selectedItemColor: const Color(0xff5664e2),
+        unselectedItemColor: isLight ? const Color(0xffd9d9d9) : Colors.grey.shade600,
+      ),
+      textTheme: TextTheme(
+        bodyText2: TextStyle(
+          color: isLight ? const Color(0xff272727) : const Color(0xff272727),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bgColor = toMaterialColor(MyApp.homeResponse?.colors.bg ?? '#333333');
     final navColor = toMaterialColor(MyApp.homeResponse?.colors.nav ?? '#333333');
     final isLight = context.select((AppModel v) => v.isLight);
 
-    final themeData = ThemeData(
-      brightness: Brightness.dark,
-      primarySwatch: Colors.deepPurple,
-      primaryColorLight: Colors.indigo,
-      primaryColorDark: Colors.black,
-      scaffoldBackgroundColor: Colors.white, //bgColor,
-      appBarTheme: AppBarTheme(
-        backgroundColor: toMaterialColor2(navColor),
-      ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: isLight ? Colors.white : Colors.black,
-        selectedItemColor: const Color(0xff5664e2),
-        unselectedItemColor: const Color(0xffd9d9d9),
-      ),
-    );
-
     return MaterialApp(
       navigatorKey: MyApp.navigatorKey,
       title: 'Ger karaoke',
       debugShowCheckedModeBanner: false,
-      theme: themeData,
+      theme: buildTheme(true),
+      darkTheme: buildTheme(false),
+      themeMode: isLight ? ThemeMode.light : ThemeMode.dark,
       home: const HomePage(),
       navigatorObservers: [RouteObserver<PageRoute>()],
     );

@@ -33,9 +33,9 @@ class SongListItemView extends StatelessWidget {
       },
       child: Container(
         padding: const EdgeInsets.all(pagePaddingVal / 2),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey, width: 0.1),
-        ),
+        // decoration: BoxDecoration(
+        //   border: Border.all(color: Colors.grey, width: 0.1),
+        // ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -53,7 +53,7 @@ class SongListItemView extends StatelessWidget {
                     image: CachedNetworkImageProvider(imageUrl),
                     fit: BoxFit.cover,
                   ),
-                  borderRadius: BorderRadius.circular(pagePaddingVal / 2),
+                  borderRadius: BorderRadius.circular(pagePaddingVal),
                 ),
               ),
             ),

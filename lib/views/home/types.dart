@@ -224,48 +224,51 @@ class HomeTabTypesView extends StatelessWidget {
   }
 
   Widget _renderItemNew(BuildContext context, TypeListResponseData data) {
-    return Container(
-      color: Colors.black,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.network(
-              data.imageUrl,
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.8),
+    return GestureDetector(
+      child: Container(
+        color: Colors.black,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.network(
+                data.imageUrl,
+                fit: BoxFit.cover,
               ),
             ),
-          ),
-          Align(
-            alignment: Alignment.center,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: MongolText(
-                data.name,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontFamily: 'MongolianScript',
-                  shadows: [
-                    BoxShadow(
-                      color: Color(0x29000000),
-                      offset: Offset(0, 3),
-                      blurRadius: 6,
-                      spreadRadius: 0,
-                    ),
-                  ],
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.8),
                 ),
-                textAlign: MongolTextAlign.center,
               ),
             ),
-          )
-        ],
+            Align(
+              alignment: Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: MongolText(
+                  data.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontFamily: 'MongolianScript',
+                    shadows: [
+                      BoxShadow(
+                        color: Color(0x29000000),
+                        offset: Offset(0, 3),
+                        blurRadius: 6,
+                        spreadRadius: 0,
+                      ),
+                    ],
+                  ),
+                  textAlign: MongolTextAlign.center,
+                ),
+              ),
+            )
+          ],
+        ),
       ),
+      onTap: () => push(context, TypePage(data)),
     );
   }
 
