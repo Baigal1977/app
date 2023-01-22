@@ -25,7 +25,7 @@ class BackgroundImage extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
             child: Container(
-              color: Colors.black.withOpacity(isLight ? 0.1 : 0.8),
+              color: Colors.black.withOpacity(0.0), //isLight ? 0.1 : 0.1
             ),
           ),
         ),

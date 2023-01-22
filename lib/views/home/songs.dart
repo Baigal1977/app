@@ -4,6 +4,7 @@ import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
@@ -116,7 +117,7 @@ class HomeTabSongsView extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: constraints.maxHeight / 2,
-              mainAxisExtent: constraints.maxWidth / 5,
+              mainAxisExtent: constraints.maxWidth / 4,
               childAspectRatio: 1,
             ),
             itemCount: total,
@@ -136,22 +137,30 @@ class HomeTabSongsView extends StatelessWidget {
   }
 
   Widget _renderSearch(BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
+
     return RotatedBox(
       quarterTurns: 1,
       child: TextField(
         autofocus: false,
         onChanged: (e) => _v(context).setSearchValue(e),
-        decoration: const InputDecoration(
-          contentPadding: EdgeInsets.symmetric(horizontal: pagePaddingVal),
-          prefixIcon: Icon(Icons.search, color: Colors.grey),
+        decoration: InputDecoration(
+          contentPadding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+          prefixIcon: Icon(
+            Icons.search,
+            color: isLight ? Colors.black : Colors.white,
+            size: 24,
+          ),
           hintText: 'ᠳᠠᠭᠤ ᠬᠠᠶᠢᠬᠤ',
-          hintStyle: TextStyle(fontFamily: 'MongolianScript', color: Colors.grey),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+          hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
+          focusedBorder: const OutlineInputBorder(
+            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderSide: BorderSide.none,
             borderRadius: BorderRadius.zero,
           ),
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+          enabledBorder: const OutlineInputBorder(
+            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderSide: BorderSide.none,
             borderRadius: BorderRadius.zero,
           ),
         ),

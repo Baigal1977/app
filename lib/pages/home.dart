@@ -4,6 +4,7 @@ import 'package:custom_floating_action_button/custom_floating_action_button.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
@@ -173,25 +174,7 @@ class HomePage extends StatelessWidget {
             ),
           ],
         ),
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: Transform.scale(
-                scale: 1.2,
-                child: Image.asset('assets/img/home_background.png'),
-              ),
-            ),
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 22.0, sigmaY: 22.0),
-                child: Container(
-                  color: Colors.black.withOpacity(isLight ? 0.1 : 0.8),
-                ),
-              ),
-            ),
-            Positioned.fill(child: _renderBody(context)),
-          ],
-        ),
+        body: BackgroundImage(child: _renderBody(context)),
         bottomNavigationBar: _renderBottomBar(context),
         //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
       ),

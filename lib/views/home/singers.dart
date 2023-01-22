@@ -4,6 +4,7 @@ import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/singer.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/singer/singer.dart';
@@ -125,22 +126,30 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderSearch(BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
+
     return RotatedBox(
       quarterTurns: 1,
       child: TextField(
         autofocus: false,
         onChanged: (e) => _v(context).setSearchValue(e),
-        decoration: const InputDecoration(
-          contentPadding: EdgeInsets.symmetric(horizontal: pagePaddingVal),
-          prefixIcon: Icon(Icons.search, color: Colors.grey),
+        decoration: InputDecoration(
+          contentPadding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+          prefixIcon: Icon(
+            Icons.search,
+            color: isLight ? Colors.black : Colors.white,
+            size: 24,
+          ),
           hintText: 'ᠳᠠᠭᠤᠴᠢᠨ ᠬᠠᠶᠢᠬᠤ',
-          hintStyle: TextStyle(fontFamily: 'MongolianScript', color: Colors.grey),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+          hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
+          focusedBorder: const OutlineInputBorder(
+            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderSide: BorderSide.none,
             borderRadius: BorderRadius.zero,
           ),
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.grey, width: 0.5),
+          enabledBorder: const OutlineInputBorder(
+            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
+            borderSide: BorderSide.none,
             borderRadius: BorderRadius.zero,
           ),
         ),
@@ -157,12 +166,12 @@ class HomeTabSingersView extends StatelessWidget {
       },
       child: Container(
         padding: const EdgeInsets.all(pagePaddingVal),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade300, width: 0.1),
-        ),
+        decoration: const BoxDecoration(
+            //border: Border.all(color: Colors.grey.shade300, width: 0.1),
+            ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             AspectRatio(
               aspectRatio: 3 / 5,
@@ -170,12 +179,16 @@ class HomeTabSingersView extends StatelessWidget {
                 hash: data.bigImgBlurHash,
                 url: data.bigImgUrl,
                 boxFit: BoxFit.contain,
+                borderRadius: pagePaddingVal,
               ),
             ),
             w6(),
             MongolText(
               data.nameScript,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontFamily: 'MongolianScript',
+                    fontSize: 16,
+                  ),
               overflow: TextOverflow.fade,
             ),
           ],

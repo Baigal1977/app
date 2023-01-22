@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -46,7 +48,9 @@ class SingerPage extends StatelessWidget {
       appBar: AppBar(),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
-        builder: (context, _) => _renderBody(context),
+        builder: (context, _) => BackgroundImage(
+          child: _renderBody(context),
+        ),
       ),
     );
   }
@@ -69,7 +73,7 @@ class SingerPage extends StatelessWidget {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+                borderRadius: BorderRadius.circular(pagePaddingVal / 2),
                 image: DecorationImage(
                   image: CachedNetworkImageProvider(singerData.data.images.small),
                   fit: BoxFit.cover,
@@ -145,19 +149,21 @@ class SingerPage extends StatelessWidget {
   Widget _renderNavigation(BuildContext context) {
     final index = context.select((_Model v) => v.selectedIndex);
     return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(width: 1, color: Colors.grey.withOpacity(0.2))),
+      ),
       child: Row(
         children: [
           _renderNavItem(context, index == 0, 0, HeroIcons.musicNote),
           _renderNavItem(context, index == 1, 1, HeroIcons.informationCircle),
         ],
       ),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(width: 1, color: Colors.grey.withOpacity(0.2))),
-      ),
     );
   }
 
   Widget _renderNavItem(BuildContext context, bool isActive, int index, HeroIcons iconData) {
+    final isLight = context.select((AppModel v) => v.isLight);
+
     return Expanded(
       child: InkWell(
         onTap: () => context.read<_Model>().selectTab(index),
@@ -170,7 +176,12 @@ class SingerPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                HeroIcon(iconData, solid: true, size: 20),
+                HeroIcon(
+                  iconData,
+                  solid: true,
+                  size: 20,
+                  color: isLight ? const Color(0xff5c6bef) : Colors.white,
+                ),
               ],
             ),
           ),

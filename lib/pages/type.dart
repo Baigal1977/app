@@ -101,7 +101,7 @@ class TypePage extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: constraints.maxHeight / 2,
-              mainAxisExtent: constraints.maxWidth / 5,
+              mainAxisExtent: constraints.maxWidth / 4.5,
               childAspectRatio: 1,
             ),
             itemCount: total,

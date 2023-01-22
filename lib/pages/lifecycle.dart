@@ -58,7 +58,7 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
       primarySwatch: Colors.deepPurple,
       primaryColorLight: Colors.indigo,
       primaryColorDark: Colors.black,
-      scaffoldBackgroundColor: Colors.white,
+      scaffoldBackgroundColor: isLight ? Colors.white : Colors.black,
       //bgColor,
       appBarTheme: const AppBarTheme(
           //backgroundColor: toMaterialColor2(navColor),
@@ -69,8 +69,17 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
         unselectedItemColor: isLight ? const Color(0xffd9d9d9) : Colors.grey.shade600,
       ),
       textTheme: TextTheme(
-        bodyText2: TextStyle(
-          color: isLight ? const Color(0xff272727) : const Color(0xff272727),
+        bodySmall: TextStyle(
+          color: isLight ? const Color(0xff272727) : Colors.white,
+        ),
+        bodyMedium: TextStyle(
+          color: isLight ? const Color(0xff272727) : Colors.white,
+        ),
+        bodyLarge: TextStyle(
+          color: isLight ? const Color(0xff272727) : Colors.white,
+        ),
+        titleSmall: TextStyle(
+          color: isLight ? const Color(0xff272727) : Colors.white,
         ),
       ),
     );

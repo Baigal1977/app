@@ -4,6 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/components/back_button.dart';
+import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
@@ -114,11 +116,17 @@ class SongPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      // appBar: AppBar(
+      //   backgroundColor: Colors.transparent,
+      //   elevation: 0.0,
+      // ),
+      extendBodyBehindAppBar: true,
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
         builder: (context, _) => Consumer<AppModel>(
-          builder: (context, _, child) => _renderBody(context),
+          builder: (context, _, child) => BackgroundImage(
+            child: _renderBody(context),
+          ),
         ),
       ),
     );
@@ -131,8 +139,9 @@ class SongPage extends StatelessWidget {
     final data = context.select((_Model v) => v.data);
     return Column(
       children: [
-        AspectRatio(
-          aspectRatio: 1,
+        SizedBox(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.width + 90,
           child: Stack(
             children: [
               data.data.singers.isNotEmpty
@@ -148,6 +157,11 @@ class SongPage extends StatelessWidget {
                     )
                   : Container(),
               _renderHeader(context, data),
+              Positioned(
+                top: MediaQuery.of(context).padding.top,
+                left: pagePaddingVal,
+                child: const BackButtonArrow(),
+              ),
             ],
           ),
         ),
@@ -269,6 +283,7 @@ class SongPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const SizedBox(height: 90),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,

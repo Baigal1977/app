@@ -232,6 +232,8 @@ class HomeTabSectionView extends StatelessWidget {
   }
 
   Widget _renderHeader(String label, BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
+
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -254,15 +256,15 @@ class HomeTabSectionView extends StatelessWidget {
                 width: 25.0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.15),
+                  color: Colors.black.withOpacity(isLight ? 0.15 : 0.5),
                 ),
                 child: Center(
                   child: MongolText(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'MongolianScript',
                       fontSize: 14,
-                      color: Color(0xff272727),
+                      color: isLight ? const Color(0xff272727) : Colors.white,
                     ),
                   ),
                 ),
