@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new_lyrics_view.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -399,6 +400,7 @@ class _KaraokePageState extends State<KaraokePage> {
 
     return Stack(
       children: [
+        Positioned.fill(child: BackgroundImage(child: Container())),
         _renderBackgroundSlide(context),
         _renderLyrics(context),
         _renderTimer(context),
@@ -513,7 +515,10 @@ class _KaraokePageState extends State<KaraokePage> {
             : () {
                 currentId == widget.id ? _v(context).play() : _v(context).start();
               },
-        child: const Icon(Icons.play_arrow),
+        backgroundColor: const Color(0xff5664e2),
+        child: const Icon(
+          Icons.play_arrow,
+        ),
       ),
     );
   }
@@ -521,6 +526,7 @@ class _KaraokePageState extends State<KaraokePage> {
   Widget _renderPause(BuildContext context) {
     return FloatingActionButton(
       onPressed: () => _v(context).pause(),
+      backgroundColor: const Color(0xff5664e2),
       child: const Icon(Icons.pause),
     );
   }
@@ -529,7 +535,11 @@ class _KaraokePageState extends State<KaraokePage> {
     final playing = context.select((_Model v) => v.playerState.playing);
     return FloatingActionButton.small(
       onPressed: playing ? () => _v(context).replay() : null,
-      child: const Icon(Icons.replay),
+      backgroundColor: Colors.transparent,
+      child: const Icon(
+        Icons.skip_previous_sharp,
+        color: Color(0xffe2e2e2),
+      ),
     );
   }
 
@@ -569,7 +579,11 @@ class _KaraokePageState extends State<KaraokePage> {
         appModel.remove(currentSong);
         replace(context, KaraokePage(nextSong.id, autoPlay: true));
       },
-      child: const Icon(Icons.skip_next),
+      backgroundColor: Colors.transparent,
+      child: const Icon(
+        Icons.skip_next,
+        color: Color(0xffe2e2e2),
+      ),
     );
   }
 
@@ -578,25 +592,59 @@ class _KaraokePageState extends State<KaraokePage> {
     if (totalDuration == null) return Container();
 
     final duration = context.select((_Model v) => v.currentPosition);
+    final offsetX =
+        (MediaQuery.of(context).size.width - pagePaddingVal * 2) * duration.inSeconds / totalDuration.inSeconds;
 
     return Positioned(
-      bottom: MediaQuery.of(context).padding.bottom + 6,
+      bottom: MediaQuery.of(context).padding.bottom + 100,
       left: 0,
       right: 0,
-      child: Opacity(
-        opacity: 0.6,
-        child: Text.rich(
-          TextSpan(children: [
-            TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
-            const TextSpan(text: ':'),
-            TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
-            const TextSpan(text: ' / '),
-            TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
-            const TextSpan(text: ':'),
-            TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
-          ]),
-          textAlign: TextAlign.center,
-        ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+            child: Container(
+              height: 1,
+              color: Colors.white.withOpacity(0.4),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Transform.translate(
+              offset: Offset(pagePaddingVal + offsetX, -6),
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: const Color(0xff5664e2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          h6(),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: pagePaddingVal),
+              child: Opacity(
+                opacity: 0.6,
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
+                    const TextSpan(text: ':'),
+                    TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
+                    const TextSpan(text: ' | '),
+                    TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
+                    const TextSpan(text: ':'),
+                    TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
+                  ]),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          )
+        ],
       ),
     );
   }
