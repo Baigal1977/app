@@ -110,7 +110,6 @@ class HomeTabSingersView extends StatelessWidget {
       controller: _v(context).controller,
       child: LayoutBuilder(
         builder: (context, constraints) => GridView.builder(
-          padding: MediaQuery.of(context).padding,
           controller: _v(context).controller,
           scrollDirection: Axis.horizontal,
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(

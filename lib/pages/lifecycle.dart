@@ -60,9 +60,12 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
       primaryColorDark: Colors.black,
       scaffoldBackgroundColor: isLight ? Colors.white : Colors.black,
       //bgColor,
-      appBarTheme: const AppBarTheme(
-          //backgroundColor: toMaterialColor2(navColor),
-          ),
+      appBarTheme: AppBarTheme(
+        iconTheme: IconThemeData(
+          color: isLight ? const Color(0xff5664e2) : Colors.white,
+        ),
+        //backgroundColor: toMaterialColor2(navColor),
+      ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: isLight ? Colors.white : Colors.black,
         selectedItemColor: const Color(0xff5664e2),

@@ -63,7 +63,7 @@ class CardImageViewNew extends StatelessWidget {
               e.nameScript,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 14,
+                fontSize: 12,
                 fontFamily: 'MongolianScript',
                 overflow: TextOverflow.fade,
               ),

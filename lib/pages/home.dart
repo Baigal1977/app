@@ -7,6 +7,7 @@ import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/pages/test.dart';
 import 'package:gerkaraoke/pages/user.dart';
@@ -141,8 +142,10 @@ class HomePage extends StatelessWidget {
     return WillPopScope(
       onWillPop: () => _onWillPop(context),
       child: Scaffold(
+        extendBodyBehindAppBar: true,
         appBar: AppBar(
-          title: const Text('Ger Karaoke'),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           centerTitle: true,
           leading: _renderLeading(context),
           actions: [
@@ -161,17 +164,20 @@ class HomePage extends StatelessWidget {
                   HeroIcons.userCircle,
                   size: 24,
                   solid: true,
+                  color: Color(0xff5c6bef),
                 ),
               ),
 
-            IconButton(
-              onPressed: () => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
-              icon: const HeroIcon(
-                HeroIcons.reply,
-                size: 24,
-                solid: true,
-              ),
+            Switch(
+              value: !isLight,
+              onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
+              inactiveThumbColor: const Color(0xff5c6bef),
+              inactiveTrackColor: Colors.white,
+              activeColor: const Color(0xff5c6bef),
+              activeTrackColor: const Color(0xff707070),
             ),
+
+            w12(),
           ],
         ),
         body: BackgroundImage(child: _renderBody(context)),

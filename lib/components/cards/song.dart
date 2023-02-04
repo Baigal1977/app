@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/song.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 
 class SongListItemView extends StatelessWidget {
@@ -67,6 +68,11 @@ class SongListItemView extends StatelessWidget {
                       fontSize: 18,
                     ),
               ),
+            ),
+            h12(),
+            const HeroIcon(
+              HeroIcons.play,
+              color: Color(0xff5cc3d5),
             ),
           ],
         ),

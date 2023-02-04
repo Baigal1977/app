@@ -360,10 +360,23 @@ class HomeTabSectionView extends StatelessWidget {
                       Expanded(
                         child: AspectRatio(
                           aspectRatio: 1.3,
-                          child: BlurHashImageView(
-                            hash: response.menus.singers.hash,
-                            url: response.menus.singers.image,
-                            onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSingers),
+                          child: Row(
+                            children: [
+                              const MongolText(
+                                'ᠳᠠᠭᠤᠴᠢᠨ',
+                                style: TextStyle(
+                                  fontFamily: 'MongolianScript',
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Expanded(
+                                child: BlurHashImageView(
+                                  hash: response.menus.singers.hash,
+                                  url: response.menus.singers.image,
+                                  onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSingers),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -371,10 +384,23 @@ class HomeTabSectionView extends StatelessWidget {
                       Expanded(
                         child: AspectRatio(
                           aspectRatio: 1.3,
-                          child: BlurHashImageView(
-                            hash: response.menus.saved.hash,
-                            url: response.menus.saved.image,
-                            onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSaved),
+                          child: Row(
+                            children: [
+                              const MongolText(
+                                'ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠰᠠᠨ',
+                                style: TextStyle(
+                                  fontFamily: 'MongolianScript',
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Expanded(
+                                child: BlurHashImageView(
+                                  hash: response.menus.saved.hash,
+                                  url: response.menus.saved.image,
+                                  onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSaved),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -386,10 +412,23 @@ class HomeTabSectionView extends StatelessWidget {
                       Expanded(
                         child: AspectRatio(
                           aspectRatio: 1.3,
-                          child: BlurHashImageView(
-                            hash: response.menus.types.hash,
-                            url: response.menus.types.image,
-                            onPressed: () => context.read<AppModel>().changeTab(AppModel.tabTypes),
+                          child: Row(
+                            children: [
+                              const MongolText(
+                                'ᠲᠥᠷᠦᠯ',
+                                style: TextStyle(
+                                  fontFamily: 'MongolianScript',
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Expanded(
+                                child: BlurHashImageView(
+                                  hash: response.menus.types.hash,
+                                  url: response.menus.types.image,
+                                  onPressed: () => context.read<AppModel>().changeTab(AppModel.tabTypes),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -397,10 +436,23 @@ class HomeTabSectionView extends StatelessWidget {
                       Expanded(
                         child: AspectRatio(
                           aspectRatio: 1.3,
-                          child: BlurHashImageView(
-                            hash: response.menus.products.hash,
-                            url: response.menus.products.image,
-                            onPressed: () => push(context, const ProductsPage()),
+                          child: Row(
+                            children: [
+                              const MongolText(
+                                'ᠬᠠᠮᠲᠤᠯᠢᠭ',
+                                style: TextStyle(
+                                  fontFamily: 'MongolianScript',
+                                  fontSize: 11,
+                                ),
+                              ),
+                              Expanded(
+                                child: BlurHashImageView(
+                                  hash: response.menus.products.hash,
+                                  url: response.menus.products.image,
+                                  onPressed: () => push(context, const ProductsPage()),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
