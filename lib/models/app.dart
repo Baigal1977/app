@@ -24,10 +24,10 @@ class AppModel extends ChangeNotifier {
   bool _isLight = true;
 
   static const tabHome = 0;
-  static const tabTypes = 1;
-  static const tabSongs = 2;
-  static const tabSingers = 3;
-  static const tabSaved = 4;
+  static const tabSongs = 1;
+  static const tabSingers = 2;
+  static const tabSaved = 3;
+  static const tabTypes = 4;
 
   String? _token;
   Map? _me;
