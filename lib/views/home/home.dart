@@ -49,6 +49,33 @@ class HomeTabSectionView extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
+    return Column(
+      children: [
+        h24(),
+        _renderSlider(context),
+        const DividerView(),
+        _renderMenu(context),
+        const DividerView(),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _renderSection1(context)),
+                w12(),
+                Expanded(child: _renderSection2(context)),
+              ],
+            ),
+          ),
+        ),
+
+        // const DividerView(),
+        // _renderSection3(context),
+      ],
+    );
+
     return Scrollbar(
       child: SingleChildScrollView(
         padding: MediaQuery.of(context).padding,
@@ -97,23 +124,25 @@ class HomeTabSectionView extends StatelessWidget {
         _renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ', context),
         w12(),
         Expanded(
-          child: Column(
-            children: items
-                .map(
-                  (e) => GestureDetector(
-                    onTap: () => push(context, SongPage(e.id)),
-                    child: CardImageViewNew(e),
-                    // child: CardImageView(
-                    //   width: MediaQuery.of(context).size.width / 3,
-                    //   name: e.nameScript,
-                    //   singerName: e.singers.first.nameScript,
-                    //   imageUrl: e.singers.first.smallImageUrl,
-                    //   hash: e.singers.first.smallImageBlurHash,
-                    //   count: e.playCount,
-                    // ),
-                  ),
-                )
-                .toList(),
+          child: SingleChildScrollView(
+            child: Column(
+              children: items
+                  .map(
+                    (e) => GestureDetector(
+                      onTap: () => push(context, SongPage(e.id)),
+                      child: CardImageViewNew(e),
+                      // child: CardImageView(
+                      //   width: MediaQuery.of(context).size.width / 3,
+                      //   name: e.nameScript,
+                      //   singerName: e.singers.first.nameScript,
+                      //   imageUrl: e.singers.first.smallImageUrl,
+                      //   hash: e.singers.first.smallImageBlurHash,
+                      //   count: e.playCount,
+                      // ),
+                    ),
+                  )
+                  .toList(),
+            ),
           ),
         ),
       ],
@@ -157,21 +186,23 @@ class HomeTabSectionView extends StatelessWidget {
         _renderHeader('ᠶᠡᢈᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
         w12(),
         Expanded(
-          child: Column(
-            children: items
-                .map((e) => GestureDetector(
-                      onTap: () => push(context, SongPage(e.id)),
-                      child: CardImageViewNew(e),
-                      // child: CardImageView(
-                      //   width: MediaQuery.of(context).size.width / 3,
-                      //   name: e.nameScript,
-                      //   singerName: e.singers.first.nameScript,
-                      //   imageUrl: e.singers.first.smallImageUrl,
-                      //   hash: e.singers.first.smallImageBlurHash,
-                      //   count: e.playCount,
-                      // ),
-                    ))
-                .toList(),
+          child: SingleChildScrollView(
+            child: Column(
+              children: items
+                  .map((e) => GestureDetector(
+                        onTap: () => push(context, SongPage(e.id)),
+                        child: CardImageViewNew(e),
+                        // child: CardImageView(
+                        //   width: MediaQuery.of(context).size.width / 3,
+                        //   name: e.nameScript,
+                        //   singerName: e.singers.first.nameScript,
+                        //   imageUrl: e.singers.first.smallImageUrl,
+                        //   hash: e.singers.first.smallImageBlurHash,
+                        //   count: e.playCount,
+                        // ),
+                      ))
+                  .toList(),
+            ),
           ),
         ),
       ],
@@ -298,10 +329,23 @@ class HomeTabSectionView extends StatelessWidget {
           Expanded(
             child: AspectRatio(
               aspectRatio: 1.3,
-              child: BlurHashImageView(
-                hash: response.menus.songs.hash,
-                url: response.menus.songs.image,
-                onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSongs),
+              child: Row(
+                children: [
+                  const MongolText(
+                    'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
+                    style: TextStyle(
+                      fontFamily: 'MongolianScript',
+                      fontSize: 18,
+                    ),
+                  ),
+                  Expanded(
+                    child: BlurHashImageView(
+                      hash: response.menus.songs.hash,
+                      url: response.menus.songs.image,
+                      onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSongs),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
