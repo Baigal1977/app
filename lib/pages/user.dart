@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
-import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/auth/login.dart';
@@ -22,11 +22,17 @@ class UserPage extends StatelessWidget with RouteAware {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
       builder: (context, _) => Scaffold(
-        appBar: AppBar(),
+        extendBodyBehindAppBar: true,
+        appBar: const PreferredSize(
+          preferredSize: Size.fromHeight(80.0),
+          child: BackNavBar(),
+        ),
         body: Consumer<AppModel>(
-          builder: (context, model, _) => AnimatedSwitcher(
-            duration: 300.milliseconds,
-            child: _renderBody(context),
+          builder: (context, model, _) => BackgroundImage(
+            child: AnimatedSwitcher(
+              duration: 300.milliseconds,
+              child: _renderBody(context),
+            ),
           ),
         ),
       ),

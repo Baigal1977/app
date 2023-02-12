@@ -116,10 +116,6 @@ class SongPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0.0,
-      // ),
       extendBodyBehindAppBar: true,
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
@@ -171,14 +167,8 @@ class SongPage extends StatelessWidget {
             child: Wrap(
               runSpacing: pagePaddingVal,
               spacing: pagePaddingVal,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                _renderButton(
-                  context,
-                  'ᠲᠣᠭᠯᠠᠭᠤᠯᠬᠤ',
-                  false,
-                  HeroIcons.play,
-                  () => _playSong(context, data),
-                ),
                 _renderButton(
                   context,
                   context.select((_Model v) => v.inQueue) ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ' : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
@@ -191,6 +181,14 @@ class SongPage extends StatelessWidget {
                       _queueSong(context, data);
                     }
                   },
+                ),
+                _renderButton(
+                  context,
+                  'ᠲᠣᠭᠯᠠᠭᠤᠯᠬᠤ',
+                  false,
+                  HeroIcons.play,
+                  () => _playSong(context, data),
+                  isLarge: true,
                 ),
                 _renderButton(
                   context,
@@ -210,7 +208,14 @@ class SongPage extends StatelessWidget {
     return const Loading();
   }
 
-  Widget _renderButton(BuildContext context, String label, bool loading, HeroIcons iconData, Function() onPressed) {
+  Widget _renderButton(
+    BuildContext context,
+    String label,
+    bool loading,
+    HeroIcons iconData,
+    Function() onPressed, {
+    bool isLarge = false,
+  }) {
     final button = TextButton(
       onPressed: loading ? null : onPressed,
       child: Column(
@@ -219,13 +224,18 @@ class SongPage extends StatelessWidget {
           HeroIcon(
             iconData,
             solid: true,
-            color: Theme.of(context).textTheme.titleSmall?.color,
+            //color: Theme.of(context).textTheme.titleSmall?.color,
+            color: const Color(0xff5c6bef),
+            size: isLarge ? 30 : 20,
           ),
           h12(),
           MongolText(
             label,
             overflow: TextOverflow.fade,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontFamily: 'MongolianScript',
+                  fontSize: isLarge ? 22 : 16,
+                ),
           ),
           h12(),
         ],
@@ -295,9 +305,11 @@ class SongPage extends StatelessWidget {
               w24(),
               Container(
                 width: w,
-                height: w * 960 / 680,
+                height: w,
+                //height: w * 960 / 680,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+                  //borderRadius: BorderRadius.circular(pagePaddingVal / 4),
+                  borderRadius: BorderRadius.circular(w / 2),
                   image: data.data.singers.isNotEmpty
                       ? DecorationImage(
                           image: CachedNetworkImageProvider(

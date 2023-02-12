@@ -1,15 +1,13 @@
-import 'dart:ui';
-
 import 'package:custom_floating_action_button/custom_floating_action_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/pages/contact.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
-import 'package:gerkaraoke/pages/test.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -20,7 +18,6 @@ import 'package:gerkaraoke/views/home/saved.dart';
 import 'package:gerkaraoke/views/home/singers.dart';
 import 'package:gerkaraoke/views/home/songs.dart';
 import 'package:gerkaraoke/views/home/types.dart';
-import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {}
@@ -64,15 +61,18 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return IndexedStack(
-      index: context.select((AppModel v) => v.tabIdx),
-      children: const [
-        HomeTabSectionView(),
-        HomeTabSongsView(),
-        HomeTabSingersView(),
-        HomeTabSavedView(),
-        HomeTabTypesView(),
-      ],
+    return Padding(
+      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top * 2),
+      child: IndexedStack(
+        index: context.select((AppModel v) => v.tabIdx),
+        children: const [
+          HomeTabSectionView(),
+          HomeTabSongsView(),
+          HomeTabSingersView(),
+          HomeTabSavedView(),
+          HomeTabTypesView(),
+        ],
+      ),
     );
   }
 
@@ -214,10 +214,9 @@ class HomePage extends StatelessWidget {
       );
     }
 
-    return null;
     return IconButton(
-      onPressed: () => push(context, const QueuePage()),
-      icon: const Icon(Icons.queue_music),
+      onPressed: () => push(context, const ContactPage()),
+      icon: const Icon(Icons.phone),
     );
   }
 }

@@ -30,7 +30,8 @@ class BackgroundImage extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: MediaQuery.of(context).padding.top,
+          //top: MediaQuery.of(context).padding.top,
+          top: 0,
           left: 0,
           right: 0,
           bottom: 0,

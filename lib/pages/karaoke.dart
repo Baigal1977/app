@@ -601,6 +601,29 @@ class _KaraokePageState extends State<KaraokePage> {
       right: 0,
       child: Column(
         children: [
+          Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: pagePaddingVal),
+              child: Opacity(
+                opacity: 1.0,
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
+                    const TextSpan(text: ':'),
+                    TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
+                    const TextSpan(text: ' | '),
+                    TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
+                    const TextSpan(text: ':'),
+                    TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
+                  ]),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
             child: Container(
@@ -622,28 +645,6 @@ class _KaraokePageState extends State<KaraokePage> {
               ),
             ),
           ),
-          h6(),
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: pagePaddingVal),
-              child: Opacity(
-                opacity: 0.6,
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
-                    const TextSpan(text: ':'),
-                    TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
-                    const TextSpan(text: ' | '),
-                    TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
-                    const TextSpan(text: ':'),
-                    TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
-                  ]),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          )
         ],
       ),
     );

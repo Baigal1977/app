@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
+import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:heroicons/heroicons.dart';
@@ -45,7 +46,6 @@ class SingerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
         builder: (context, _) => BackgroundImage(
@@ -58,20 +58,31 @@ class SingerPage extends StatelessWidget {
   Widget _renderHeader(BuildContext context) {
     final singerData = context.select((_Model v) => v.singerData);
     return AspectRatio(
-      aspectRatio: 2 / 1,
+      aspectRatio: 1.2,
       child: Stack(
         children: [
           Positioned.fill(
-            child: ColorFiltered(
-              colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
-              child: BlurHash(hash: singerData.data.blurHash.big),
+            child: Image.network(
+              singerData.data.images.small,
+              fit: BoxFit.cover,
             ),
+          ),
+          Positioned.fill(
+            child: Container(
+              color: const Color(0xff1a1f4a).withOpacity(0.8),
+            ),
+          ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top,
+            left: pagePaddingVal,
+            child: const BackButtonArrow(),
           ),
           Align(
             alignment: Alignment.center,
             child: Container(
-              width: 120,
-              height: 120,
+              margin: const EdgeInsets.only(top: 180 / 3),
+              width: 180,
+              height: 180,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(pagePaddingVal / 2),
                 image: DecorationImage(
@@ -114,16 +125,28 @@ class SingerPage extends StatelessWidget {
           children: [
             Text(
               '${index + 1}',
-              style: Theme.of(context).textTheme.caption?.copyWith(fontFamily: 'MongolianScript'),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             h12(),
             Expanded(
               child: MongolText(
                 data.nameScript,
                 overflow: TextOverflow.fade,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontFamily: 'MongolianScript',
+                      fontSize: 16,
+                    ),
               ),
             ),
+            h12(),
+            const HeroIcon(
+              HeroIcons.play,
+              color: Color(0xff5cc3d5),
+            ),
+            h36(),
           ],
         ),
       ),
@@ -149,41 +172,35 @@ class SingerPage extends StatelessWidget {
   Widget _renderNavigation(BuildContext context) {
     final index = context.select((_Model v) => v.selectedIndex);
     return Container(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(width: 1, color: Colors.grey.withOpacity(0.2))),
+      decoration: const BoxDecoration(
+        color: Color(0xff4152e9),
       ),
       child: Row(
         children: [
           _renderNavItem(context, index == 0, 0, HeroIcons.musicNote),
-          _renderNavItem(context, index == 1, 1, HeroIcons.informationCircle),
+          _renderNavItem(context, index == 1, 1, HeroIcons.bookOpen),
         ],
       ),
     );
   }
 
   Widget _renderNavItem(BuildContext context, bool isActive, int index, HeroIcons iconData) {
-    final isLight = context.select((AppModel v) => v.isLight);
-
     return Expanded(
       child: InkWell(
         onTap: () => context.read<_Model>().selectTab(index),
-        child: Container(
+        child: SizedBox(
           height: 48,
-          color: Colors.grey.withOpacity(isActive ? 0.2 : 0),
-          child: Opacity(
-            opacity: isActive ? 1 : 0.5,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                HeroIcon(
-                  iconData,
-                  solid: true,
-                  size: 20,
-                  color: isLight ? const Color(0xff5c6bef) : Colors.white,
-                ),
-              ],
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              HeroIcon(
+                iconData,
+                solid: false,
+                size: 20,
+                color: isActive ? Colors.white : const Color(0xff9ba5ff),
+              ),
+            ],
           ),
         ),
       ),
@@ -191,6 +208,7 @@ class SingerPage extends StatelessWidget {
   }
 
   Widget _renderInfo(BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
     final data = context.select((_Model v) => v.singerData);
     return Padding(
       padding: pagePadding(context),
@@ -201,14 +219,18 @@ class SingerPage extends StatelessWidget {
           MongolText(
             'ᠨᠡᠷᠡ',
             style: Theme.of(context).textTheme.caption?.copyWith(
+                  color: isLight ? Colors.black : Colors.white,
                   fontFamily: 'MongolianScript',
+                  fontSize: 14,
                 ),
           ),
           w12(),
           MongolText(
             data.data.name,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: isLight ? Colors.black : Colors.white,
                   fontFamily: 'MongolianScript',
+                  fontSize: 18,
                 ),
           ),
         ],

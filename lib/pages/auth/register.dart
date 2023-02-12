@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -90,10 +92,16 @@ class RegisterPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      extendBodyBehindAppBar: true,
+      appBar: const PreferredSize(
+        preferredSize: Size.fromHeight(80.0),
+        child: BackNavBar(),
+      ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(),
-        builder: (context, _) => _renderBody(context),
+        builder: (context, _) => BackgroundImage(
+          child: _renderBody(context),
+        ),
       ),
     );
   }
@@ -107,6 +115,7 @@ class RegisterPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const SizedBox(height: 120),
           TextField(
             onChanged: (e) => _v(context).setName(e),
             decoration: InputDecoration(
@@ -116,6 +125,8 @@ class RegisterPage extends StatelessWidget {
                 color: Colors.grey,
               ),
               errorText: context.select((_Model v) => v.errors['errors']?['name'] != null ? '' : null),
+              border: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
+              enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
           ),
           h24(),
@@ -128,6 +139,8 @@ class RegisterPage extends StatelessWidget {
                 color: Colors.grey,
               ),
               errorText: context.select((_Model v) => v.errors['errors']?['email'] != null ? '' : null),
+              border: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
+              enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
           ),
           h24(),
@@ -141,6 +154,8 @@ class RegisterPage extends StatelessWidget {
                 color: Colors.grey,
               ),
               errorText: context.select((_Model v) => v.errors['errors']?['password'] != null ? '' : null),
+              border: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
+              enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
           ),
           h24(),

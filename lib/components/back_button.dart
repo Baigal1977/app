@@ -4,7 +4,9 @@ import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:heroicons/heroicons.dart';
 
 class BackButtonArrow extends StatelessWidget {
-  const BackButtonArrow({Key? key}) : super(key: key);
+  const BackButtonArrow({Key? key, this.isLight = true}) : super(key: key);
+
+  final bool isLight;
 
   @override
   Widget build(BuildContext context) {
@@ -17,14 +19,15 @@ class BackButtonArrow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const HeroIcon(
+            HeroIcon(
               HeroIcons.arrowLeft,
               size: 12,
+              color: isLight ? Colors.white : Colors.black,
             ),
             w6(),
-            const Text(
+            Text(
               'Back',
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: isLight ? Colors.white : Colors.black),
             ),
           ],
         ),

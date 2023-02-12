@@ -106,21 +106,27 @@ class HomeTabSingersView extends StatelessWidget {
     final data = context.select((_Model v) => v.items.data);
     if (total == 0) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return Scrollbar(
-      controller: _v(context).controller,
-      child: LayoutBuilder(
-        builder: (context, constraints) => GridView.builder(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth / 2;
+        return Scrollbar(
           controller: _v(context).controller,
-          scrollDirection: Axis.horizontal,
-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: constraints.maxHeight / 3,
-            mainAxisExtent: constraints.maxWidth / 1.8,
-            childAspectRatio: 1,
+          child: LayoutBuilder(
+            builder: (context, constraints) => GridView.builder(
+              padding: EdgeInsets.zero,
+              controller: _v(context).controller,
+              scrollDirection: Axis.vertical,
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: w,
+                //maxCrossAxisExtent: (constraints.maxWidth - 120),
+                //mainAxisExtent: (constraints.maxWidth - 120) / 2,
+              ),
+              itemCount: total,
+              itemBuilder: (context, index) => _renderItem(context, data[index], index),
+            ),
           ),
-          itemCount: total,
-          itemBuilder: (context, index) => _renderItem(context, data[index], index),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -164,16 +170,13 @@ class HomeTabSingersView extends StatelessWidget {
         push(context, SingerPage(data.id));
       },
       child: Container(
-        padding: const EdgeInsets.all(pagePaddingVal),
-        decoration: const BoxDecoration(
-            //border: Border.all(color: Colors.grey.shade300, width: 0.1),
-            ),
+        margin: const EdgeInsets.symmetric(vertical: pagePaddingVal),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             AspectRatio(
-              aspectRatio: 3 / 5,
+              aspectRatio: 97 / 133,
               child: BlurHashImageView(
                 hash: data.bigImgBlurHash,
                 url: data.bigImgUrl,
@@ -189,6 +192,7 @@ class HomeTabSingersView extends StatelessWidget {
                     fontSize: 16,
                   ),
               overflow: TextOverflow.fade,
+              maxLines: 1,
             ),
           ],
         ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:heroicons/heroicons.dart';
@@ -67,10 +69,16 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      extendBodyBehindAppBar: true,
+      appBar: const PreferredSize(
+        preferredSize: Size.fromHeight(80.0),
+        child: BackNavBar(),
+      ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(),
-        builder: (context, _) => _renderBody(context),
+        builder: (context, _) => BackgroundImage(
+          child: _renderBody(context),
+        ),
       ),
     );
   }
@@ -78,6 +86,7 @@ class LoginPage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget _renderBody(BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
     return Padding(
       padding: pagePadding(context),
       child: Column(
@@ -92,6 +101,8 @@ class LoginPage extends StatelessWidget {
                 fontFamily: 'MongolianScript',
                 color: Colors.grey,
               ),
+              border: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
+              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
           ),
           h24(),
@@ -104,6 +115,8 @@ class LoginPage extends StatelessWidget {
                 fontFamily: 'MongolianScript',
                 color: Colors.grey,
               ),
+              border: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
+              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
           ),
           h24(),
