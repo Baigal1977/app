@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
@@ -73,7 +75,7 @@ class SingerPage extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: MediaQuery.of(context).padding.top,
+            top: MediaQuery.of(context).padding.top + (Platform.isAndroid ? pagePaddingVal : 0),
             left: pagePaddingVal,
             child: const BackButtonArrow(),
           ),

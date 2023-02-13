@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -84,13 +86,16 @@ class HomeTabSongsView extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _renderSearch(context),
-        Expanded(child: _renderGrid(context)),
-      ],
+    return Container(
+      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top / 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _renderSearch(context),
+          Expanded(child: _renderGrid(context)),
+        ],
+      ),
     );
   }
 

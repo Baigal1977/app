@@ -154,7 +154,7 @@ class SongPage extends StatelessWidget {
                   : Container(),
               _renderHeader(context, data),
               Positioned(
-                top: MediaQuery.of(context).padding.top,
+                top: MediaQuery.of(context).padding.top + (Platform.isAndroid ? pagePaddingVal : 0),
                 left: pagePaddingVal,
                 child: const BackButtonArrow(),
               ),

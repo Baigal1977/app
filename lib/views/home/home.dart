@@ -303,9 +303,38 @@ class HomeTabSectionView extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          width: 1,
-          decoration: const BoxDecoration(color: Colors.black),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 2,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: const Color(0xff5c6bef),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                width: 2,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xff5c6bef),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Container(
+                width: 2,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: const Color(0xff5c6bef),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
