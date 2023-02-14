@@ -216,7 +216,7 @@ class HomePage extends StatelessWidget {
 
     return IconButton(
       onPressed: () => push(context, const ContactPage()),
-      icon: const Icon(Icons.phone),
+      icon: const Icon(Icons.menu),
     );
   }
 }

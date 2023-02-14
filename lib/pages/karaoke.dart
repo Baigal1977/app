@@ -427,11 +427,18 @@ class _KaraokePageState extends State<KaraokePage> {
               final model = context.read<AppModel>();
               model.changeTab(0);
             },
-            child: const HeroIcon(HeroIcons.home, solid: true),
+            child: const HeroIcon(
+              HeroIcons.home,
+              solid: true,
+              color: Color(0xff5664e2),
+            ),
           ),
           FloatingActionButton.small(
             onPressed: () => push(context, const QueuePage()),
-            child: const Icon(Icons.queue_music),
+            child: const Icon(
+              Icons.queue_music,
+              color: Color(0xff5664e2),
+            ),
           ),
         ],
       ),

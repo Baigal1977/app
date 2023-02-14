@@ -4,6 +4,7 @@ import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ContactPage extends StatelessWidget {
   const ContactPage({Key? key}) : super(key: key);
@@ -39,41 +40,78 @@ class ContactPage extends StatelessWidget {
                   h24(),
                   Row(
                     children: [
+                      w24(),
                       const Expanded(flex: 2, child: Text('Утас:', textAlign: TextAlign.right)),
                       w12(),
-                      const Expanded(flex: 3, child: Text('b')),
+                      Expanded(
+                        flex: 3,
+                        child: Row(
+                          children: [
+                            InkWell(
+                              child: const Text('80080808'),
+                              onTap: () => launchUrl(Uri.parse('tel:80080808')),
+                            ),
+                            w12(),
+                            InkWell(
+                              child: const Text('80509050'),
+                              onTap: () => launchUrl(Uri.parse('tel:80509050')),
+                            ),
+                          ],
+                        ),
+                      ),
+                      w24(),
                     ],
                   ),
                   h12(),
                   Row(
                     children: [
+                      w24(),
                       const Expanded(flex: 2, child: Text('Имейл:', textAlign: TextAlign.right)),
                       w12(),
-                      const Expanded(flex: 3, child: Text('b')),
+                      Expanded(
+                        flex: 3,
+                        child: InkWell(
+                          child: const Text('info@karaoke.mn'),
+                          onTap: () => launchUrl(Uri.parse('email:info@karaoke.mn')),
+                        ),
+                      ),
+                      w24(),
                     ],
                   ),
                   h12(),
                   Row(
                     children: [
+                      w24(),
                       const Expanded(flex: 2, child: Text('Вэб хаяг:', textAlign: TextAlign.right)),
                       w12(),
-                      const Expanded(flex: 3, child: Text('b')),
+                      Expanded(
+                        flex: 3,
+                        child: InkWell(
+                          child: const Text('www.karaoke.mn'),
+                          onTap: () => launchUrl(Uri.parse('https://www.karaoke.mn')),
+                        ),
+                      ),
+                      w24(),
                     ],
                   ),
                   h12(),
                   Row(
                     children: [
+                      w24(),
                       const Expanded(flex: 2, child: Text('Wechat:', textAlign: TextAlign.right)),
                       w12(),
-                      const Expanded(flex: 3, child: Text('b')),
+                      const Expanded(flex: 3, child: Text('Sak karaoke studio')),
+                      w24(),
                     ],
                   ),
                   h12(),
                   Row(
                     children: [
+                      w24(),
                       const Expanded(flex: 2, child: Text('Манай хаяг:', textAlign: TextAlign.right)),
                       w12(),
-                      const Expanded(flex: 3, child: Text('b')),
+                      const Expanded(flex: 3, child: Text('Хаяг-УБ хот Баянзүрх дүүрэг 14-р хороо Night plaza 6-6')),
+                      w24(),
                     ],
                   ),
                 ],
