@@ -8,6 +8,7 @@ import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/contact.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/pages/test.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -138,6 +139,7 @@ class HomePage extends StatelessWidget {
 
   Widget _renderScaffold(BuildContext context) {
     final isLight = context.select((AppModel v) => v.isLight);
+    final currentSongId = context.select((AppModel v) => v.currentSongId);
 
     return WillPopScope(
       onWillPop: () => _onWillPop(context),
@@ -149,14 +151,14 @@ class HomePage extends StatelessWidget {
           centerTitle: true,
           leading: _renderLeading(context),
           actions: [
-            // IconButton(
-            //   onPressed: () => push(context, const TestPage()),
-            //   icon: const HeroIcon(
-            //     HeroIcons.searchCircle,
-            //     size: 24,
-            //     solid: true,
-            //   ),
-            // ),
+            const SizedBox(width: 42),
+            if (currentSongId > 0)
+              IconButton(
+                onPressed: () => push(context, KaraokePage(currentSongId)),
+                icon: const Icon(Icons.music_note),
+                color: const Color(0xff5c6bef),
+              ),
+            const Spacer(),
             if (MyApp.homeResponse?.login.enabled ?? false)
               IconButton(
                 onPressed: () => push(context, const UserPage()),
@@ -167,7 +169,6 @@ class HomePage extends StatelessWidget {
                   color: Color(0xff5c6bef),
                 ),
               ),
-
             Switch(
               value: !isLight,
               onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
@@ -176,7 +177,6 @@ class HomePage extends StatelessWidget {
               activeColor: const Color(0xff5c6bef),
               activeTrackColor: const Color(0xff707070),
             ),
-
             w12(),
           ],
         ),
@@ -197,26 +197,24 @@ class HomePage extends StatelessWidget {
     return Future.value(false);
   }
 
-  Widget? _renderLeading(BuildContext context) {
-    final currentSongId = context.select((AppModel v) => v.currentSongId);
-    if (currentSongId > 0) {
-      return IconButton(
-        onPressed: () => push(context, KaraokePage(currentSongId)),
-        icon: const Icon(Icons.music_note),
-      );
-    }
-
+  Row _renderLeading(BuildContext context) {
     final tab = context.select((AppModel v) => v.tabIdx);
-    if (tab > 0) {
-      return IconButton(
-        onPressed: () => context.read<AppModel>().changeTab(0),
-        icon: const Icon(Icons.arrow_back),
-      );
-    }
 
-    return IconButton(
-      onPressed: () => push(context, const ContactPage()),
-      icon: const Icon(Icons.menu),
+    return Row(
+      children: [
+        if (tab > 0)
+          IconButton(
+            onPressed: () => context.read<AppModel>().changeTab(0),
+            icon: const Icon(Icons.arrow_back),
+            color: const Color(0xff5c6bef),
+          ),
+        if (tab <= 0)
+          IconButton(
+            onPressed: () => push(context, const ContactPage()),
+            icon: const Icon(Icons.menu),
+            color: const Color(0xff5c6bef),
+          ),
+      ],
     );
   }
 }

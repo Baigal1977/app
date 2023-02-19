@@ -168,7 +168,7 @@ class HomeTabSongsView extends StatelessWidget {
             borderRadius: BorderRadius.zero,
           ),
         ),
-        style: const TextStyle(fontFamily: 'MongolianScript'),
+        style: TextStyle(fontFamily: 'MongolianScript', color: isLight ? Colors.black : Colors.white),
       ),
     );
   }

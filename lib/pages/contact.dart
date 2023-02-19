@@ -29,7 +29,7 @@ class ContactPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Image.asset(
-                    "assets/img/logo_new.png",
+                    isLight ? "assets/img/logo_new.png" : "assets/img/logo_new_dark.png",
                     width: MediaQuery.of(context).size.width / 2,
                   ),
                   // h24(),
@@ -48,12 +48,12 @@ class ContactPage extends StatelessWidget {
                         child: Row(
                           children: [
                             InkWell(
-                              child: const Text('80080808'),
+                              child: _renderLink('80080808'),
                               onTap: () => launchUrl(Uri.parse('tel:80080808')),
                             ),
                             w12(),
                             InkWell(
-                              child: const Text('80509050'),
+                              child: _renderLink('80509050'),
                               onTap: () => launchUrl(Uri.parse('tel:80509050')),
                             ),
                           ],
@@ -71,7 +71,7 @@ class ContactPage extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: InkWell(
-                          child: const Text('info@karaoke.mn'),
+                          child: _renderLink('info@karaoke.mn'),
                           onTap: () => launchUrl(Uri.parse('email:info@karaoke.mn')),
                         ),
                       ),
@@ -87,7 +87,7 @@ class ContactPage extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: InkWell(
-                          child: const Text('www.karaoke.mn'),
+                          child: _renderLink('www.karaoke.mn'),
                           onTap: () => launchUrl(Uri.parse('https://www.karaoke.mn')),
                         ),
                       ),
@@ -110,7 +110,7 @@ class ContactPage extends StatelessWidget {
                       w24(),
                       const Expanded(flex: 2, child: Text('Манай хаяг:', textAlign: TextAlign.right)),
                       w12(),
-                      const Expanded(flex: 3, child: Text('Хаяг-УБ хот Баянзүрх дүүрэг 14-р хороо Night plaza 6-6')),
+                      const Expanded(flex: 3, child: Text('УБ хот Баянзүрх дүүрэг 14-р хороо Night plaza 6-6')),
                       w24(),
                     ],
                   ),
@@ -119,6 +119,17 @@ class ContactPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _renderLink(String s) {
+    return Text(
+      s,
+      style: const TextStyle(
+        color: Colors.blue,
+        decoration: TextDecoration.underline,
+        decorationStyle: TextDecorationStyle.solid,
       ),
     );
   }
