@@ -151,14 +151,14 @@ class HomePage extends StatelessWidget {
           centerTitle: true,
           leading: _renderLeading(context),
           actions: [
-            const SizedBox(width: 42),
+            //const SizedBox(width: 42),
             if (currentSongId > 0)
               IconButton(
                 onPressed: () => push(context, KaraokePage(currentSongId)),
                 icon: const Icon(Icons.music_note),
                 color: const Color(0xff5c6bef),
               ),
-            const Spacer(),
+            //const Spacer(),
             if (MyApp.homeResponse?.login.enabled ?? false)
               IconButton(
                 onPressed: () => push(context, const UserPage()),

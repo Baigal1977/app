@@ -677,6 +677,7 @@ class _KaraokePageState extends State<KaraokePage> {
                     style: const TextStyle(
                       fontFamily: 'MongolianScript',
                       fontSize: 32,
+                      color: Colors.white,
                     ),
                   ),
                   // w12(),
@@ -707,6 +708,7 @@ class _KaraokePageState extends State<KaraokePage> {
                     style: const TextStyle(
                       fontFamily: 'MongolianScript',
                       fontSize: 21,
+                      color: Colors.white,
                     ),
                     textAlign: MongolTextAlign.center,
                   ),
@@ -717,6 +719,7 @@ class _KaraokePageState extends State<KaraokePage> {
                       style: const TextStyle(
                         fontFamily: 'MongolianScript',
                         fontSize: 21,
+                        color: Colors.white,
                       ),
                       textAlign: MongolTextAlign.center,
                     ),
@@ -727,6 +730,7 @@ class _KaraokePageState extends State<KaraokePage> {
                       style: const TextStyle(
                         fontFamily: 'MongolianScript',
                         fontSize: 21,
+                        color: Colors.white,
                       ),
                       textAlign: MongolTextAlign.center,
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/actions.dart';
 import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
@@ -21,6 +22,8 @@ class ContactPage extends StatelessWidget {
               children: [
                 const SizedBox(width: pagePaddingVal),
                 BackButtonArrow(isLight: !isLight),
+                const Spacer(),
+                const RightActions(),
               ],
             ),
             Expanded(

@@ -4,9 +4,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/components/actions.dart';
 import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -157,6 +159,11 @@ class SongPage extends StatelessWidget {
                 top: MediaQuery.of(context).padding.top + (Platform.isAndroid ? pagePaddingVal : 0),
                 left: pagePaddingVal,
                 child: const BackButtonArrow(),
+              ),
+              Positioned(
+                top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
+                right: pagePaddingVal,
+                child: const RightActions(),
               ),
             ],
           ),
