@@ -109,6 +109,7 @@ class RegisterPage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget _renderBody(BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
     return SingleChildScrollView(
       padding: pagePadding(context),
       child: Column(
@@ -128,6 +129,7 @@ class RegisterPage extends StatelessWidget {
               border: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
               enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
+            style: TextStyle(color: isLight ? Colors.black : Colors.white),
           ),
           h24(),
           TextField(
@@ -142,6 +144,7 @@ class RegisterPage extends StatelessWidget {
               border: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
               enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
+            style: TextStyle(color: isLight ? Colors.black : Colors.white),
           ),
           h24(),
           TextField(
@@ -157,6 +160,7 @@ class RegisterPage extends StatelessWidget {
               border: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
               enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
+            style: TextStyle(color: isLight ? Colors.black : Colors.white),
           ),
           h24(),
           Row(
