@@ -43,7 +43,8 @@ class HomeTabSavedView extends StatelessWidget {
         builder: (context, constraints) {
           return GridView.builder(
             controller: context.read<_Model>().controller,
-            padding: MediaQuery.of(context).padding,
+            padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top / 3),
+            //padding: MediaQuery.of(context).padding,
             scrollDirection: Axis.horizontal,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: constraints.maxHeight / 2,

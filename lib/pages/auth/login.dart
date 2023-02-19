@@ -104,6 +104,7 @@ class LoginPage extends StatelessWidget {
               border: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
               enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
+            style: TextStyle(color: isLight ? Colors.black : Colors.white),
           ),
           h24(),
           TextField(
@@ -118,6 +119,7 @@ class LoginPage extends StatelessWidget {
               border: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
               enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
             ),
+            style: TextStyle(color: isLight ? Colors.black : Colors.white),
           ),
           h24(),
           Row(
