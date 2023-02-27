@@ -15,8 +15,8 @@ mixin ApiTypes {
     });
   }
 
-  Future<SongListResponse> typeDetail(int id) {
-    return ApiService.get('/types/$id').then((response) {
+  Future<SongListResponse> typeDetail(int id, {String query = '', int page = 1}) {
+    return ApiService.get('/types/$id?q=$query&page=$page').then((response) {
       return SongListResponse.fromJson(jsonDecode(response.body));
     }).catchError((err) {
       trackError(err);

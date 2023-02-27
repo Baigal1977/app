@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/actions.dart';
 import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:provider/provider.dart';
@@ -21,7 +22,12 @@ class ContactPage extends StatelessWidget {
             Row(
               children: [
                 const SizedBox(width: pagePaddingVal),
-                BackButtonArrow(isLight: !isLight),
+                //BackButtonArrow(isLight: !isLight),
+                IconButton(
+                  onPressed: () => pop(context),
+                  icon: const Icon(Icons.arrow_back),
+                  color: const Color(0xff5c6bef),
+                ),
                 const Spacer(),
                 const RightActions(),
               ],

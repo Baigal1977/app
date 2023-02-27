@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/actions.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -23,9 +24,22 @@ class UserPage extends StatelessWidget with RouteAware {
       create: (_) => _Model(),
       builder: (context, _) => Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: const PreferredSize(
-          preferredSize: Size.fromHeight(80.0),
-          child: BackNavBar(),
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(80.0),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.only(
+                  top: MediaQuery.of(context).padding.top,
+                ),
+                child: IconButton(
+                  onPressed: () => pop(context),
+                  icon: const Icon(Icons.arrow_back),
+                  color: const Color(0xff5c6bef),
+                ),
+              )
+            ],
+          ),
         ),
         body: Consumer<AppModel>(
           builder: (context, model, _) => BackgroundImage(
@@ -40,8 +54,10 @@ class UserPage extends StatelessWidget with RouteAware {
   }
 
   Widget _renderBody(BuildContext context) {
-    final me = context.select((AppModel v) => v.me);
-    if (me == null) return _renderAuth(context);
+    // final me = context.select((AppModel v) => v.me);
+    // if (me == null) return _renderAuth(context);
+
+    final me = {};
 
     return Container(
       padding: pagePadding(context),
@@ -53,7 +69,7 @@ class UserPage extends StatelessWidget with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.mail, solid: true),
+              const HeroIcon(HeroIcons.mail, solid: true, color: Color(0xff5c6bef)),
               w12(),
               Text('${me['email']}'),
             ],
@@ -61,7 +77,7 @@ class UserPage extends StatelessWidget with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.userCircle, solid: true),
+              const HeroIcon(HeroIcons.userCircle, solid: true, color: Color(0xff5c6bef)),
               w12(),
               Text('${me['name']}'),
             ],
@@ -69,7 +85,7 @@ class UserPage extends StatelessWidget with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.calendar, solid: true),
+              const HeroIcon(HeroIcons.calendar, solid: true, color: Color(0xff5c6bef)),
               w12(),
               Text(me['valid_until'] == null ? '-' : '${DateTime.parse(me['valid_until']).toLocal()}'),
             ],

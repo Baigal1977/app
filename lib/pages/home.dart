@@ -41,7 +41,9 @@ class HomePage extends StatelessWidget {
           options: [
             FloatingActionButton.small(
               onPressed: () {
-                final currentSongId = context.read<AppModel>().currentSongId;
+                final currentSongId = context
+                    .read<AppModel>()
+                    .currentSongId;
                 if (currentSongId <= 0) return;
                 push(context, KaraokePage(currentSongId));
               },
@@ -63,7 +65,10 @@ class HomePage extends StatelessWidget {
 
   Widget _renderBody(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top * 2),
+      padding: EdgeInsets.only(top: MediaQuery
+          .of(context)
+          .padding
+          .top * 2),
       child: IndexedStack(
         index: context.select((AppModel v) => v.tabIdx),
         children: const [
@@ -90,7 +95,14 @@ class HomePage extends StatelessWidget {
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: false), label: 'b'),
         BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: false), label: 'b'),
       ],
-      onTap: (e) => context.read<AppModel>().changeTab(e),
+      onTap: (e) {
+        final currentFocus = FocusScope.of(context);
+        if (!currentFocus.hasPrimaryFocus) {
+          currentFocus.unfocus();
+        }
+
+        context.read<AppModel>().changeTab(e);
+      },
     );
   }
 
@@ -121,7 +133,9 @@ class HomePage extends StatelessWidget {
         if (model.songs.isEmpty) return;
 
         final handler = service<AudioPlayerHandler>();
-        if (!handler.player().playing) {
+        if (!handler
+            .player()
+            .playing) {
           push(context, const QueuePage());
           return;
         }
@@ -171,7 +185,12 @@ class HomePage extends StatelessWidget {
               ),
             Switch(
               value: !isLight,
-              onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
+              onChanged: (e) =>
+              context
+                  .read<AppModel>()
+                  .isLight = !context
+                  .read<AppModel>()
+                  .isLight,
               inactiveThumbColor: const Color(0xff5c6bef),
               inactiveTrackColor: Colors.white,
               activeColor: const Color(0xff5c6bef),
