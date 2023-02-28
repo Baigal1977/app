@@ -121,7 +121,8 @@ class HomeTabSectionView extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ', context),
+        //_renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ', context),
+        _renderHeader('ᠰᠢᠨ᠎ᠡ ᠪᠡᠷ ᠨᠡᠮᠡᠭᠳᠡᠭᠰᠡᠨ', context),
         w12(),
         Expanded(
           child: SingleChildScrollView(
@@ -183,7 +184,8 @@ class HomeTabSectionView extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _renderHeader('ᠶᠡᢈᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
+        //_renderHeader('ᠶᠡᢈᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
+        _renderHeader('ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
         w12(),
         Expanded(
           child: SingleChildScrollView(
