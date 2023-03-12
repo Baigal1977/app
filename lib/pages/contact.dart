@@ -16,23 +16,30 @@ class ContactPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLight = context.select((AppModel v) => v.isLight);
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        actions: navActions(context),
+      ),
       body: BackgroundImage(
         child: Column(
           children: [
-            SizedBox(height: pagePaddingVal + MediaQuery.of(context).padding.top),
-            Row(
-              children: [
-                const SizedBox(width: pagePaddingVal),
-                //BackButtonArrow(isLight: !isLight),
-                IconButton(
-                  onPressed: () => pop(context),
-                  icon: const Icon(Icons.arrow_back),
-                  color: const Color(0xff5c6bef),
-                ),
-                const Spacer(),
-                const RightActions(),
-              ],
-            ),
+            // SizedBox(height: pagePaddingVal + MediaQuery.of(context).padding.top),
+            // Row(
+            //   children: [
+            //     const SizedBox(width: pagePaddingVal),
+            //     //BackButtonArrow(isLight: !isLight),
+            //     IconButton(
+            //       onPressed: () => pop(context),
+            //       icon: const Icon(Icons.arrow_back),
+            //       color: const Color(0xff5c6bef),
+            //     ),
+            //     const Spacer(),
+            //     const RightActions(),
+            //   ],
+            // ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(pagePaddingVal),

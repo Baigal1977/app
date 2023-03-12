@@ -49,6 +49,13 @@ class SingerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        actions: navActions(context),
+      ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
         builder: (context, _) => BackgroundImage(
@@ -75,24 +82,24 @@ class SingerPage extends StatelessWidget {
               color: const Color(0xff1a1f4a).withOpacity(0.8),
             ),
           ),
-          Positioned(
-            top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-            left: pagePaddingVal / 2,
-            child: IconButton(
-              onPressed: () => pop(context),
-              icon: const HeroIcon(
-                HeroIcons.arrowLeft,
-                size: 24,
-                solid: true,
-                color: Color(0xff5c6bef),
-              ),
-            ),
-          ),
-          Positioned(
-            top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-            right: pagePaddingVal / 2,
-            child: const RightActions(),
-          ),
+          // Positioned(
+          //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
+          //   left: pagePaddingVal / 2,
+          //   child: IconButton(
+          //     onPressed: () => pop(context),
+          //     icon: const HeroIcon(
+          //       HeroIcons.arrowLeft,
+          //       size: 24,
+          //       solid: true,
+          //       color: Color(0xff5c6bef),
+          //     ),
+          //   ),
+          // ),
+          // Positioned(
+          //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
+          //   right: pagePaddingVal / 2,
+          //   child: const RightActions(),
+          // ),
           Align(
             alignment: Alignment.center,
             child: Container(

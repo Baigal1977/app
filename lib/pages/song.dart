@@ -119,6 +119,12 @@ class SongPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        actions: navActions(context),
+      ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
         builder: (context, _) => Consumer<AppModel>(
@@ -155,24 +161,24 @@ class SongPage extends StatelessWidget {
                     )
                   : Container(),
               _renderHeader(context, data),
-              Positioned(
-                top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-                left: pagePaddingVal / 2,
-                child: IconButton(
-                  onPressed: () => pop(context),
-                  icon: const HeroIcon(
-                    HeroIcons.arrowLeft,
-                    size: 24,
-                    solid: true,
-                    color: Color(0xff5c6bef),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-                right: pagePaddingVal / 2,
-                child: const RightActions(),
-              ),
+              // Positioned(
+              //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
+              //   left: pagePaddingVal / 2,
+              //   child: IconButton(
+              //     onPressed: () => pop(context),
+              //     icon: const HeroIcon(
+              //       HeroIcons.arrowLeft,
+              //       size: 24,
+              //       solid: true,
+              //       color: Color(0xff5c6bef),
+              //     ),
+              //   ),
+              // ),
+              // Positioned(
+              //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
+              //   right: pagePaddingVal / 2,
+              //   child: const RightActions(),
+              // ),
             ],
           ),
         ),

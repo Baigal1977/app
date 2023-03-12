@@ -1,8 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:gerkaraoke/models/app.dart';
-import 'package:provider/provider.dart';
 
 class BackgroundImage extends StatelessWidget {
   const BackgroundImage({Key? key, required this.child}) : super(key: key);
@@ -11,8 +9,6 @@ class BackgroundImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
-
     return Stack(
       children: [
         Positioned.fill(

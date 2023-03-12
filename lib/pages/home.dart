@@ -41,9 +41,7 @@ class HomePage extends StatelessWidget {
           options: [
             FloatingActionButton.small(
               onPressed: () {
-                final currentSongId = context
-                    .read<AppModel>()
-                    .currentSongId;
+                final currentSongId = context.read<AppModel>().currentSongId;
                 if (currentSongId <= 0) return;
                 push(context, KaraokePage(currentSongId));
               },
@@ -65,10 +63,7 @@ class HomePage extends StatelessWidget {
 
   Widget _renderBody(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: MediaQuery
-          .of(context)
-          .padding
-          .top * 2),
+      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top * 2),
       child: IndexedStack(
         index: context.select((AppModel v) => v.tabIdx),
         children: const [
@@ -133,9 +128,7 @@ class HomePage extends StatelessWidget {
         if (model.songs.isEmpty) return;
 
         final handler = service<AudioPlayerHandler>();
-        if (!handler
-            .player()
-            .playing) {
+        if (!handler.player().playing) {
           push(context, const QueuePage());
           return;
         }
@@ -185,12 +178,7 @@ class HomePage extends StatelessWidget {
               ),
             Switch(
               value: !isLight,
-              onChanged: (e) =>
-              context
-                  .read<AppModel>()
-                  .isLight = !context
-                  .read<AppModel>()
-                  .isLight,
+              onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
               inactiveThumbColor: const Color(0xff5c6bef),
               inactiveTrackColor: Colors.white,
               activeColor: const Color(0xff5c6bef),
@@ -216,24 +204,20 @@ class HomePage extends StatelessWidget {
     return Future.value(false);
   }
 
-  Row _renderLeading(BuildContext context) {
+  Widget _renderLeading(BuildContext context) {
     final tab = context.select((AppModel v) => v.tabIdx);
+    if (tab > 0) {
+      return IconButton(
+        onPressed: () => context.read<AppModel>().changeTab(0),
+        icon: const Icon(Icons.arrow_back),
+        color: const Color(0xff5c6bef),
+      );
+    }
 
-    return Row(
-      children: [
-        if (tab > 0)
-          IconButton(
-            onPressed: () => context.read<AppModel>().changeTab(0),
-            icon: const Icon(Icons.arrow_back),
-            color: const Color(0xff5c6bef),
-          ),
-        if (tab <= 0)
-          IconButton(
-            onPressed: () => push(context, const ContactPage()),
-            icon: const Icon(Icons.menu),
-            color: const Color(0xff5c6bef),
-          ),
-      ],
+    return IconButton(
+      onPressed: () => push(context, const ContactPage()),
+      icon: const Icon(Icons.menu),
+      color: const Color(0xff5c6bef),
     );
   }
 }

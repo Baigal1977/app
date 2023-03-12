@@ -1,11 +1,18 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/store.dart';
+import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/pages/user.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:ms_material_color/ms_material_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:provider/provider.dart';
 
 const pagePaddingVal = 24.0;
 const textScaleFactor = 1.6;
@@ -131,3 +138,37 @@ Color genColor(String hex, double shade) {
 }
 
 Color toColor(String hex) => Color(hexToInt(hex));
+
+List<Widget> navActions(BuildContext context) {
+  final isLight = context.select((AppModel v) => v.isLight);
+  final currentSongId = context.select((AppModel v) => v.currentSongId);
+
+  return [
+    if (currentSongId > 0)
+      IconButton(
+        onPressed: () => push(context, KaraokePage(currentSongId)),
+        icon: const Icon(Icons.music_note),
+        color: const Color(0xff5c6bef),
+      ),
+    //const Spacer(),
+    if (MyApp.homeResponse?.login.enabled ?? false)
+      IconButton(
+        onPressed: () => push(context, const UserPage()),
+        icon: HeroIcon(
+          HeroIcons.userCircle,
+          size: 24,
+          solid: true,
+          color: isLight ? const Color(0xff5c6bef) : Colors.white,
+        ),
+      ),
+    Switch(
+      value: !isLight,
+      onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
+      inactiveThumbColor: const Color(0xff5c6bef),
+      inactiveTrackColor: Colors.white,
+      activeColor: const Color(0xff5c6bef),
+      activeTrackColor: const Color(0xff707070),
+    ),
+    w12(),
+  ];
+}
