@@ -91,7 +91,13 @@ class TypePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        actions: navActions(context),
+      ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(data.id),
         builder: (context, _) => BackgroundImage(
@@ -134,8 +140,9 @@ class TypePage extends StatelessWidget {
             color: isLight ? Colors.black : Colors.white,
             size: 24,
           ),
-          hintText: 'ᠳᠠᠭᠤ ᠬᠠᠶᠢᠬᠤ',
-          hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
+          hintText: 'ᠳᠠᠭᠤᠨ ᠤ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
+          // hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
+          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 40),
           focusedBorder: const OutlineInputBorder(
             //borderSide: BorderSide(color: Colors.grey, width: 0.5),
             borderSide: BorderSide.none,
