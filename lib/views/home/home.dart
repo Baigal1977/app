@@ -292,12 +292,15 @@ class HomeTabSectionView extends StatelessWidget {
                   color: Colors.black.withOpacity(isLight ? 0.15 : 0.5),
                 ),
                 child: Center(
-                  child: MongolText(
-                    label,
-                    style: TextStyle(
-                      fontFamily: 'MongolianScript',
-                      fontSize: 14,
-                      color: isLight ? const Color(0xff272727) : Colors.white,
+                  child: Transform.translate(
+                    offset: const Offset(-4, 0),
+                    child: MongolText(
+                      label,
+                      style: TextStyle(
+                        fontFamily: 'Baiti',
+                        fontSize: 28,
+                        color: isLight ? const Color(0xff272727) : Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -365,8 +368,9 @@ class HomeTabSectionView extends StatelessWidget {
                   const MongolText(
                     'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
                     style: TextStyle(
-                      fontFamily: 'MongolianScript',
-                      fontSize: 18,
+                      fontFamily: 'Baiti',
+                      //fontFamily: 'MongolianScript',
+                      fontSize: 36,
                     ),
                   ),
                   Expanded(
@@ -394,10 +398,12 @@ class HomeTabSectionView extends StatelessWidget {
                           child: Row(
                             children: [
                               const MongolText(
-                                'ᠳᠠᠭᠤᠴᠢᠨ',
+                                //'ᠳᠠᠭᠤᠴᠢᠨ',
+                                'ᠳᠠᠭᠤᠴᠢᠳ',
                                 style: TextStyle(
-                                  fontFamily: 'MongolianScript',
-                                  fontSize: 11,
+                                  //fontFamily: 'MongolianScript',
+                                  fontFamily: 'Baiti',
+                                  fontSize: 22,
                                 ),
                               ),
                               Expanded(
@@ -420,8 +426,8 @@ class HomeTabSectionView extends StatelessWidget {
                               const MongolText(
                                 'ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠰᠠᠨ',
                                 style: TextStyle(
-                                  fontFamily: 'MongolianScript',
-                                  fontSize: 11,
+                                  fontFamily: 'Baiti',
+                                  fontSize: 22,
                                 ),
                               ),
                               Expanded(
@@ -448,8 +454,8 @@ class HomeTabSectionView extends StatelessWidget {
                               const MongolText(
                                 'ᠲᠥᠷᠦᠯ',
                                 style: TextStyle(
-                                  fontFamily: 'MongolianScript',
-                                  fontSize: 11,
+                                  fontFamily: 'Baiti',
+                                  fontSize: 22,
                                 ),
                               ),
                               Expanded(
@@ -472,8 +478,8 @@ class HomeTabSectionView extends StatelessWidget {
                               const MongolText(
                                 'ᠬᠠᠮᠲᠤᠯᠢᠭ',
                                 style: TextStyle(
-                                  fontFamily: 'MongolianScript',
-                                  fontSize: 11,
+                                  fontFamily: 'Baiti',
+                                  fontSize: 22,
                                 ),
                               ),
                               Expanded(

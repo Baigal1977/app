@@ -148,8 +148,8 @@ class HomeTabSingersView extends StatelessWidget {
             color: isLight ? Colors.black : Colors.white,
             size: 24,
           ),
-          hintText: 'ᠳᠠᠭᠤᠴᠢᠨ ᠬᠠᠶᠢᠬᠤ',
-          hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
+          hintText: 'ᠬᠠᠮᠲᠤᠯᠢᠭ᠂ ᠳᠠᠭᠤᠴᠢᠨ ᠢᠶᠠᠷ ᠬᠠᠶᠢᠬᠤ',
+          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 46),
           focusedBorder: const OutlineInputBorder(
             //borderSide: BorderSide(color: Colors.grey, width: 0.5),
             borderSide: BorderSide.none,
@@ -161,7 +161,7 @@ class HomeTabSingersView extends StatelessWidget {
             borderRadius: BorderRadius.zero,
           ),
         ),
-        style: TextStyle(fontFamily: 'MongolianScript', color: isLight ? Colors.black : Colors.white),
+        style: TextStyle(fontFamily: 'Baiti', fontSize: 23, color: isLight ? Colors.black : Colors.white),
       ),
     );
   }
