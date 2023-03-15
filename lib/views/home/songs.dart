@@ -157,7 +157,7 @@ class HomeTabSongsView extends StatelessWidget {
           ),
           hintText: 'ᠳᠠᠭᠤᠨ ᠤ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
           // hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
-          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 38),
+          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 40),
           focusedBorder: const OutlineInputBorder(
             //borderSide: BorderSide(color: Colors.grey, width: 0.5),
             borderSide: BorderSide.none,

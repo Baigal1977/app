@@ -149,7 +149,7 @@ class HomeTabSingersView extends StatelessWidget {
             size: 24,
           ),
           hintText: 'ᠬᠠᠮᠲᠤᠯᠢᠭ᠂ ᠳᠠᠭᠤᠴᠢᠨ ᠢᠶᠠᠷ ᠬᠠᠶᠢᠬᠤ',
-          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 38),
+          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 40),
           focusedBorder: const OutlineInputBorder(
             //borderSide: BorderSide(color: Colors.grey, width: 0.5),
             borderSide: BorderSide.none,
