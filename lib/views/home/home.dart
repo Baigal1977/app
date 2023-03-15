@@ -365,19 +365,25 @@ class HomeTabSectionView extends StatelessWidget {
               aspectRatio: 1.3,
               child: Row(
                 children: [
-                  const MongolText(
-                    'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
-                    style: TextStyle(
-                      fontFamily: 'Baiti',
-                      //fontFamily: 'MongolianScript',
-                      fontSize: 36,
+                  Transform.translate(
+                    offset: const Offset(-12, 0),
+                    child: const MongolText(
+                      'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
+                      style: TextStyle(
+                        fontFamily: 'Baiti',
+                        //fontFamily: 'MongolianScript',
+                        fontSize: 36,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: BlurHashImageView(
-                      hash: response.menus.songs.hash,
-                      url: response.menus.songs.image,
-                      onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSongs),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: BlurHashImageView(
+                        hash: response.menus.songs.hash,
+                        url: response.menus.songs.image,
+                        onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSongs),
+                      ),
                     ),
                   ),
                 ],
@@ -407,10 +413,13 @@ class HomeTabSectionView extends StatelessWidget {
                                 ),
                               ),
                               Expanded(
-                                child: BlurHashImageView(
-                                  hash: response.menus.singers.hash,
-                                  url: response.menus.singers.image,
-                                  onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSingers),
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: BlurHashImageView(
+                                    hash: response.menus.singers.hash,
+                                    url: response.menus.singers.image,
+                                    onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSingers),
+                                  ),
                                 ),
                               ),
                             ],
@@ -424,17 +433,21 @@ class HomeTabSectionView extends StatelessWidget {
                           child: Row(
                             children: [
                               const MongolText(
-                                'ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠰᠠᠨ',
+                                //'ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠰᠠᠨ',
+                                'ᠮᠢᠨᠦ ᠳᠠᠭᠤᠤ',
                                 style: TextStyle(
                                   fontFamily: 'Baiti',
                                   fontSize: 22,
                                 ),
                               ),
                               Expanded(
-                                child: BlurHashImageView(
-                                  hash: response.menus.saved.hash,
-                                  url: response.menus.saved.image,
-                                  onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSaved),
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: BlurHashImageView(
+                                    hash: response.menus.saved.hash,
+                                    url: response.menus.saved.image,
+                                    onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSaved),
+                                  ),
                                 ),
                               ),
                             ],
@@ -459,10 +472,13 @@ class HomeTabSectionView extends StatelessWidget {
                                 ),
                               ),
                               Expanded(
-                                child: BlurHashImageView(
-                                  hash: response.menus.types.hash,
-                                  url: response.menus.types.image,
-                                  onPressed: () => context.read<AppModel>().changeTab(AppModel.tabTypes),
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: BlurHashImageView(
+                                    hash: response.menus.types.hash,
+                                    url: response.menus.types.image,
+                                    onPressed: () => context.read<AppModel>().changeTab(AppModel.tabTypes),
+                                  ),
                                 ),
                               ),
                             ],
@@ -476,17 +492,21 @@ class HomeTabSectionView extends StatelessWidget {
                           child: Row(
                             children: [
                               const MongolText(
-                                'ᠬᠠᠮᠲᠤᠯᠢᠭ',
+                                //'ᠬᠠᠮᠲᠤᠯᠢᠭ',
+                                'ᠪᠤᠰᠤᠳ',
                                 style: TextStyle(
                                   fontFamily: 'Baiti',
                                   fontSize: 22,
                                 ),
                               ),
                               Expanded(
-                                child: BlurHashImageView(
-                                  hash: response.menus.products.hash,
-                                  url: response.menus.products.image,
-                                  onPressed: () => push(context, const ProductsPage()),
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: BlurHashImageView(
+                                    hash: response.menus.products.hash,
+                                    url: response.menus.products.image,
+                                    onPressed: () => push(context, const ProductsPage()),
+                                  ),
                                 ),
                               ),
                             ],

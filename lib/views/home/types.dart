@@ -65,11 +65,11 @@ class HomeTabTypesView extends StatelessWidget {
           const Spacer(),
           const Center(
             child: MongolText(
-              'ᠳᠠᠭᠤ ᠲᠥᠷᠦᠯ',
+              'ᠳᠠᠭᠤᠨ ᠤ ᠲᠥᠷᠥᠯ',
               style: TextStyle(
                 color: Color(0xff5c6bef),
-                fontSize: 28,
-                fontFamily: 'MongolianScript',
+                fontSize: 56,
+                fontFamily: 'Baiti',
                 shadows: [
                   BoxShadow(
                     color: Color(0x29000000),
@@ -250,8 +250,8 @@ class HomeTabTypesView extends StatelessWidget {
                   data.name,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 22,
-                    fontFamily: 'MongolianScript',
+                    fontSize: 44,
+                    fontFamily: 'Baiti',
                     shadows: [
                       BoxShadow(
                         color: Color(0x29000000),
