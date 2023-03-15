@@ -95,6 +95,7 @@ class HomeTabSingersView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _renderSearch(context),
+          w12(),
           Expanded(child: _renderGrid(context)),
         ],
       ),
