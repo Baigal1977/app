@@ -137,6 +137,7 @@ class SongPage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
+    final isLight = context.select((AppModel v) => v.isLight);
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
@@ -151,12 +152,21 @@ class SongPage extends StatelessWidget {
               data.data.singers.isNotEmpty
                   ? Positioned.fill(
                       child: ColorFiltered(
-                        colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.5), BlendMode.darken),
-                        child: BlurHash(
-                          hash: ref == 0
-                              ? data.data.singers.first.bigImgBlurHash
-                              : data.data.singers.filter((e) => e.id == ref).first.bigImgBlurHash,
+                        colorFilter: ColorFilter.mode(
+                          isLight ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6),
+                          isLight ? BlendMode.lighten : BlendMode.darken,
                         ),
+                        child: Image.network(
+                          ref == 0
+                              ? data.data.singers.first.bigImgUrl
+                              : data.data.singers.filter((e) => e.id == ref).first.bigImgUrl,
+                          fit: BoxFit.cover,
+                        ),
+                        // child: BlurHash(
+                        //   hash: ref == 0
+                        //       ? data.data.singers.first.bigImgBlurHash
+                        //       : data.data.singers.filter((e) => e.id == ref).first.bigImgBlurHash,
+                        // ),
                       ),
                     )
                   : Container(),
@@ -300,6 +310,7 @@ class SongPage extends StatelessWidget {
   }
 
   Widget _renderHeader(BuildContext context, SongDetailResponse data) {
+    final isLight = context.select((AppModel v) => v.isLight);
     final w = MediaQuery.of(context).size.width / 2;
     String singerName = '-';
     if (data.data.singers.isNotEmpty && ref == 0) {
@@ -321,7 +332,10 @@ class SongPage extends StatelessWidget {
             children: [
               MongolText(
                 data.data.name,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontFamily: 'MongolianScript',
+                      color: isLight ? Colors.black : Colors.white,
+                    ),
               ),
               w24(),
               Container(
@@ -355,7 +369,10 @@ class SongPage extends StatelessWidget {
               w24(),
               MongolText(
                 singerName,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontFamily: 'MongolianScript',
+                      color: isLight ? Colors.black : Colors.white,
+                    ),
               ),
             ],
           ),
