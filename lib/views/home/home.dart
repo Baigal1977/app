@@ -357,16 +357,16 @@ class HomeTabSectionView extends StatelessWidget {
   Widget _renderMenu(BuildContext context) {
     final response = context.select((_Model v) => v.response);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+      padding: const EdgeInsets.only(left: pagePaddingVal / 2 + 8, right: pagePaddingVal),
       child: Row(
         children: [
           Expanded(
             child: AspectRatio(
-              aspectRatio: 1.3,
+              aspectRatio: 1,
               child: Row(
                 children: [
                   Transform.translate(
-                    offset: const Offset(-12, 0),
+                    offset: const Offset(-8, 0),
                     child: const MongolText(
                       'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
                       style: TextStyle(
