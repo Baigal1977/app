@@ -61,14 +61,14 @@ class HomeTabTypesView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          h24(),
+          if (MediaQuery.of(context).padding.top > 0) h24(),
           const Spacer(),
-          const Center(
+          Center(
             child: MongolText(
               'ᠳᠠᠭᠤᠨ ᠤ ᠲᠥᠷᠥᠯ',
               style: TextStyle(
                 color: Color(0xff5c6bef),
-                fontSize: 56,
+                fontSize: MediaQuery.of(context).viewPadding == EdgeInsets.zero ? 40 : 56,
                 fontFamily: 'Baiti',
                 shadows: [
                   BoxShadow(
@@ -79,6 +79,7 @@ class HomeTabTypesView extends StatelessWidget {
                   ),
                 ],
               ),
+              overflow: TextOverflow.fade,
             ),
           ),
           h24(),

@@ -62,8 +62,13 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
+    var topSize = MediaQuery.of(context).padding.top;
+    if (topSize == 0) {
+      topSize = pagePaddingVal;
+    }
+
     return Padding(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top * 2),
+      padding: EdgeInsets.only(top: topSize * 2),
       child: IndexedStack(
         index: context.select((AppModel v) => v.tabIdx),
         children: const [
