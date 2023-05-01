@@ -19,6 +19,11 @@ class UserPage extends StatelessWidget with RouteAware {
   const UserPage({Key? key}) : super(key: key);
 
   @override
+  void didPush() {
+    super.didPush();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
@@ -54,10 +59,8 @@ class UserPage extends StatelessWidget with RouteAware {
   }
 
   Widget _renderBody(BuildContext context) {
-    // final me = context.select((AppModel v) => v.me);
-    // if (me == null) return _renderAuth(context);
-
-    final me = {};
+    final me = context.select((AppModel v) => v.me);
+    if (me == null) return _renderAuth(context);
 
     return Container(
       padding: pagePadding(context),

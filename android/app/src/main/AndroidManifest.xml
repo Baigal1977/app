@@ -6,9 +6,9 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
 
   <application
-    android:label="Ger Karaoke"
+    android:label="HappyKara"
     android:name="${applicationName}"
-    android:icon="@mipmap/ic_launcher">
+    android:icon="@mipmap/launcher_icon">
     <activity
       android:name="com.ryanheise.audioservice.AudioServiceActivity"
       android:exported="true"

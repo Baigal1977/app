@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:device_preview/device_preview.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -43,7 +44,10 @@ Future<void> runner() async {
   }
 
   runZonedGuarded<Future<void>>(() async {
-    runApp(const MyApp());
+    runApp(DevicePreview(
+      enabled: MyApp.debug,
+      builder: (context) => const MyApp(),
+    ));
   }, (err, stack) {
     trackError({'err': err, 'stack': stack});
   });
@@ -52,7 +56,8 @@ Future<void> runner() async {
 Future<void> runSentry() async {
   await SentryFlutter.init(
     (options) {
-      options.dsn = 'https://8bb1596f583c4e9a8b4d2f0bbbbb94b8@o1158099.ingest.sentry.io/6240940';
+      options.dsn =
+          'https://8bb1596f583c4e9a8b4d2f0bbbbb94b8@o1158099.ingest.sentry.io/6240940';
       // Set tracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
       // We recommend adjusting this value in production.
       options.tracesSampleRate = 1.0;

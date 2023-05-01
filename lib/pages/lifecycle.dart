@@ -1,10 +1,7 @@
+import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:gerkaraoke/app.dart';
-import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
-import 'package:gerkaraoke/helpers/services.dart';
-import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/home.dart';
 import 'package:provider/provider.dart';
@@ -90,11 +87,13 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = toMaterialColor(MyApp.homeResponse?.colors.bg ?? '#333333');
-    final navColor = toMaterialColor(MyApp.homeResponse?.colors.nav ?? '#333333');
     final isLight = context.select((AppModel v) => v.isLight);
 
     return MaterialApp(
+      useInheritedMediaQuery: true,
+      locale: DevicePreview.locale(context),
+      builder: DevicePreview.appBuilder,
+
       navigatorKey: MyApp.navigatorKey,
       title: 'Ger karaoke',
       debugShowCheckedModeBanner: false,

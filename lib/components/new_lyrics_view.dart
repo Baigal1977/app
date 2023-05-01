@@ -28,6 +28,8 @@ class _NewLyricsViewState extends State<NewLyricsView> {
 
   List<int> intermissions = [];
 
+  bool odd = false;
+
   @override
   void initState() {
     currentPosition = widget.currentPosition.inMilliseconds;
@@ -67,6 +69,10 @@ class _NewLyricsViewState extends State<NewLyricsView> {
       return;
     }
 
+    if (currentIdx == 0) {
+      return setIndex(0, 1);
+    }
+
     if (currentIdx < 0) {
       final idx = widget.lyrics.length - 1;
       if (idx % 2 == 0) {
@@ -74,10 +80,6 @@ class _NewLyricsViewState extends State<NewLyricsView> {
       } else {
         return setIndex(idx, idx - 1);
       }
-    }
-
-    if (currentIdx == 0) {
-      return setIndex(0, 1);
     }
 
     if (intermissions.contains(currentIdx)) {
@@ -89,7 +91,8 @@ class _NewLyricsViewState extends State<NewLyricsView> {
         return;
       }
 
-      if (currentPosition >= widget.lyrics[currentIdx].startTime - 8000 && index1 == null && index2 == null) {
+      if (currentPosition >= widget.lyrics[currentIdx].startTime - 8000 &&
+          index1 == null && index2 == null) {
         info('set $currentIdx ${currentIdx + 1}');
         setIndex(currentIdx, currentIdx + 1);
         return;
