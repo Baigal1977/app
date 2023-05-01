@@ -258,7 +258,7 @@ class _Model extends ChangeNotifier {
           isLoginEnabled &&
           event > 30.seconds &&
           !checkingPayment) {
-        //checkPayment();
+        checkPayment();
       }
 
       // if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
