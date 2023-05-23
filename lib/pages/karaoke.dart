@@ -143,13 +143,13 @@ class _Model extends ChangeNotifier {
           intermissions.add(i);
         }
 
-        print('inter');
-        print(intermissions);
-        for (var idx in intermissions) {
-          if (idx % 2 == 0) continue;
-          final startTime = lyrics[idx - 1].endTime;
-          lyrics.insert(idx - 1, Lyric(startTime, startTime + 1, []));
-        }
+        // print('inter');
+        // print(intermissions);
+        // for (var idx in intermissions) {
+        //   if (idx % 2 == 0) continue;
+        //   final startTime = lyrics[idx - 1].endTime;
+        //   lyrics.insert(idx - 1, Lyric(startTime, startTime + 1, []));
+        // }
 
         if (lyrics.length % 2 != 0) {
           final startTime = lyrics[lyrics.length].endTime;
@@ -211,6 +211,7 @@ class _Model extends ChangeNotifier {
     // loadLyrics();
     // handler.player().setVolume(1);
     handler.player().setSpeed(1);
+    // handler.player().seek(60.seconds);
     handler.play();
   }
 
@@ -660,22 +661,6 @@ class _KaraokePageState extends State<KaraokePage> {
     final offsetX = (MediaQuery.of(context).size.width - pagePaddingVal * 2) *
         duration.inSeconds /
         totalDuration.inSeconds;
-
-    // return Positioned(
-    //   bottom: MediaQuery.of(context).padding.bottom + 100,
-    //   left: 0,
-    //   right: 0,
-    //   child: Slider(
-    //     value: duration.inMilliseconds.toDouble(),
-    //     max: totalDuration.inMilliseconds.toDouble(),
-    //     onChanged: (e) {
-    //       print(e);
-    //       context
-    //           .read<_Model>()
-    //           .updateCurrentPosition(Duration(milliseconds: e.toInt()));
-    //     },
-    //   ),
-    // );
 
     return Positioned(
       bottom: MediaQuery.of(context).padding.bottom + 100,

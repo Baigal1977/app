@@ -69,16 +69,65 @@ class _NewLyricsViewState extends State<NewLyricsView> {
   void calculateIndex() {
     final currentIdx =
         widget.lyrics.indexWhere((lyric) => lyric.startTime >= currentPosition);
-    if (currentIdx < 0) {
-      // info('error');
-      // info(currentIdx);
-      // info(currentPosition);
+
+    if (currentIdx < 0) return;
+    if (currentIdx == 0) return setIndex(0, 1);
+    if (currentIdx == widget.lyrics.length - 1) {
+      if (currentIdx % 2 == 0) {
+        setIndex(currentIdx - 1, currentIdx);
+      } else {
+        setIndex(currentIdx, null);
+      }
+
       return;
     }
 
-    if (currentIdx == 0) {
-      return setIndex(0, 1);
+    print('=========');
+    print(currentIdx);
+    print(intermissions);
+
+    if (intermissions.contains(currentIdx)) {
+      odd = currentIdx % 2 == 1;
+
+      print(currentPosition);
+      print(widget.lyrics[currentIdx].startTime);
+
+      final firstHide =
+          (widget.lyrics[currentIdx - 1].endTime + 3.seconds.inMilliseconds) <
+              currentPosition;
+
+      final secondShow =
+          (widget.lyrics[currentIdx].startTime - 8.seconds.inMilliseconds) <
+              currentPosition;
+
+      if (secondShow) {
+        if ((currentIdx + 1) % 2 == 0) {
+          return setIndex(currentIdx, currentIdx + 1);
+        } else {
+          return setIndex(currentIdx - 1, currentIdx - 1);
+        }
+      }
+
+      if (firstHide) return setIndex(null, null);
+      if (currentIdx % 2 == 0) return setIndex(currentIdx - 2, currentIdx - 1);
+      return setIndex(currentIdx - 1, currentIdx - 2);
     }
+
+    if (!odd) {
+      if (currentIdx % 2 == 0) {
+        return setIndex(currentIdx, currentIdx - 1);
+      } else {
+        return setIndex(currentIdx - 1, currentIdx);
+      }
+    } else {
+      if (currentIdx % 2 == 0) {
+        return setIndex(currentIdx - 1, currentIdx);
+      } else {
+        return setIndex(currentIdx, currentIdx - 1);
+      }
+    }
+
+    return;
 
     if (currentIdx < 0) {
       final idx = widget.lyrics.length - 1;
@@ -133,8 +182,14 @@ class _NewLyricsViewState extends State<NewLyricsView> {
       duration: 100.milliseconds,
       child: Stack(
         children: [
-          if (index1 != null) _renderLine(index1!, 1.0, widget.lyrics[index1!]),
-          if (index2 != null) _renderLine(index2!, 1.0, widget.lyrics[index2!]),
+          if (index1 != null)
+            _renderLine(index1!, 1.0, widget.lyrics[index1!], true)
+          else
+            w24(),
+          if (index2 != null)
+            _renderLine(index2!, 1.0, widget.lyrics[index2!], false)
+          else
+            w24(),
         ],
       ),
     );
@@ -170,7 +225,7 @@ class _NewLyricsViewState extends State<NewLyricsView> {
     );
   }
 
-  Widget _renderLine(int idx, double opacity, Lyric currentLyric) {
+  Widget _renderLine(int idx, double opacity, Lyric currentLyric, bool insert) {
     final children = <Widget>[
       w24(),
       w24(),
@@ -178,7 +233,7 @@ class _NewLyricsViewState extends State<NewLyricsView> {
       w24(),
     ];
 
-    if (idx % 2 == 0) {
+    if (insert) {
       children.insert(0, _renderTextLine(currentLyric));
     } else {
       children.add(_renderTextLine(currentLyric));
