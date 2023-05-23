@@ -22,7 +22,8 @@ class NewLyricsTextView extends StatefulWidget {
   State<NewLyricsTextView> createState() => _NewLyricsTextViewState();
 }
 
-class _NewLyricsTextViewState extends State<NewLyricsTextView> with AnimationMixin {
+class _NewLyricsTextViewState extends State<NewLyricsTextView>
+    with AnimationMixin {
   late AnimationController _animationController;
   late Animation<double> _animation;
 
@@ -36,14 +37,38 @@ class _NewLyricsTextViewState extends State<NewLyricsTextView> with AnimationMix
 
   @override
   void didUpdateWidget(covariant NewLyricsTextView oldWidget) {
-    if (widget.position < widget.start ||
-        _animationController.isAnimating ||
-        _animationController.status == AnimationStatus.completed) {
+    final pos = widget.position;
+    final start = widget.start;
+    final end = widget.start + widget.lyricEntry.duration;
+
+    if (pos > end && _animationController.value != 1.0) {
+      _animationController.animateTo(1.0, duration: 0.seconds);
+    }
+
+    if (pos < start || pos > end) {
       super.didUpdateWidget(oldWidget);
       return;
     }
 
-    _animationController.play(duration: widget.lyricEntry.duration.milliseconds);
+    _animationController.play(
+      duration: widget.lyricEntry.duration.milliseconds,
+    );
+
+    super.didUpdateWidget(oldWidget);
+    return;
+
+    final checkpoint = widget.position < widget.start ||
+        _animationController.isAnimating ||
+        _animationController.status == AnimationStatus.completed;
+
+    if (checkpoint) {
+      super.didUpdateWidget(oldWidget);
+      return;
+    }
+
+    _animationController.play(
+      duration: widget.lyricEntry.duration.milliseconds,
+    );
 
     super.didUpdateWidget(oldWidget);
   }
@@ -62,12 +87,23 @@ class _NewLyricsTextViewState extends State<NewLyricsTextView> with AnimationMix
 
     const style = TextStyle(fontSize: 60, fontFamily: 'Baiti');
 
+    final whiteText = MongolText(
+      widget.lyricEntry.text,
+      style: style.copyWith(color: Colors.white),
+    );
+
+    final blackText = MongolText(
+      widget.lyricEntry.text,
+      style: style.copyWith(color: Colors.black),
+    );
+
     return Stack(
       children: [
-        Positioned(
-          child: MongolText(widget.lyricEntry.text, style: style.copyWith(foreground: paintBlack)),
-        ),
-        Positioned(
+        Positioned(left: -1, child: blackText),
+        Positioned(right: -1, child: blackText),
+        Positioned(top: -1, child: blackText),
+        Positioned(bottom: -1, child: blackText),
+        Positioned.fill(
           child: MongolText(
             widget.lyricEntry.text,
             style: style.copyWith(color: Colors.white),
@@ -76,18 +112,19 @@ class _NewLyricsTextViewState extends State<NewLyricsTextView> with AnimationMix
         Positioned(
           child: ClipRect(
             clipper: TextClipper(clipHeight: _animation.value),
-            child: MongolText(
-              widget.lyricEntry.text,
-              style: style.copyWith(foreground: paintWhite),
-            ),
-          ),
-        ),
-        Positioned(
-          child: ClipRect(
-            clipper: TextClipper(clipHeight: _animation.value),
-            child: MongolText(
-              widget.lyricEntry.text,
-              style: style.copyWith(color: Colors.indigo),
+            child: Stack(
+              children: [
+                Positioned(left: -1, child: whiteText),
+                Positioned(right: -1, child: whiteText),
+                Positioned(top: -1, child: whiteText),
+                Positioned(bottom: -1, child: whiteText),
+                Positioned(
+                  child: MongolText(
+                    widget.lyricEntry.text,
+                    style: style.copyWith(color: Colors.indigo),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

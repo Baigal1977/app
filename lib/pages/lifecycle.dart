@@ -1,4 +1,3 @@
-import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -13,7 +12,8 @@ class LifecycleWatcher extends StatefulWidget {
   _LifecycleWatcherState createState() => _LifecycleWatcherState();
 }
 
-class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBindingObserver {
+class _LifecycleWatcherState extends State<LifecycleWatcher>
+    with WidgetsBindingObserver {
   AppLifecycleState? _lastLifecycleState;
 
   @override
@@ -66,7 +66,8 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: isLight ? Colors.white : Colors.black,
         selectedItemColor: const Color(0xff5664e2),
-        unselectedItemColor: isLight ? const Color(0xffd9d9d9) : Colors.grey.shade600,
+        unselectedItemColor:
+            isLight ? const Color(0xffd9d9d9) : Colors.grey.shade600,
       ),
       textTheme: TextTheme(
         bodySmall: TextStyle(
@@ -90,10 +91,6 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
     final isLight = context.select((AppModel v) => v.isLight);
 
     return MaterialApp(
-      useInheritedMediaQuery: true,
-      locale: DevicePreview.locale(context),
-      builder: DevicePreview.appBuilder,
-
       navigatorKey: MyApp.navigatorKey,
       title: 'Ger karaoke',
       debugShowCheckedModeBanner: false,

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/new_lyrics_text_view.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -11,11 +13,13 @@ class NewLyricsView extends StatefulWidget {
     required this.lyrics,
     required this.currentPosition,
     required this.totalDuration,
+    required this.playing,
   }) : super(key: key);
 
   final Duration currentPosition;
   final Duration? totalDuration;
   final List<Lyric> lyrics;
+  final bool playing;
 
   @override
   State<NewLyricsView> createState() => _NewLyricsViewState();
@@ -29,6 +33,8 @@ class _NewLyricsViewState extends State<NewLyricsView> {
   List<int> intermissions = [];
 
   bool odd = false;
+
+  Random random = Random();
 
   @override
   void initState() {
@@ -61,7 +67,8 @@ class _NewLyricsViewState extends State<NewLyricsView> {
   }
 
   void calculateIndex() {
-    final currentIdx = widget.lyrics.indexWhere((lyric) => lyric.startTime >= currentPosition);
+    final currentIdx =
+        widget.lyrics.indexWhere((lyric) => lyric.startTime >= currentPosition);
     if (currentIdx < 0) {
       // info('error');
       // info(currentIdx);
@@ -92,7 +99,8 @@ class _NewLyricsViewState extends State<NewLyricsView> {
       }
 
       if (currentPosition >= widget.lyrics[currentIdx].startTime - 8000 &&
-          index1 == null && index2 == null) {
+          index1 == null &&
+          index2 == null) {
         info('set $currentIdx ${currentIdx + 1}');
         setIndex(currentIdx, currentIdx + 1);
         return;
@@ -135,14 +143,16 @@ class _NewLyricsViewState extends State<NewLyricsView> {
   Widget _renderTextLine(Lyric lyric) {
     final children = <Widget>[];
     int startTime = lyric.startTime;
+    int count = 1;
     for (final entry in lyric.entries) {
       children.add(NewLyricsTextView(
         lyricEntry: entry,
         position: currentPosition,
         start: startTime,
-        key: ValueKey<int>(startTime),
+        key: ValueKey<int>(startTime + count),
       ));
       startTime += entry.duration;
+      count++;
     }
 
     return Container(

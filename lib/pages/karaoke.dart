@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/lyrics_2.dart';
 import 'package:gerkaraoke/components/new_lyrics_view.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -30,6 +32,7 @@ import 'package:supercharged/supercharged.dart';
 import 'package:http/http.dart' as http;
 import 'package:wakelock/wakelock.dart';
 import 'package:xml2json/xml2json.dart';
+import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   bool _mounted = false;
@@ -207,7 +210,7 @@ class _Model extends ChangeNotifier {
   play() async {
     // loadLyrics();
     // handler.player().setVolume(1);
-    // handler.player().setSpeed(1);
+    handler.player().setSpeed(1);
     handler.play();
   }
 
@@ -258,7 +261,7 @@ class _Model extends ChangeNotifier {
           isLoginEnabled &&
           event > 30.seconds &&
           !checkingPayment) {
-        checkPayment();
+        //checkPayment();
       }
 
       // if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
@@ -406,6 +409,11 @@ class _Model extends ChangeNotifier {
   void replay() async {
     handler.player().seek(0.seconds);
   }
+
+  void updateCurrentPosition(Duration e) {
+    currentPosition = e;
+    notifyListeners();
+  }
 }
 
 class KaraokePage extends StatefulWidget {
@@ -508,16 +516,19 @@ class _KaraokePageState extends State<KaraokePage> {
         v.currentPosition.inMilliseconds > v.lyrics.last.endTime + 3000);
     final totalDuration = context.select((_Model v) => v.totalDuration);
 
+    final playing = context.select((_Model v) => v.playerState.playing);
+
     return Positioned.fill(
       child: AnimatedSwitcher(
+        key: const ValueKey("karaoke_animated_switcher"),
         duration: 300.milliseconds,
         child: !started || ended
             ? Container(key: ValueKey(started))
             : NewLyricsView(
                 lyrics: _v(context).lyrics,
-                //_v(context).lyricsController,
+                playing: playing,
                 currentPosition: currentPosition,
-                totalDuration: totalDuration,
+                totalDuration: totalDuration!,
                 key: ValueKey(started),
               ),
       ),
@@ -649,6 +660,22 @@ class _KaraokePageState extends State<KaraokePage> {
     final offsetX = (MediaQuery.of(context).size.width - pagePaddingVal * 2) *
         duration.inSeconds /
         totalDuration.inSeconds;
+
+    // return Positioned(
+    //   bottom: MediaQuery.of(context).padding.bottom + 100,
+    //   left: 0,
+    //   right: 0,
+    //   child: Slider(
+    //     value: duration.inMilliseconds.toDouble(),
+    //     max: totalDuration.inMilliseconds.toDouble(),
+    //     onChanged: (e) {
+    //       print(e);
+    //       context
+    //           .read<_Model>()
+    //           .updateCurrentPosition(Duration(milliseconds: e.toInt()));
+    //     },
+    //   ),
+    // );
 
     return Positioned(
       bottom: MediaQuery.of(context).padding.bottom + 100,

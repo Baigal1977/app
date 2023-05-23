@@ -81,6 +81,7 @@ class HomeTabSingersView extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
       builder: (context, _) => AnimatedSwitcher(
+        key: const ValueKey("list_singers_animated_switcher"),
         duration: 300.milliseconds,
         child: _renderBody(context),
       ),

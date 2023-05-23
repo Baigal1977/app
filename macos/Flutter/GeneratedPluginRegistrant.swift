@@ -12,7 +12,7 @@ import firebase_core
 import firebase_crashlytics
 import firebase_messaging
 import just_audio
-import package_info_plus_macos
+import package_info_plus
 import path_provider_foundation
 import sentry_flutter
 import shared_preferences_foundation
