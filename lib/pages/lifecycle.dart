@@ -30,11 +30,11 @@ class _LifecycleWatcherState extends State<LifecycleWatcher>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    setState(() {
-      _lastLifecycleState = state;
-      info('asasd');
-      info(state);
-    });
+    // setState(() {
+    //   _lastLifecycleState = state;
+    //   info('asasd');
+    //   info(state);
+    // });
 
     // if (state == AppLifecycleState.detached) {
     //   final handler = service<AudioPlayerHandler>();
