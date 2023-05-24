@@ -99,10 +99,10 @@ class _NewLyricsTextViewState extends State<NewLyricsTextView>
 
     return Stack(
       children: [
-        Positioned(left: -1, child: blackText),
-        Positioned(right: -1, child: blackText),
-        Positioned(top: -1, child: blackText),
-        Positioned(bottom: -1, child: blackText),
+        Positioned(left: -1.5, child: blackText),
+        Positioned(right: -1.5, child: blackText),
+        Positioned(top: -1.5, child: blackText),
+        Positioned(bottom: -1.5, child: blackText),
         Positioned.fill(
           child: MongolText(
             widget.lyricEntry.text,
@@ -114,10 +114,10 @@ class _NewLyricsTextViewState extends State<NewLyricsTextView>
             clipper: TextClipper(clipHeight: _animation.value),
             child: Stack(
               children: [
-                Positioned(left: -1, child: whiteText),
-                Positioned(right: -1, child: whiteText),
-                Positioned(top: -1, child: whiteText),
-                Positioned(bottom: -1, child: whiteText),
+                Positioned(left: -1.5, child: whiteText),
+                Positioned(right: -1.5, child: whiteText),
+                Positioned(top: -1.5, child: whiteText),
+                Positioned(bottom: -1.5, child: whiteText),
                 Positioned(
                   child: MongolText(
                     widget.lyricEntry.text,

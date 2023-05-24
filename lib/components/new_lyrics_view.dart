@@ -72,15 +72,15 @@ class _NewLyricsViewState extends State<NewLyricsView> {
 
     if (currentIdx < 0) return;
     if (currentIdx == 0) return setIndex(0, 1);
-    if (currentIdx == widget.lyrics.length - 1) {
-      if (currentIdx % 2 == 0) {
-        setIndex(currentIdx - 1, currentIdx);
-      } else {
-        setIndex(currentIdx, null);
-      }
-
-      return;
-    }
+    // if (currentIdx == widget.lyrics.length - 1) {
+    //   if (currentIdx % 2 == 0) {
+    //     setIndex(currentIdx - 1, currentIdx);
+    //   } else {
+    //     setIndex(currentIdx, null);
+    //   }
+    //
+    //   return;
+    // }
 
     print('=========');
     print(currentIdx);
@@ -104,7 +104,7 @@ class _NewLyricsViewState extends State<NewLyricsView> {
         if ((currentIdx + 1) % 2 == 0) {
           return setIndex(currentIdx, currentIdx + 1);
         } else {
-          return setIndex(currentIdx - 1, currentIdx - 1);
+          return setIndex(currentIdx, currentIdx + 1);
         }
       }
 

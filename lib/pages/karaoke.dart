@@ -211,7 +211,7 @@ class _Model extends ChangeNotifier {
     // loadLyrics();
     // handler.player().setVolume(1);
     handler.player().setSpeed(1);
-    // handler.player().seek(60.seconds);
+    // handler.player().seek(180.seconds);
     handler.play();
   }
 
