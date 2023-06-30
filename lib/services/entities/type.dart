@@ -24,6 +24,7 @@ class TypeListResponse {
 class TypeListResponseData {
   final int id;
   final String name;
+  final String nameNew;
   final String imageUrl;
   final String imageBlurHash;
   final int songsCount;
@@ -31,6 +32,7 @@ class TypeListResponseData {
   TypeListResponseData({
     this.id = 0,
     this.name = '- Not set -',
+    this.nameNew = '- Not set -',
     this.songsCount = 0,
     this.imageUrl = _defaultImgUrl,
     this.imageBlurHash = _defaultBlurHash,

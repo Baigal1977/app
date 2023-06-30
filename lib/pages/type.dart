@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
 import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:gerkaraoke/services/entities/type.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:just_debounce_it/just_debounce_it.dart';
 import 'package:provider/provider.dart';
 
@@ -101,9 +104,7 @@ class TypePage extends StatelessWidget {
       body: ChangeNotifierProvider(
         create: (_) => _Model(data.id),
         builder: (context, _) => BackgroundImage(
-          child: SafeArea(
-            child: _renderBody(context),
-          ),
+          child: _renderBody(context),
         ),
       ),
     );
@@ -112,54 +113,29 @@ class TypePage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget _renderBody(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top / 3),
-      child: Row(
+    return Padding(
+      padding: EdgeInsets.only(
+        top: 26 + MediaQuery.of(context).padding.top,
+        left: 26,
+        right: 26,
+      ),
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _renderSearch(context),
-          Expanded(child: _renderGrid(context)),
+          renderSlogan(),
+          h6(),
+          renderTitle(data.nameNew),
+          h20(),
+          renderSearch(context, (e) => _v(context).setSearchValue(e)),
+          h36(),
+          Expanded(child: _renderList(context)),
         ],
       ),
     );
   }
 
-  Widget _renderSearch(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
-
-    return RotatedBox(
-      quarterTurns: 1,
-      child: TextField(
-        autofocus: false,
-        onChanged: (e) => _v(context).setSearchValue(e),
-        decoration: InputDecoration(
-          contentPadding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
-          prefixIcon: Icon(
-            Icons.search,
-            color: isLight ? Colors.black : Colors.white,
-            size: 24,
-          ),
-          hintText: 'ᠳᠠᠭᠤᠨ ᠤ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
-          // hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
-          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 40),
-          focusedBorder: const OutlineInputBorder(
-            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
-            borderSide: BorderSide.none,
-            borderRadius: BorderRadius.zero,
-          ),
-          enabledBorder: const OutlineInputBorder(
-            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
-            borderSide: BorderSide.none,
-            borderRadius: BorderRadius.zero,
-          ),
-        ),
-        style: TextStyle(fontFamily: 'MongolianScript', color: isLight ? Colors.black : Colors.white),
-      ),
-    );
-  }
-
-  Widget _renderGrid(BuildContext context) {
+  Widget _renderList(BuildContext context) {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading(key: ValueKey(0));
 
@@ -170,26 +146,12 @@ class TypePage extends StatelessWidget {
     final data = items.data;
     if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return Scrollbar(
-      controller: _v(context).controller,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return GridView.builder(
-            controller: _v(context).controller,
-            scrollDirection: Axis.horizontal,
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: constraints.maxHeight / 2,
-              mainAxisExtent: constraints.maxWidth / 4.5,
-              childAspectRatio: 1,
-            ),
-            itemCount: total,
-            itemBuilder: (context, index) => SongListItemView(
-              id: data[index].id,
-              imageUrl: data[index].singers.first.smallImageUrl,
-              name: data[index].nameScript,
-            ),
-          );
-        },
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).padding.bottom,
+      ),
+      child: Column(
+        children: data.map((item) => renderSong(context, item)).toList(),
       ),
     );
   }

@@ -7,7 +7,9 @@ import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/store.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/pages/user.dart';
+import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:ms_material_color/ms_material_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -31,6 +33,8 @@ Widget h6() => const SizedBox(height: 6);
 
 Widget h12() => const SizedBox(height: 12);
 
+Widget h20() => const SizedBox(height: 20);
+
 Widget h24() => const SizedBox(height: 24);
 
 Widget h26() => const SizedBox(height: 26);
@@ -45,7 +49,120 @@ Widget w12() => const SizedBox(width: 12);
 
 Widget w16() => const SizedBox(width: 16);
 
+Widget w20() => const SizedBox(width: 20);
+
 Widget w24() => const SizedBox(width: 24);
+
+Widget renderSlogan() {
+  return const Text(
+    'Дуртай дуугаа сонсоод, дуул',
+    style: TextStyle(
+      color: Color(0xfff2f4f7),
+      fontFamily: 'Mulish',
+    ),
+  );
+}
+
+Widget renderTitle(String label) {
+  return Text(
+    label,
+    style: const TextStyle(
+      color: Colors.white,
+      fontSize: 26,
+      fontFamily: 'Mulish',
+      fontWeight: FontWeight.w800,
+    ),
+  );
+}
+
+Widget renderSearch(BuildContext context, Function(String) onChanged) {
+  return TextField(
+    autofocus: false,
+    onChanged: (e) => onChanged(e),
+    decoration: InputDecoration(
+      contentPadding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
+      suffixIcon: const Icon(
+        Icons.search,
+        color: Colors.white,
+        size: 24,
+      ),
+      hintText: 'Дууны нэрээр хайх',
+      hintStyle: const TextStyle(
+        color: Color(0xadf2f4f7),
+        fontFamily: 'Mulish',
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: Colors.grey, width: 0.5),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: Colors.grey, width: 0.5),
+        borderRadius: BorderRadius.circular(24),
+      ),
+    ),
+    style: const TextStyle(
+      fontFamily: 'MongolianScript',
+      color: Colors.white,
+    ),
+  );
+}
+
+Widget renderSong(BuildContext context, SongListResponseData item) {
+  return GestureDetector(
+    onTap: () => push(context, SongPage(item.id)),
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 24),
+      child: Row(
+        children: [
+          Container(
+            height: 60,
+            width: 60,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: const Color(0x26ffffff),
+                width: 2,
+              ),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: Image.network(
+                item.singers.first.smallImageUrl,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          w12(),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.singers.map((e) => e.name).join(", "),
+                  style: const TextStyle(
+                    color: Color(0xfff2f4f7),
+                    fontFamily: 'Mulish',
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  item.name,
+                  style: const TextStyle(
+                    color: Color(0xccf2f4f7),
+                    fontSize: 12,
+                    fontFamily: 'Mulish',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const HeroIcon(HeroIcons.play),
+        ],
+      ),
+    ),
+  );
+}
 
 void checkVersion(BuildContext context) async {
   final packageInfo = await PackageInfo.fromPlatform();

@@ -41,9 +41,7 @@ class HomePage extends StatelessWidget {
 
   Widget _renderBody(BuildContext context) {
     var topSize = MediaQuery.of(context).padding.top;
-    if (topSize == 0) {
-      topSize = pagePaddingVal;
-    }
+    if (topSize == 0) topSize = pagePaddingVal;
 
     return Padding(
       padding: EdgeInsets.only(top: topSize * 2),
@@ -74,19 +72,17 @@ class HomePage extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Icon(
+          _renderBottomBarItem(
+            context,
             Icons.home_outlined,
-            color: currentIndex == AppModel.tabHome
-                ? const Color(0xffa63de5)
-                : const Color(0xff403d57),
-            size: 30,
+            currentIndex == AppModel.tabHome,
+            () => context.read<AppModel>().changeTab(AppModel.tabHome),
           ),
-          Icon(
+          _renderBottomBarItem(
+            context,
             Icons.queue_music_outlined,
-            color: currentIndex == AppModel.tabSongs
-                ? const Color(0xffa63de5)
-                : const Color(0xff403d57),
-            size: 30,
+            currentIndex == AppModel.tabSongs,
+            () => context.read<AppModel>().changeTab(AppModel.tabSongs),
           ),
           Container(
             height: 54,
@@ -110,19 +106,17 @@ class HomePage extends StatelessWidget {
               ],
             ),
           ),
-          HeroIcon(
-            HeroIcons.heart,
-            color: currentIndex == AppModel.tabSaved
-                ? const Color(0xffa63de5)
-                : const Color(0xff403d57),
-            size: 30,
+          _renderBottomBarItem(
+            context,
+            Icons.favorite_border,
+            currentIndex == AppModel.tabSaved,
+            () => context.read<AppModel>().changeTab(AppModel.tabSaved),
           ),
-          Icon(
+          _renderBottomBarItem(
+            context,
             Icons.list,
-            color: currentIndex == AppModel.tabTypes
-                ? const Color(0xffa63de5)
-                : const Color(0xff403d57),
-            size: 30,
+            currentIndex == AppModel.tabTypes,
+            () => context.read<AppModel>().changeTab(AppModel.tabTypes),
           ),
         ],
       ),
@@ -277,6 +271,22 @@ class HomePage extends StatelessWidget {
       onPressed: () => push(context, const ContactPage()),
       icon: const Icon(Icons.menu),
       color: const Color(0xff5c6bef),
+    );
+  }
+
+  Widget _renderBottomBarItem(
+    BuildContext context,
+    IconData iconData,
+    bool active,
+    Function() onTap,
+  ) {
+    return GestureDetector(
+      onTap: () => onTap(),
+      child: Icon(
+        iconData,
+        color: active ? const Color(0xffa63de5) : const Color(0xff403d57),
+        size: 30,
+      ),
     );
   }
 }

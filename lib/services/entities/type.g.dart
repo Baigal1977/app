@@ -25,6 +25,7 @@ TypeListResponseData _$TypeListResponseDataFromJson(
     TypeListResponseData(
       id: json['id'] as int? ?? 0,
       name: json['name'] as String? ?? '- Not set -',
+      nameNew: json['name_new'] as String? ?? '- Not set -',
       songsCount: json['songs_count'] as int? ?? 0,
       imageUrl: json['image_url'] as String? ?? _defaultImgUrl,
       imageBlurHash: json['image_blur_hash'] as String? ?? _defaultBlurHash,
@@ -35,6 +36,7 @@ Map<String, dynamic> _$TypeListResponseDataToJson(
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
+      'name_new': instance.nameNew,
       'image_url': instance.imageUrl,
       'image_blur_hash': instance.imageBlurHash,
       'songs_count': instance.songsCount,

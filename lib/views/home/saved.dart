@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -23,7 +24,9 @@ class HomeTabSavedView extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
       builder: (context, _) => Consumer<AppModel>(
-        builder: (context, model, _) => _renderBody(context),
+        builder: (context, model, _) => BackgroundImage(
+          child: _renderBody(context),
+        ),
       ),
     );
   }
@@ -33,17 +36,26 @@ class HomeTabSavedView extends StatelessWidget {
     if (savedItems == null) return const Loading(key: ValueKey(0));
     if (savedItems.data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
+    return Column(
+      children: [
+        SingleChildScrollView(
+          child: Column(),
+        ),
+      ],
+    );
     return _renderGrid(context, savedItems.data, savedItems.data.length);
   }
 
-  Widget _renderGrid(BuildContext context, List<SavedSongListResponseData> data, int total) {
+  Widget _renderGrid(
+      BuildContext context, List<SavedSongListResponseData> data, int total) {
     return Scrollbar(
       controller: context.read<_Model>().controller,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return GridView.builder(
             controller: context.read<_Model>().controller,
-            padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top / 3),
+            padding:
+                EdgeInsets.only(top: MediaQuery.of(context).padding.top / 3),
             //padding: MediaQuery.of(context).padding,
             scrollDirection: Axis.horizontal,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
