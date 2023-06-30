@@ -59,6 +59,7 @@ flutter:
   assets:
     - assets/img/
     - assets/svg/
+    - assets/icons/
   fonts:
     - family: MongolianScript
       fonts:

@@ -53,7 +53,9 @@ class HomeTabSectionView extends StatelessWidget {
     if (loading) return const Loading();
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(20).copyWith(
+        top: 20 + MediaQuery.of(context).padding.top,
+      ),
       child: Column(
         children: [
           _renderSlider(context),

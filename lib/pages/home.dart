@@ -1,5 +1,6 @@
 import 'package:custom_floating_action_button/custom_floating_action_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
@@ -43,8 +44,19 @@ class HomePage extends StatelessWidget {
     var topSize = MediaQuery.of(context).padding.top;
     if (topSize == 0) topSize = pagePaddingVal;
 
+    return IndexedStack(
+      index: context.select((AppModel v) => v.tabIdx),
+      children: const [
+        HomeTabSectionView(),
+        HomeTabSongsView(),
+        HomeTabSingersView(),
+        HomeTabSavedView(),
+        HomeTabTypesView(),
+      ],
+    );
+
     return Padding(
-      padding: EdgeInsets.only(top: topSize * 2),
+      padding: EdgeInsets.only(top: topSize),
       child: IndexedStack(
         index: context.select((AppModel v) => v.tabIdx),
         children: const [
@@ -74,13 +86,13 @@ class HomePage extends StatelessWidget {
         children: [
           _renderBottomBarItem(
             context,
-            Icons.home_outlined,
+            'assets/icons/majesticons_home.svg',
             currentIndex == AppModel.tabHome,
             () => context.read<AppModel>().changeTab(AppModel.tabHome),
           ),
           _renderBottomBarItem(
             context,
-            Icons.queue_music_outlined,
+            'assets/icons/iconamoon_music-album-bold.svg',
             currentIndex == AppModel.tabSongs,
             () => context.read<AppModel>().changeTab(AppModel.tabSongs),
           ),
@@ -108,13 +120,13 @@ class HomePage extends StatelessWidget {
           ),
           _renderBottomBarItem(
             context,
-            Icons.favorite_border,
+            'assets/icons/majesticons_heart.svg',
             currentIndex == AppModel.tabSaved,
             () => context.read<AppModel>().changeTab(AppModel.tabSaved),
           ),
           _renderBottomBarItem(
             context,
-            Icons.list,
+            'assets/icons/majesticons_user.svg',
             currentIndex == AppModel.tabTypes,
             () => context.read<AppModel>().changeTab(AppModel.tabTypes),
           ),
@@ -204,42 +216,42 @@ class HomePage extends StatelessWidget {
       onWillPop: () => _onWillPop(context),
       child: Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: true,
-          leading: _renderLeading(context),
-          actions: [
-            //const SizedBox(width: 42),
-            if (currentSongId > 0)
-              IconButton(
-                onPressed: () => push(context, KaraokePage(currentSongId)),
-                icon: const Icon(Icons.music_note),
-                color: const Color(0xff5c6bef),
-              ),
-            //const Spacer(),
-            if (MyApp.homeResponse?.login.enabled ?? false)
-              IconButton(
-                onPressed: () => push(context, const UserPage()),
-                icon: const HeroIcon(
-                  HeroIcons.userCircle,
-                  size: 24,
-                  solid: true,
-                  color: Color(0xff5c6bef),
-                ),
-              ),
-            Switch(
-              value: !isLight,
-              onChanged: (e) => context.read<AppModel>().isLight =
-                  !context.read<AppModel>().isLight,
-              inactiveThumbColor: const Color(0xff5c6bef),
-              inactiveTrackColor: Colors.white,
-              activeColor: const Color(0xff5c6bef),
-              activeTrackColor: const Color(0xff707070),
-            ),
-            w12(),
-          ],
-        ),
+        // appBar: AppBar(
+        //   backgroundColor: Colors.transparent,
+        //   elevation: 0,
+        //   centerTitle: true,
+        //   leading: _renderLeading(context),
+        //   actions: [
+        //     //const SizedBox(width: 42),
+        //     if (currentSongId > 0)
+        //       IconButton(
+        //         onPressed: () => push(context, KaraokePage(currentSongId)),
+        //         icon: const Icon(Icons.music_note),
+        //         color: const Color(0xff5c6bef),
+        //       ),
+        //     //const Spacer(),
+        //     if (MyApp.homeResponse?.login.enabled ?? false)
+        //       IconButton(
+        //         onPressed: () => push(context, const UserPage()),
+        //         icon: const HeroIcon(
+        //           HeroIcons.userCircle,
+        //           size: 24,
+        //           solid: true,
+        //           color: Color(0xff5c6bef),
+        //         ),
+        //       ),
+        //     Switch(
+        //       value: !isLight,
+        //       onChanged: (e) => context.read<AppModel>().isLight =
+        //           !context.read<AppModel>().isLight,
+        //       inactiveThumbColor: const Color(0xff5c6bef),
+        //       inactiveTrackColor: Colors.white,
+        //       activeColor: const Color(0xff5c6bef),
+        //       activeTrackColor: const Color(0xff707070),
+        //     ),
+        //     w12(),
+        //   ],
+        // ),
         body: BackgroundImage(child: _renderBody(context)),
         bottomNavigationBar: _renderBottomBar(context),
         //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
@@ -276,16 +288,18 @@ class HomePage extends StatelessWidget {
 
   Widget _renderBottomBarItem(
     BuildContext context,
-    IconData iconData,
+    String iconPath,
     bool active,
     Function() onTap,
   ) {
     return GestureDetector(
       onTap: () => onTap(),
-      child: Icon(
-        iconData,
-        color: active ? const Color(0xffa63de5) : const Color(0xff403d57),
-        size: 30,
+      child: Container(
+        color: Colors.transparent,
+        child: SvgPicture.asset(
+          iconPath,
+          color: active ? const Color(0xffa63de5) : const Color(0xff403d57),
+        ),
       ),
     );
   }
