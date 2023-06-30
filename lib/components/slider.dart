@@ -12,13 +12,23 @@ import 'package:supercharged/supercharged.dart';
 class _Model extends ChangeNotifier {
   PageController controller = PageController();
   late Timer timer;
+  int index = 0;
 
   _Model() {
+    controller.addListener(() {
+      index = (controller.page?.toInt() ?? 0);
+      notifyListeners();
+    });
+
     timer = Timer.periodic(5.seconds, (timer) {
       if (controller.page == null) return;
 
       if (controller.position.pixels >= controller.position.maxScrollExtent) {
-        controller.animateToPage(0, duration: 2.milliseconds, curve: Curves.linear);
+        controller.animateToPage(
+          0,
+          duration: 2.milliseconds,
+          curve: Curves.linear,
+        );
         return;
       }
 
@@ -50,21 +60,22 @@ class ImageSliderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: aspectRatio ?? 3.0,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
-        decoration: BoxDecoration(
-          color: Colors.grey.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(pagePaddingVal / 2),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(pagePaddingVal / 2),
-          child: ChangeNotifierProvider(
-            create: (_) => _Model(),
-            builder: (context, _) => _renderPageView(context),
+    return ChangeNotifierProvider(
+      create: (_) => _Model(),
+      builder: (context, _) => Column(
+        children: [
+          AspectRatio(
+            aspectRatio: aspectRatio ?? 2.18,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey.withOpacity(0.1),
+              ),
+              child: _renderPageView(context),
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+          _renderBullets(context),
+        ],
       ),
     );
   }
@@ -92,6 +103,28 @@ class ImageSliderView extends StatelessWidget {
         ],
       ),
       itemCount: images.length * 100,
+    );
+  }
+
+  Widget _renderBullets(BuildContext context) {
+    final index = context.select((_Model v) => v.index);
+    return Wrap(
+      runSpacing: 4,
+      spacing: 4,
+      children: images
+          .asMap()
+          .entries
+          .map((e) => Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: e.key == index % images.length
+                      ? const Color(0xffa63de5)
+                      : const Color(0x14ffffff),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ))
+          .toList(),
     );
   }
 }

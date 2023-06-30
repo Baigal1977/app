@@ -35,28 +35,6 @@ class HomePage extends StatelessWidget {
         if (currentSongId <= 0) return _renderScaffold(context);
 
         return _renderScaffold(context);
-
-        return CustomFloatingActionButton(
-          body: _renderScaffold(context),
-          options: [
-            FloatingActionButton.small(
-              onPressed: () {
-                final currentSongId = context.read<AppModel>().currentSongId;
-                if (currentSongId <= 0) return;
-                push(context, KaraokePage(currentSongId));
-              },
-              child: const Icon(Icons.play_arrow),
-            ),
-            FloatingActionButton.small(
-              onPressed: () => push(context, const QueuePage()),
-              child: const Icon(Icons.queue_music),
-            ),
-          ],
-          backgroundColor: Colors.black12,
-          type: CustomFloatingActionButtonType.verticalUp,
-          openFloatingActionButton: const HeroIcon(HeroIcons.menu, color: Colors.black),
-          closeFloatingActionButton: const HeroIcon(HeroIcons.x, color: Colors.black),
-        );
       },
     );
   }
@@ -83,17 +61,92 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderBottomBar(BuildContext context) {
+    final currentIndex = context.select((AppModel v) => v.tabIdx);
+    return Container(
+      height: 84 + MediaQuery.of(context).padding.bottom,
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+      decoration: const BoxDecoration(
+          color: Colors.black,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+          )),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          Icon(
+            Icons.home_outlined,
+            color: currentIndex == AppModel.tabHome
+                ? const Color(0xffa63de5)
+                : const Color(0xff403d57),
+            size: 30,
+          ),
+          Icon(
+            Icons.queue_music_outlined,
+            color: currentIndex == AppModel.tabSongs
+                ? const Color(0xffa63de5)
+                : const Color(0xff403d57),
+            size: 30,
+          ),
+          Container(
+            height: 54,
+            width: 54,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(54),
+              gradient: const LinearGradient(
+                colors: [Color(0xff9540ef), Color(0xff871296)],
+                stops: [0, 1],
+              ),
+            ),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                HeroIcon(
+                  HeroIcons.musicNote,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ],
+            ),
+          ),
+          HeroIcon(
+            HeroIcons.heart,
+            color: currentIndex == AppModel.tabSaved
+                ? const Color(0xffa63de5)
+                : const Color(0xff403d57),
+            size: 30,
+          ),
+          Icon(
+            Icons.list,
+            color: currentIndex == AppModel.tabTypes
+                ? const Color(0xffa63de5)
+                : const Color(0xff403d57),
+            size: 30,
+          ),
+        ],
+      ),
+    );
+
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
       showSelectedLabels: false,
       showUnselectedLabels: false,
       currentIndex: context.select((AppModel v) => v.tabIdx),
+      backgroundColor: Colors.black,
       items: const [
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.home, solid: false), label: 'a'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicNote, solid: false), label: 'c'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: false), label: 'b'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: false), label: 'b'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: false), label: 'b'),
+        BottomNavigationBarItem(
+          icon: HeroIcon(HeroIcons.home, solid: false),
+          label: 'a',
+        ),
+        BottomNavigationBarItem(
+            icon: HeroIcon(HeroIcons.musicNote, solid: false), label: 'c'),
+        BottomNavigationBarItem(
+            icon: HeroIcon(HeroIcons.user, solid: false), label: 'b'),
+        BottomNavigationBarItem(
+            icon: HeroIcon(HeroIcons.heart, solid: false), label: 'b'),
+        BottomNavigationBarItem(
+            icon: HeroIcon(HeroIcons.clipboardList, solid: false), label: 'b'),
       ],
       onTap: (e) {
         final currentFocus = FocusScope.of(context);
@@ -183,7 +236,8 @@ class HomePage extends StatelessWidget {
               ),
             Switch(
               value: !isLight,
-              onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
+              onChanged: (e) => context.read<AppModel>().isLight =
+                  !context.read<AppModel>().isLight,
               inactiveThumbColor: const Color(0xff5c6bef),
               inactiveTrackColor: Colors.white,
               activeColor: const Color(0xff5c6bef),

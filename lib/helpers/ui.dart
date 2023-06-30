@@ -33,6 +33,8 @@ Widget h12() => const SizedBox(height: 12);
 
 Widget h24() => const SizedBox(height: 24);
 
+Widget h26() => const SizedBox(height: 26);
+
 Widget h36() => const SizedBox(height: 36);
 
 Widget h48() => const SizedBox(height: 48);
@@ -51,14 +53,17 @@ void checkVersion(BuildContext context) async {
   getVersion(packageInfo.packageName).then((version) {
     if (version == null) return;
 
-    final storeVersion = version.version.split('.').map((e) => int.parse(e)).toList();
-    final packageVersion = packageInfo.version.split('.').map((e) => int.parse(e)).toList();
+    final storeVersion =
+        version.version.split('.').map((e) => int.parse(e)).toList();
+    final packageVersion =
+        packageInfo.version.split('.').map((e) => int.parse(e)).toList();
     info(storeVersion);
     info(packageVersion);
 
     if (storeVersion.length != packageVersion.length) return;
     final num1 = storeVersion[0] + storeVersion[1] * 1000 + storeVersion[2];
-    final num2 = packageVersion[0] + packageVersion[1] * 1000 + packageVersion[2];
+    final num2 =
+        packageVersion[0] + packageVersion[1] * 1000 + packageVersion[2];
 
     if (num1 <= num2) return;
     showDialog<bool>(
@@ -71,10 +76,14 @@ void checkVersion(BuildContext context) async {
             Text(
               'Шинэ хувилбар татах',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.subtitle1?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context)
+                  .textTheme
+                  .subtitle1
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             h24(),
-            const Text('Шинэ хувилбар гарлаа, татаж авна уу?', maxLines: 4, textAlign: TextAlign.center),
+            const Text('Шинэ хувилбар гарлаа, татаж авна уу?',
+                maxLines: 4, textAlign: TextAlign.center),
           ],
         ),
         actions: [
@@ -87,7 +96,8 @@ void checkVersion(BuildContext context) async {
               final url = version.url;
               if (await canLaunch(url)) launch(url);
             },
-            child: const Text('Шинэчлэх', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Шинэчлэх',
+                style: TextStyle(fontWeight: FontWeight.bold)),
           )
         ],
       ),
@@ -163,7 +173,8 @@ List<Widget> navActions(BuildContext context) {
       ),
     Switch(
       value: !isLight,
-      onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
+      onChanged: (e) =>
+          context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
       inactiveThumbColor: const Color(0xff5c6bef),
       inactiveTrackColor: Colors.white,
       activeColor: const Color(0xff5c6bef),

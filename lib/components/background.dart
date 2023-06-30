@@ -14,7 +14,7 @@ class BackgroundImage extends StatelessWidget {
         Positioned.fill(
           child: Transform.scale(
             scale: 1.2,
-            child: Image.asset('assets/img/home_background.png'),
+            child: Image.asset('assets/img/background.png'),
           ),
         ),
         Positioned.fill(

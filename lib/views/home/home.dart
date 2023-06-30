@@ -16,8 +16,11 @@ import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:gerkaraoke/views/divider.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
+
+import '../../components/view_page.dart';
 
 class _Model extends ChangeNotifier {
   bool loading = true;
@@ -49,73 +52,61 @@ class HomeTabSectionView extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
-    return Column(
-      children: [
-        h24(),
-        _renderSlider(context),
-        const DividerView(),
-        _renderMenu(context),
-        const DividerView(),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _renderSection1(context)),
-                w12(),
-                Expanded(child: _renderSection2(context)),
-              ],
-            ),
-          ),
-        ),
-
-        // const DividerView(),
-        // _renderSection3(context),
-      ],
-    );
-
-    return Scrollbar(
-      child: SingleChildScrollView(
-        padding: MediaQuery.of(context).padding,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            h24(),
-            _renderSlider(context),
-            const DividerView(),
-            _renderMenu(context),
-            const DividerView(),
-            // _renderSection1(context),
-            // const DividerView(),
-            // _renderSection2(context),
-
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: _renderSection1(context)),
-                  w12(),
-                  Expanded(child: _renderSection2(context)),
-                ],
-              ),
-            ),
-
-            // const DividerView(),
-            // _renderSection3(context),
-            h24(),
-          ],
-        ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          _renderSlider(context),
+          h26(),
+          _renderMenuNew(context),
+          h26(),
+          _renderSection1(context),
+          h26(),
+          _renderSection2(context),
+        ],
       ),
     );
   }
 
   Widget _renderSection1(BuildContext context) {
     final items = context.select((_Model v) => v.response.songs.latest);
-    final isLight = context.select((AppModel v) => v.isLight);
+
+    return Column(
+      children: [
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Шинээр нэмэгдсэн',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              'Бүгдийг үзэх',
+              style: TextStyle(
+                color: Color(0xfff2f4f7),
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children:
+                items.map((e) => _renderSectionSongNew(context, e)).toList(),
+          ),
+        ),
+      ],
+    );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -179,6 +170,43 @@ class HomeTabSectionView extends StatelessWidget {
 
   Widget _renderSection2(BuildContext context) {
     final items = context.select((_Model v) => v.response.songs.popular);
+
+    return Column(
+      children: [
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Их дуулагдсан',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              'Бүгдийг үзэх',
+              style: TextStyle(
+                color: Color(0xfff2f4f7),
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children:
+                items.map((e) => _renderSectionSongNew(context, e)).toList(),
+          ),
+        ),
+      ],
+    );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -343,10 +371,6 @@ class HomeTabSectionView extends StatelessWidget {
         ),
       ],
     );
-    return MongolText(
-      label,
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'MongolianScript'),
-    );
   }
 
   Widget _renderSlider(BuildContext context) {
@@ -354,172 +378,154 @@ class HomeTabSectionView extends StatelessWidget {
     return ImageSliderView(images: response.sliders);
   }
 
-  Widget _renderMenu(BuildContext context) {
+  Widget _renderMenuNew(BuildContext context) {
+    final app = context.read<AppModel>();
     final response = context.select((_Model v) => v.response);
-    return Padding(
-      padding: const EdgeInsets.only(left: pagePaddingVal / 2 + 8, right: pagePaddingVal),
-      child: Row(
-        children: [
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Row(
+
+    return Row(
+      children: [
+        Expanded(
+          child: AspectRatio(
+            aspectRatio: 103 / 139,
+            child: _renderMenuItemNew(
+              context,
+              'Бүх дуу',
+              response.menus.songs.hash,
+              response.menus.songs.image,
+              () => app.changeTab(AppModel.tabSongs),
+            ),
+          ),
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: AspectRatio(
+            aspectRatio: 103 / 139,
+            child: _renderMenuItemNew(
+              context,
+              'Хамтлаг\nдуучид',
+              response.menus.singers.hash,
+              response.menus.singers.image,
+              () => app.changeTab(AppModel.tabSingers),
+            ),
+          ),
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: AspectRatio(
+            aspectRatio: 103 / 139,
+            child: _renderMenuItemNew(
+              context,
+              'Aнгилал',
+              response.menus.types.hash,
+              response.menus.types.image,
+              () => app.changeTab(AppModel.tabTypes),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderMenuItemNew(
+    BuildContext context,
+    String label,
+    String hash,
+    String image,
+    Function()? onPressed,
+  ) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: BlurHashImageView(
+            hash: hash,
+            url: image,
+            borderRadius: 0,
+            onPressed: onPressed,
+          ),
+        ),
+        Positioned(
+          left: 17,
+          bottom: 24,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xfff2f4f7),
+              fontFamily: 'Mulish',
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderSectionSongNew(BuildContext context, HomeSong e) {
+    return GestureDetector(
+      onTap: () => push(context, SongPage(e.id)),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 18),
+        child: SizedBox(
+          width: 130,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 130,
+                height: 130,
+                color: Colors.white.withOpacity(0.1),
+                child: Image.network(
+                  e.singers.first.smallImageUrl,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Transform.translate(
-                    offset: const Offset(-8, 0),
-                    child: const MongolText(
-                      'ᠪᠦᠬᠦ ᠳᠠᠭᠤᠤ',
-                      style: TextStyle(
-                        fontFamily: 'Baiti',
-                        //fontFamily: 'MongolianScript',
-                        fontSize: 36,
-                      ),
-                    ),
-                  ),
                   Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: BlurHashImageView(
-                        hash: response.menus.songs.hash,
-                        url: response.menus.songs.image,
-                        onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSongs),
+                    child: Text(
+                      e.singers.map((singer) => singer.name).join(', '),
+                      overflow: TextOverflow.clip,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        color: Color(0xfff2f4f7),
+                        fontFamily: 'Mulish',
+                        fontWeight: FontWeight.w700,
                       ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  const HeroIcon(
+                    HeroIcons.microphone,
+                    solid: true,
+                    size: 16,
+                    color: Color(0xffa63de5),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    e.playCount.toString(),
+                    style: const TextStyle(
+                      color: Color(0xfff2f4f7),
+                      fontFamily: 'Mulish',
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-          w12(),
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 1.3,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AspectRatio(
-                          aspectRatio: 1.3,
-                          child: Row(
-                            children: [
-                              const MongolText(
-                                //'ᠳᠠᠭᠤᠴᠢᠨ',
-                                'ᠳᠠᠭᠤᠴᠢᠳ',
-                                style: TextStyle(
-                                  //fontFamily: 'MongolianScript',
-                                  fontFamily: 'Baiti',
-                                  fontSize: 22,
-                                ),
-                              ),
-                              Expanded(
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: BlurHashImageView(
-                                    hash: response.menus.singers.hash,
-                                    url: response.menus.singers.image,
-                                    onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSingers),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      w12(),
-                      Expanded(
-                        child: AspectRatio(
-                          aspectRatio: 1.3,
-                          child: Row(
-                            children: [
-                              const MongolText(
-                                //'ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠰᠠᠨ',
-                                'ᠮᠢᠨᠦ ᠳᠠᠭᠤᠤ',
-                                style: TextStyle(
-                                  fontFamily: 'Baiti',
-                                  fontSize: 22,
-                                ),
-                              ),
-                              Expanded(
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: BlurHashImageView(
-                                    hash: response.menus.saved.hash,
-                                    url: response.menus.saved.image,
-                                    onPressed: () => context.read<AppModel>().changeTab(AppModel.tabSaved),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  h6(),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AspectRatio(
-                          aspectRatio: 1.3,
-                          child: Row(
-                            children: [
-                              const MongolText(
-                                'ᠲᠥᠷᠦᠯ',
-                                style: TextStyle(
-                                  fontFamily: 'Baiti',
-                                  fontSize: 22,
-                                ),
-                              ),
-                              Expanded(
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: BlurHashImageView(
-                                    hash: response.menus.types.hash,
-                                    url: response.menus.types.image,
-                                    onPressed: () => context.read<AppModel>().changeTab(AppModel.tabTypes),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      w12(),
-                      Expanded(
-                        child: AspectRatio(
-                          aspectRatio: 1.3,
-                          child: Row(
-                            children: [
-                              const MongolText(
-                                //'ᠬᠠᠮᠲᠤᠯᠢᠭ',
-                                'ᠪᠤᠰᠤᠳ',
-                                style: TextStyle(
-                                  fontFamily: 'Baiti',
-                                  fontSize: 22,
-                                ),
-                              ),
-                              Expanded(
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: BlurHashImageView(
-                                    hash: response.menus.products.hash,
-                                    url: response.menus.products.image,
-                                    onPressed: () => push(context, const ProductsPage()),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              const SizedBox(height: 4),
+              Text(
+                e.name,
+                style: const TextStyle(
+                  color: Color(0xff808080),
+                  fontSize: 12,
+                  fontFamily: 'Mulish',
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
