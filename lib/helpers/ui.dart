@@ -54,6 +54,8 @@ Widget w20() => const SizedBox(width: 20);
 
 Widget w24() => const SizedBox(width: 24);
 
+Widget w36() => const SizedBox(width: 36);
+
 Widget renderSlogan() {
   return const Text(
     'Дуртай дуугаа сонсоод, дуул',
@@ -173,6 +175,28 @@ Widget renderSong(BuildContext context, SongListResponseData item) {
   );
 }
 
+Widget renderLeading(BuildContext context) {
+  return SizedBox(
+    width: 40,
+    height: 40,
+    child: Material(
+      borderRadius: BorderRadius.circular(16),
+      color: Colors.white.withOpacity(0.2),
+      child: InkWell(
+        onTap: () => pop(context),
+        borderRadius: BorderRadius.circular(16),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            HeroIcon(HeroIcons.chevronLeft, size: 20),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 void checkVersion(BuildContext context) async {
   final packageInfo = await PackageInfo.fromPlatform();
 
@@ -276,6 +300,8 @@ Color genColor(String hex, double shade) {
 Color toColor(String hex) => Color(hexToInt(hex));
 
 List<Widget> navActions(BuildContext context) {
+  return [];
+
   final isLight = context.select((AppModel v) => v.isLight);
   final currentSongId = context.select((AppModel v) => v.currentSongId);
 

@@ -50,10 +50,47 @@ class SingerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
+      // appBar: PreferredSize(
+      //   preferredSize: Size.fromHeight(
+      //     40 + MediaQuery.of(context).padding.top,
+      //   ), // Set this height
+      //   child: Container(
+      //     margin: EdgeInsets.only(
+      //       top: MediaQuery.of(context).padding.top,
+      //     ),
+      //     child: Row(
+      //       mainAxisAlignment: MainAxisAlignment.start,
+      //       crossAxisAlignment: CrossAxisAlignment.start,
+      //       children: [
+      //         w36(),
+      //         renderLeading(context),
+      //         const Spacer(),
+      //         renderLeading(context),
+      //         w36(),
+      //       ],
+      //     ),
+      //   ),
+      // ),
+      // appBar: AppBar(
+      //   leading: null,
+      //   //toolbarHeight: 40 + MediaQuery.of(context).padding.top,
+      //   flexibleSpace: Container(
+      //     color: Colors.orange,
+      //     child: const Row(
+      //       children: [
+      //         Text('One'),
+      //         Text('Two'),
+      //         Text('Three'),
+      //         Text('Four'),
+      //       ],
+      //     ),
+      //   ),
+      // ),
       // appBar: AppBar(
       //   backgroundColor: Colors.transparent,
       //   elevation: 0,
       //   centerTitle: true,
+      //   leading: renderLeading(context),
       //   actions: navActions(context),
       // ),
       body: ChangeNotifierProvider(
@@ -73,7 +110,7 @@ class SingerPage extends StatelessWidget {
         children: [
           Positioned.fill(
             child: CachedNetworkImage(
-              imageUrl: singerData.data.images.small,
+              imageUrl: singerData.data.images.big,
               fit: BoxFit.cover,
             ),
           ),
@@ -89,6 +126,15 @@ class SingerPage extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          ),
+          Positioned(
+            left: 35,
+            top: 20 + MediaQuery.of(context).padding.top,
+            child: Row(
+              children: [
+                renderLeading(context),
+              ],
             ),
           ),
           Positioned(
