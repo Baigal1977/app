@@ -120,7 +120,7 @@ Widget renderLeading(BuildContext context) {
     height: 40,
     child: Material(
       borderRadius: BorderRadius.circular(16),
-      color: Colors.white.withOpacity(0.2),
+      color: Colors.white.withOpacity(0.5),
       child: InkWell(
         onTap: () => pop(context),
         borderRadius: BorderRadius.circular(16),

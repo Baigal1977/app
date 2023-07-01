@@ -4,16 +4,23 @@ import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:heroicons/heroicons.dart';
 
 class NewHeader extends StatelessWidget {
-  const NewHeader(this.imageUrl, this.name, this.count, {super.key});
+  const NewHeader(
+    this.imageUrl,
+    this.name,
+    this.count, {
+    super.key,
+    this.aspectRatio = 1.0,
+  });
 
   final String imageUrl;
   final String name;
   final int count;
+  final double aspectRatio;
 
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 1,
+      aspectRatio: aspectRatio,
       child: Stack(
         children: [
           Positioned.fill(

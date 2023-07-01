@@ -7,6 +7,7 @@ import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/actions.dart';
 import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/new/song_header.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
@@ -33,7 +34,8 @@ class _Model extends ChangeNotifier {
 
   late SongDetailResponse data;
 
-  bool get inQueue => service<AppModel>().songs.filter((e) => e.id == id).isNotEmpty;
+  bool get inQueue =>
+      service<AppModel>().songs.filter((e) => e.id == id).isNotEmpty;
 
   _Model(this.id) {
     final api = service<ApiService>();
@@ -119,12 +121,12 @@ class SongPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        actions: navActions(context),
-      ),
+      // appBar: AppBar(
+      //   backgroundColor: Colors.transparent,
+      //   elevation: 0,
+      //   centerTitle: true,
+      //   actions: navActions(context),
+      // ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
         builder: (context, _) => Consumer<AppModel>(
@@ -137,11 +139,38 @@ class SongPage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
     final data = context.select((_Model v) => v.data);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NewSongHeader(
+          data.data.singers.first.bigImgUrl,
+          data.data.singers.first.name,
+          data.data.nameNew,
+          data.data.viewCount,
+        ),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _renderAddToPlaylist(context),
+              h26(),
+              _renderPlay(context),
+              h26(),
+              _renderSave(context),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final isLight = context.select((AppModel v) => v.isLight);
+
     return Column(
       children: [
         SizedBox(
@@ -153,13 +182,18 @@ class SongPage extends StatelessWidget {
                   ? Positioned.fill(
                       child: ColorFiltered(
                         colorFilter: ColorFilter.mode(
-                          isLight ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6),
+                          isLight
+                              ? Colors.white.withOpacity(0.6)
+                              : Colors.black.withOpacity(0.6),
                           isLight ? BlendMode.lighten : BlendMode.darken,
                         ),
                         child: Image.network(
                           ref == 0
                               ? data.data.singers.first.bigImgUrl
-                              : data.data.singers.filter((e) => e.id == ref).first.bigImgUrl,
+                              : data.data.singers
+                                  .filter((e) => e.id == ref)
+                                  .first
+                                  .bigImgUrl,
                           fit: BoxFit.cover,
                         ),
                         // child: BlurHash(
@@ -202,9 +236,13 @@ class SongPage extends StatelessWidget {
               children: [
                 _renderButton(
                   context,
-                  context.select((_Model v) => v.inQueue) ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ' : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
+                  context.select((_Model v) => v.inQueue)
+                      ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ'
+                      : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
                   false,
-                  context.select((_Model v) => v.inQueue) ? HeroIcons.minus : HeroIcons.plus,
+                  context.select((_Model v) => v.inQueue)
+                      ? HeroIcons.minus
+                      : HeroIcons.plus,
                   () {
                     if (context.read<_Model>().inQueue) {
                       _deQueueSong(context, data);
@@ -223,11 +261,17 @@ class SongPage extends StatelessWidget {
                 ),
                 _renderButton(
                   context,
-                  context.select((_Model v) => v.isSaved) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
+                  context.select((_Model v) => v.isSaved)
+                      ? 'ᠬᠠᠰᠤᠬᠤ'
+                      : 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
                   context.select((_Model v) => v.saving),
-                  context.select((_Model v) => v.isSaved) ? HeroIcons.minusCircle : HeroIcons.heart,
+                  context.select((_Model v) => v.isSaved)
+                      ? HeroIcons.minusCircle
+                      : HeroIcons.heart,
                   () {
-                    context.read<_Model>().isSaved ? _removeSong(context) : _saveSong(context);
+                    context.read<_Model>().isSaved
+                        ? _removeSong(context)
+                        : _saveSong(context);
                   },
                 ),
               ],
@@ -316,7 +360,8 @@ class SongPage extends StatelessWidget {
     if (data.data.singers.isNotEmpty && ref == 0) {
       singerName = data.data.singers.first.nameScript;
     } else if (data.data.singers.isNotEmpty && ref > 0) {
-      singerName = data.data.singers.filter((e) => e.id == ref).first.nameScript;
+      singerName =
+          data.data.singers.filter((e) => e.id == ref).first.nameScript;
     }
 
     return Align(
@@ -350,7 +395,10 @@ class SongPage extends StatelessWidget {
                           image: CachedNetworkImageProvider(
                             ref == 0
                                 ? data.data.singers.first.bigImgUrl
-                                : data.data.singers.filter((e) => e.id == ref).first.bigImgUrl,
+                                : data.data.singers
+                                    .filter((e) => e.id == ref)
+                                    .first
+                                    .bigImgUrl,
                           ),
                           fit: BoxFit.cover,
                         )
@@ -405,5 +453,85 @@ class SongPage extends StatelessWidget {
 
   void _playSong(BuildContext context, SongDetailResponse data) {
     push(context, KaraokePage(data.data.id));
+  }
+
+  Widget _renderPlayIcon() {
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(50),
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xff9643f6),
+            Color(0xff850b87),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(Icons.play_arrow, size: 32),
+        ],
+      ),
+    );
+  }
+
+  Widget _renderPlay(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _renderPlayIcon(),
+        w20(),
+        const Text(
+          'Тоглуулах',
+          style: TextStyle(
+            color: Color(0xfff2f4f7),
+            fontSize: 20,
+            fontFamily: 'Mulish',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderAddToPlaylist(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const HeroIcon(HeroIcons.plusCircle, size: 24),
+        w20(),
+        const Text(
+          'Сануулах',
+          style: TextStyle(
+            color: Color(0xfff2f4f7),
+            fontSize: 16,
+            fontFamily: 'Mulish',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderSave(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const HeroIcon(HeroIcons.heart, size: 24),
+        w20(),
+        const Text(
+          'Хадгалах',
+          style: TextStyle(
+            color: Color(0xfff2f4f7),
+            fontSize: 16,
+            fontFamily: 'Mulish',
+          ),
+        ),
+      ],
+    );
   }
 }
