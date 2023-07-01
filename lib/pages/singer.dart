@@ -50,12 +50,12 @@ class SingerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        actions: navActions(context),
-      ),
+      // appBar: AppBar(
+      //   backgroundColor: Colors.transparent,
+      //   elevation: 0,
+      //   centerTitle: true,
+      //   actions: navActions(context),
+      // ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
         builder: (context, _) => BackgroundImage(
@@ -67,6 +67,72 @@ class SingerPage extends StatelessWidget {
 
   Widget _renderHeader(BuildContext context) {
     final singerData = context.select((_Model v) => v.singerData);
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CachedNetworkImage(
+              imageUrl: singerData.data.images.small,
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned.fill(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 35,
+            bottom: 15,
+            right: 35,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    singerData.data.nameNew,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontFamily: 'Mulish',
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const HeroIcon(
+                  HeroIcons.musicNote,
+                  color: Color(0xffa63de5),
+                  size: 18,
+                ),
+                w6(),
+                Text(
+                  singerData.data.songsCount.toString(),
+                  style: const TextStyle(
+                    color: Color(0xfff2f4f7),
+                    fontSize: 16,
+                    fontFamily: 'Mulish',
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
     return AspectRatio(
       aspectRatio: 1.2,
       child: Stack(
@@ -109,7 +175,8 @@ class SingerPage extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(pagePaddingVal / 2),
                 image: DecorationImage(
-                  image: CachedNetworkImageProvider(singerData.data.images.small),
+                  image:
+                      CachedNetworkImageProvider(singerData.data.images.small),
                   fit: BoxFit.cover,
                 ),
                 boxShadow: [
@@ -137,7 +204,8 @@ class SingerPage extends StatelessWidget {
     );
   }
 
-  Widget _renderItem(BuildContext context, SingerDetailResponseDataSongs data, int index) {
+  Widget _renderItem(
+      BuildContext context, SingerDetailResponseDataSongs data, int index) {
     return InkWell(
       onTap: () => push(context, SongPage(data.id, ref: id)),
       child: Padding(
@@ -207,7 +275,12 @@ class SingerPage extends StatelessWidget {
     );
   }
 
-  Widget _renderNavItem(BuildContext context, bool isActive, int index, HeroIcons iconData) {
+  Widget _renderNavItem(
+    BuildContext context,
+    bool isActive,
+    int index,
+    HeroIcons iconData,
+  ) {
     return Expanded(
       child: InkWell(
         onTap: () => context.read<_Model>().selectTab(index),
@@ -265,12 +338,76 @@ class SingerPage extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          _renderHeader(context),
+          _renderSongList(context),
+        ],
+      ),
+    );
+
     return Column(
       children: [
         _renderHeader(context),
         _renderNavigation(context),
         _renderContent(context),
       ],
+    );
+  }
+
+  Widget _renderSongList(BuildContext context) {
+    final data = context.select((_Model v) => v.singerData.data.songs);
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: data
+            .asMap()
+            .entries
+            .map((e) => _renderSongListItem(context, e.value, e.key))
+            .toList(),
+      ),
+    );
+  }
+
+  Widget _renderSongListItem(
+    BuildContext context,
+    SingerDetailResponseDataSongs value,
+    int key,
+  ) {
+    return GestureDetector(
+      onTap: () => push(context, SongPage(value.id)),
+      behavior: HitTestBehavior.translucent,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              '${key + 1}.',
+              style: const TextStyle(
+                color: Color(0xfff2f4f7),
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            w12(),
+            Expanded(
+              child: Text(
+                value.name,
+                style: const TextStyle(
+                  color: Color(0xccf2f4f7),
+                  fontSize: 12,
+                  fontFamily: 'Mulish',
+                ),
+              ),
+            ),
+            w12(),
+            const HeroIcon(HeroIcons.play),
+          ],
+        ),
+      ),
     );
   }
 }
