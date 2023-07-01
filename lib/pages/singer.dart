@@ -6,6 +6,7 @@ import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:gerkaraoke/components/actions.dart';
 import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/new/header.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -104,140 +105,10 @@ class SingerPage extends StatelessWidget {
 
   Widget _renderHeader(BuildContext context) {
     final singerData = context.select((_Model v) => v.singerData);
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CachedNetworkImage(
-              imageUrl: singerData.data.images.big,
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 35,
-            top: 20 + MediaQuery.of(context).padding.top,
-            child: Row(
-              children: [
-                renderLeading(context),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 35,
-            bottom: 15,
-            right: 35,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Text(
-                    singerData.data.nameNew,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontFamily: 'Mulish',
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const HeroIcon(
-                  HeroIcons.musicNote,
-                  color: Color(0xffa63de5),
-                  size: 18,
-                ),
-                w6(),
-                Text(
-                  singerData.data.songsCount.toString(),
-                  style: const TextStyle(
-                    color: Color(0xfff2f4f7),
-                    fontSize: 16,
-                    fontFamily: 'Mulish',
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-
-    return AspectRatio(
-      aspectRatio: 1.2,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.network(
-              singerData.data.images.small,
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              color: const Color(0xff1a1f4a).withOpacity(0.8),
-            ),
-          ),
-          // Positioned(
-          //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-          //   left: pagePaddingVal / 2,
-          //   child: IconButton(
-          //     onPressed: () => pop(context),
-          //     icon: const HeroIcon(
-          //       HeroIcons.arrowLeft,
-          //       size: 24,
-          //       solid: true,
-          //       color: Color(0xff5c6bef),
-          //     ),
-          //   ),
-          // ),
-          // Positioned(
-          //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-          //   right: pagePaddingVal / 2,
-          //   child: const RightActions(),
-          // ),
-          Align(
-            alignment: Alignment.center,
-            child: Container(
-              margin: const EdgeInsets.only(top: 180 / 3),
-              width: 180,
-              height: 180,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(pagePaddingVal / 2),
-                image: DecorationImage(
-                  image:
-                      CachedNetworkImageProvider(singerData.data.images.small),
-                  fit: BoxFit.cover,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    offset: const Offset(0, 2),
-                    color: Colors.black.withOpacity(0.1),
-                    spreadRadius: 2,
-                    blurRadius: 2,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+    return NewHeader(
+      singerData.data.images.big,
+      singerData.data.nameNew,
+      singerData.data.songsCount,
     );
   }
 

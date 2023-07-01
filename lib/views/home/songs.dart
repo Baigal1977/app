@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
+import 'package:gerkaraoke/components/new/song_item.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -123,7 +124,7 @@ class HomeTabSongsView extends StatelessWidget {
     if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
     return Column(
-      children: data.map((e) => renderSong(context, e)).toList(),
+      children: data.map((e) => NewSongItem(e)).toList(),
     );
   }
 }
