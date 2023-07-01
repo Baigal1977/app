@@ -118,6 +118,7 @@ Widget renderSong(BuildContext context, SongListResponseData item) {
       FocusManager.instance.primaryFocus?.unfocus();
       push(context, SongPage(item.id));
     },
+    behavior: HitTestBehavior.translucent,
     child: Container(
       margin: const EdgeInsets.only(bottom: 24),
       child: Row(

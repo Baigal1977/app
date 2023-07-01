@@ -62,11 +62,12 @@ class HomePage extends StatelessWidget {
       height: 84 + MediaQuery.of(context).padding.bottom,
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
       decoration: const BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(16),
-            topRight: Radius.circular(16),
-          )),
+        color: Colors.black,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
+        ),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
@@ -264,6 +265,7 @@ class HomePage extends StatelessWidget {
 
         onTap();
       },
+      behavior: HitTestBehavior.translucent,
       child: Container(
         color: Colors.transparent,
         child: SvgPicture.asset(

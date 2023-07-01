@@ -140,6 +140,7 @@ class HomeTabSingersView extends StatelessWidget {
   Widget _renderItemNew(BuildContext context, SingerListResponseData item) {
     return GestureDetector(
       onTap: () => push(context, SingerPage(item.id)),
+      behavior: HitTestBehavior.translucent,
       child: Column(
         children: [
           AspectRatio(
