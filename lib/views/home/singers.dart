@@ -1,17 +1,16 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:gerkaraoke/components/blurhash_image.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
-import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/singer.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/singer/singer.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:just_debounce_it/just_debounce_it.dart';
-import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -89,15 +88,28 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top / 3),
-      child: Row(
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 20 + MediaQuery.of(context).padding.top,
+        bottom: 20 + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _renderSearch(context),
-          w12(),
-          Expanded(child: _renderGrid(context)),
+          renderSlogan(),
+          h6(),
+          renderTitle('Хамтлаг, дуучид'),
+          h24(),
+          renderSearch(
+            context,
+            (e) => _v(context).setSearchValue(e),
+            hint: 'Хамтлаг, дуучнаар хайх',
+          ),
+          h36(),
+          _renderGrid(context),
         ],
       ),
     );
@@ -111,96 +123,66 @@ class HomeTabSingersView extends StatelessWidget {
     final data = context.select((_Model v) => v.items.data);
     if (total == 0) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final w = constraints.maxWidth / 2;
-        return Scrollbar(
-          controller: _v(context).controller,
-          child: LayoutBuilder(
-            builder: (context, constraints) => GridView.builder(
-              padding: EdgeInsets.zero,
-              controller: _v(context).controller,
-              scrollDirection: Axis.vertical,
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: w,
-                //maxCrossAxisExtent: (constraints.maxWidth - 120),
-                //mainAxisExtent: (constraints.maxWidth - 120) / 2,
-              ),
-              itemCount: total,
-              itemBuilder: (context, index) => _renderItem(context, data[index], index),
-            ),
-          ),
-        );
-      },
-    );
+    return LayoutBuilder(builder: (context, constraints) {
+      return Wrap(
+        runSpacing: 36,
+        spacing: 24,
+        children: data
+            .map((e) => SizedBox(
+                  width: constraints.maxWidth / 2 - 12,
+                  child: _renderItemNew(context, e),
+                ))
+            .toList(),
+      );
+    });
   }
 
-  Widget _renderSearch(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
-
-    return RotatedBox(
-      quarterTurns: 1,
-      child: TextField(
-        autofocus: false,
-        onChanged: (e) => _v(context).setSearchValue(e),
-        decoration: InputDecoration(
-          contentPadding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
-          prefixIcon: Icon(
-            Icons.search,
-            color: isLight ? Colors.black : Colors.white,
-            size: 24,
-          ),
-          hintText: 'ᠬᠠᠮᠲᠤᠯᠢᠭ᠂ ᠳᠠᠭᠤᠴᠢᠨ ᠢᠶᠠᠷ ᠬᠠᠶᠢᠬᠤ',
-          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 40),
-          focusedBorder: const OutlineInputBorder(
-            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
-            borderSide: BorderSide.none,
-            borderRadius: BorderRadius.zero,
-          ),
-          enabledBorder: const OutlineInputBorder(
-            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
-            borderSide: BorderSide.none,
-            borderRadius: BorderRadius.zero,
-          ),
-        ),
-        style: TextStyle(fontFamily: 'Baiti', fontSize: 23, color: isLight ? Colors.black : Colors.white),
-      ),
-    );
-  }
-
-  Widget _renderItem(BuildContext context, SingerListResponseData data, int index) {
-    return InkWell(
-      onTap: () {
-        FocusManager.instance.primaryFocus?.unfocus();
-        push(context, SingerPage(data.id));
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: pagePaddingVal),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            AspectRatio(
-              aspectRatio: 97 / 133,
-              child: BlurHashImageView(
-                hash: data.bigImgBlurHash,
-                url: data.bigImgUrl,
-                boxFit: BoxFit.contain,
-                borderRadius: pagePaddingVal,
-              ),
+  Widget _renderItemNew(BuildContext context, SingerListResponseData item) {
+    return GestureDetector(
+      onTap: () => push(context, SingerPage(item.id)),
+      child: Column(
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: CachedNetworkImage(
+              imageUrl: item.bigImgUrl,
+              fit: BoxFit.cover,
             ),
-            w6(),
-            MongolText(
-              data.nameScript,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontFamily: 'MongolianScript',
-                    fontSize: 16,
+          ),
+          h12(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  item.name,
+                  style: const TextStyle(
+                    color: Color(0xfff2f4f7),
+                    fontFamily: 'Mulish',
+                    fontWeight: FontWeight.w800,
                   ),
-              overflow: TextOverflow.fade,
-              maxLines: 1,
-            ),
-          ],
-        ),
+                ),
+              ),
+              const HeroIcon(
+                HeroIcons.musicNote,
+                size: 12,
+                color: Color(0xffa63de5),
+              ),
+              w6(),
+              Text(
+                item.songsCount.toString(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xfff2f4f7),
+                  fontFamily: 'Mulish',
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -54,20 +54,6 @@ class HomePage extends StatelessWidget {
         HomeTabTypesView(),
       ],
     );
-
-    return Padding(
-      padding: EdgeInsets.only(top: topSize),
-      child: IndexedStack(
-        index: context.select((AppModel v) => v.tabIdx),
-        children: const [
-          HomeTabSectionView(),
-          HomeTabSongsView(),
-          HomeTabSingersView(),
-          HomeTabSavedView(),
-          HomeTabTypesView(),
-        ],
-      ),
-    );
   }
 
   Widget _renderBottomBar(BuildContext context) {
@@ -93,31 +79,10 @@ class HomePage extends StatelessWidget {
           _renderBottomBarItem(
             context,
             'assets/icons/iconamoon_music-album-bold.svg',
-            currentIndex == AppModel.tabSongs,
-            () => context.read<AppModel>().changeTab(AppModel.tabSongs),
+            currentIndex == AppModel.tabSingers,
+            () => context.read<AppModel>().changeTab(AppModel.tabSingers),
           ),
-          Container(
-            height: 54,
-            width: 54,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(54),
-              gradient: const LinearGradient(
-                colors: [Color(0xff9540ef), Color(0xff871296)],
-                stops: [0, 1],
-              ),
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                HeroIcon(
-                  HeroIcons.musicNote,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ],
-            ),
-          ),
+          _renderBottomBarItemBig(context),
           _renderBottomBarItem(
             context,
             'assets/icons/majesticons_heart.svg',
@@ -293,12 +258,50 @@ class HomePage extends StatelessWidget {
     Function() onTap,
   ) {
     return GestureDetector(
-      onTap: () => onTap(),
+      onTap: () {
+        final currentFocus = FocusScope.of(context);
+        if (!currentFocus.hasPrimaryFocus) currentFocus.unfocus();
+
+        onTap();
+      },
       child: Container(
         color: Colors.transparent,
         child: SvgPicture.asset(
           iconPath,
           color: active ? const Color(0xffa63de5) : const Color(0xff403d57),
+        ),
+      ),
+    );
+  }
+
+  Widget _renderBottomBarItemBig(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        final currentFocus = FocusScope.of(context);
+        if (!currentFocus.hasPrimaryFocus) currentFocus.unfocus();
+
+        context.read<AppModel>().changeTab(AppModel.tabSongs);
+      },
+      child: Container(
+        height: 54,
+        width: 54,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(54),
+          gradient: const LinearGradient(
+            colors: [Color(0xff9540ef), Color(0xff871296)],
+            stops: [0, 1],
+          ),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            HeroIcon(
+              HeroIcons.musicNote,
+              color: Colors.white,
+              size: 24,
+            ),
+          ],
         ),
       ),
     );

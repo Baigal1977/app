@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -75,7 +76,11 @@ Widget renderTitle(String label) {
   );
 }
 
-Widget renderSearch(BuildContext context, Function(String) onChanged) {
+Widget renderSearch(
+  BuildContext context,
+  Function(String) onChanged, {
+  String hint = 'Дууны нэрээр хайх',
+}) {
   return TextField(
     autofocus: false,
     onChanged: (e) => onChanged(e),
@@ -86,7 +91,7 @@ Widget renderSearch(BuildContext context, Function(String) onChanged) {
         color: Colors.white,
         size: 24,
       ),
-      hintText: 'Дууны нэрээр хайх',
+      hintText: hint,
       hintStyle: const TextStyle(
         color: Color(0xadf2f4f7),
         fontFamily: 'Mulish',
@@ -109,7 +114,10 @@ Widget renderSearch(BuildContext context, Function(String) onChanged) {
 
 Widget renderSong(BuildContext context, SongListResponseData item) {
   return GestureDetector(
-    onTap: () => push(context, SongPage(item.id)),
+    onTap: () {
+      FocusManager.instance.primaryFocus?.unfocus();
+      push(context, SongPage(item.id));
+    },
     child: Container(
       margin: const EdgeInsets.only(bottom: 24),
       child: Row(
@@ -126,8 +134,8 @@ Widget renderSong(BuildContext context, SongListResponseData item) {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(30),
-              child: Image.network(
-                item.singers.first.smallImageUrl,
+              child: CachedNetworkImage(
+                imageUrl: item.singers.first.smallImageUrl,
                 fit: BoxFit.cover,
               ),
             ),

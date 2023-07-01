@@ -86,14 +86,24 @@ class HomeTabSongsView extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top / 3),
-      child: Row(
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 20 + MediaQuery.of(context).padding.top,
+        bottom: 20 + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _renderSearch(context),
-          Expanded(child: _renderGrid(context)),
+          renderSlogan(),
+          h6(),
+          renderTitle('Бүх дуу'),
+          h24(),
+          renderSearch(context, (e) => _v(context).setSearchValue(e)),
+          h36(),
+          _renderGrid(context),
         ],
       ),
     );
@@ -112,65 +122,8 @@ class HomeTabSongsView extends StatelessWidget {
     final data = items.data;
     if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return Scrollbar(
-      controller: _v(context).controller,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return GridView.builder(
-            controller: _v(context).controller,
-            scrollDirection: Axis.horizontal,
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: constraints.maxHeight / 2,
-              mainAxisExtent: constraints.maxWidth / 4,
-              childAspectRatio: 1,
-            ),
-            itemCount: total,
-            itemBuilder: (context, index) => SongListItemView(
-              onPressed: () {
-                FocusManager.instance.primaryFocus?.unfocus();
-                push(context, SongPage(data[index].id));
-              },
-              id: data[index].id,
-              imageUrl: data[index].singers.first.smallImageUrl,
-              name: data[index].nameScript,
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _renderSearch(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
-
-    return RotatedBox(
-      quarterTurns: 1,
-      child: TextField(
-        autofocus: false,
-        onChanged: (e) => _v(context).setSearchValue(e),
-        decoration: InputDecoration(
-          contentPadding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
-          prefixIcon: Icon(
-            Icons.search,
-            color: isLight ? Colors.black : Colors.white,
-            size: 24,
-          ),
-          hintText: 'ᠳᠠᠭᠤᠨ ᠤ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
-          // hintStyle: const TextStyle(fontFamily: 'MongolianScript', color: Color(0xff5c6bef), fontSize: 23),
-          hintStyle: const TextStyle(fontFamily: 'Baiti', color: Color(0xff7d89f2), fontSize: 40),
-          focusedBorder: const OutlineInputBorder(
-            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
-            borderSide: BorderSide.none,
-            borderRadius: BorderRadius.zero,
-          ),
-          enabledBorder: const OutlineInputBorder(
-            //borderSide: BorderSide(color: Colors.grey, width: 0.5),
-            borderSide: BorderSide.none,
-            borderRadius: BorderRadius.zero,
-          ),
-        ),
-        style: TextStyle(fontFamily: 'MongolianScript', color: isLight ? Colors.black : Colors.white),
-      ),
+    return Column(
+      children: data.map((e) => renderSong(context, e)).toList(),
     );
   }
 }
