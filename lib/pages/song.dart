@@ -500,20 +500,24 @@ class SongPage extends StatelessWidget {
   }
 
   Widget _renderAddToPlaylist(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const HeroIcon(HeroIcons.plusCircle, size: 24),
-        w20(),
-        const Text(
-          'Сануулах',
-          style: TextStyle(
-            color: Color(0xfff2f4f7),
-            fontSize: 16,
-            fontFamily: 'Mulish',
+    return GestureDetector(
+      onTap: () {},
+      behavior: HitTestBehavior.translucent,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const HeroIcon(HeroIcons.plusCircle, size: 24),
+          w20(),
+          const Text(
+            'Сануулах',
+            style: TextStyle(
+              color: Color(0xfff2f4f7),
+              fontSize: 16,
+              fontFamily: 'Mulish',
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

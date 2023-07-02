@@ -62,6 +62,7 @@ class NewSongHeader extends StatelessWidget {
               children: [
                 Text(
                   songName,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 34,
@@ -72,6 +73,7 @@ class NewSongHeader extends StatelessWidget {
                 h12(),
                 Text(
                   singerName,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 22,
