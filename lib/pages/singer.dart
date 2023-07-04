@@ -105,24 +105,32 @@ class SingerPage extends StatelessWidget {
 
   Widget _renderHeader(BuildContext context) {
     final singerData = context.select((_Model v) => v.singerData);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
     return NewHeader(
       singerData.data.images.big,
-      singerData.data.nameNew,
+      horizontal ? singerData.data.nameNew : singerData.data.name,
       singerData.data.songsCount,
     );
   }
 
+  // TODO: remove
   Widget _renderScrollView(BuildContext context) {
     final data = context.select((_Model v) => v.singerData.data.songs);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
     return ListView.builder(
-      scrollDirection: Axis.horizontal,
+      scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
       itemBuilder: (context, index) => _renderItem(context, data[index], index),
       itemCount: data.length,
     );
   }
 
   Widget _renderItem(
-      BuildContext context, SingerDetailResponseDataSongs data, int index) {
+    BuildContext context,
+    SingerDetailResponseDataSongs data,
+    int index,
+  ) {
     return InkWell(
       onTap: () => push(context, SongPage(data.id, ref: id)),
       child: Padding(
@@ -255,35 +263,56 @@ class SingerPage extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          _renderHeader(context),
-          _renderSongList(context),
-        ],
-      ),
-    );
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            _renderHeader(context),
+            _renderSongList(context),
+          ],
+        ),
+      );
+    }
 
     return Column(
       children: [
         _renderHeader(context),
-        _renderNavigation(context),
-        _renderContent(context),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: _renderSongList(context),
+          ),
+        ),
       ],
     );
   }
 
   Widget _renderSongList(BuildContext context) {
     final data = context.select((_Model v) => v.singerData.data.songs);
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: data
-            .asMap()
-            .entries
-            .map((e) => _renderSongListItem(context, e.value, e.key))
-            .toList(),
-      ),
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    if (horizontal) {
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: data
+              .asMap()
+              .entries
+              .map((e) => _renderSongListItem(context, e.value, e.key))
+              .toList(),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: data
+          .asMap()
+          .entries
+          .map((e) => _renderSongListItem(context, e.value, e.key))
+          .toList(),
     );
   }
 
@@ -292,12 +321,50 @@ class SingerPage extends StatelessWidget {
     SingerDetailResponseDataSongs value,
     int key,
   ) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return GestureDetector(
+        onTap: () => push(context, SongPage(value.id)),
+        behavior: HitTestBehavior.translucent,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                '${key + 1}.',
+                style: const TextStyle(
+                  color: Color(0xfff2f4f7),
+                  fontFamily: 'Mulish',
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              w12(),
+              Expanded(
+                child: Text(
+                  value.name,
+                  style: const TextStyle(
+                    color: Color(0xccf2f4f7),
+                    fontSize: 12,
+                    fontFamily: 'Mulish',
+                  ),
+                ),
+              ),
+              w12(),
+              const HeroIcon(HeroIcons.play),
+            ],
+          ),
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () => push(context, SongPage(value.id)),
       behavior: HitTestBehavior.translucent,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -309,19 +376,17 @@ class SingerPage extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            w12(),
+            h12(),
             Expanded(
-              child: Text(
-                value.name,
+              child: MongolText(
+                value.nameScript,
                 style: const TextStyle(
-                  color: Color(0xccf2f4f7),
-                  fontSize: 12,
-                  fontFamily: 'Mulish',
+                  color: Color(0xfff2f4f7),
+                  fontSize: 22,
+                  fontFamily: 'ClassicalMongolianDashitseden',
                 ),
               ),
             ),
-            w12(),
-            const HeroIcon(HeroIcons.play),
           ],
         ),
       ),

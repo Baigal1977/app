@@ -12,11 +12,13 @@ class NewLyricsTextView extends StatefulWidget {
     required this.lyricEntry,
     required this.position,
     required this.start,
+    required this.direction,
   }) : super(key: key);
 
   final LyricEntry lyricEntry;
   final int position;
   final int start;
+  final Axis direction;
 
   @override
   State<NewLyricsTextView> createState() => _NewLyricsTextViewState();
@@ -87,15 +89,61 @@ class _NewLyricsTextViewState extends State<NewLyricsTextView>
 
     const style = TextStyle(fontSize: 60, fontFamily: 'Baiti');
 
-    final whiteText = MongolText(
-      widget.lyricEntry.text,
-      style: style.copyWith(color: Colors.white),
-    );
+    final whiteText = widget.direction == Axis.horizontal
+        ? Text(
+            widget.lyricEntry.text,
+            style: style.copyWith(color: Colors.white),
+          )
+        : MongolText(
+            widget.lyricEntry.text,
+            style: style.copyWith(color: Colors.white),
+          );
 
-    final blackText = MongolText(
-      widget.lyricEntry.text,
-      style: style.copyWith(color: Colors.black),
-    );
+    final blackText = widget.direction == Axis.horizontal
+        ? Text(
+            widget.lyricEntry.text,
+            style: style.copyWith(color: Colors.black),
+          )
+        : MongolText(
+            widget.lyricEntry.text,
+            style: style.copyWith(color: Colors.black),
+          );
+
+    if (widget.direction == Axis.horizontal) {
+      return Stack(
+        children: [
+          Positioned(left: -1.5, child: blackText),
+          Positioned(right: -1.5, child: blackText),
+          Positioned(top: -1.5, child: blackText),
+          Positioned(bottom: -1.5, child: blackText),
+          Positioned.fill(
+            child: Text(
+              widget.lyricEntry.text,
+              style: style.copyWith(color: Colors.white),
+            ),
+          ),
+          Positioned(
+            child: ClipRect(
+              clipper: TextClipper(clipWidth: _animation.value),
+              child: Stack(
+                children: [
+                  Positioned(left: -1.5, child: whiteText),
+                  Positioned(right: -1.5, child: whiteText),
+                  Positioned(top: -1.5, child: whiteText),
+                  Positioned(bottom: -1.5, child: whiteText),
+                  Positioned(
+                    child: Text(
+                      widget.lyricEntry.text,
+                      style: style.copyWith(color: Colors.indigo),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Stack(
       children: [

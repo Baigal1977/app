@@ -47,6 +47,8 @@ dependencies:
   xml2json: ^5.3.2
   xml: ^6.3.0
   audio_service: ^0.18.9
+  sprintf: ^7.0.0
+  vector_math: ^2.1.4
 
 dev_dependencies:
   flutter_test:
@@ -157,6 +159,14 @@ flutter:
     - family: 'Baiti'
       fonts:
         - asset: assets/fonts/monbaiti.ttf
+    - family: 'Mulish'
+      fonts:
+        - asset: assets/fonts/Mulish-VariableFont_wght.ttf
+        - asset: assets/fonts/Mulish-Italic-VariableFont_wght.ttf
+          style: italic
+    - family: 'ClassicalMongolianDashitseden'
+      fonts:
+        - asset: assets/fonts/cmdashitseden.ttf
 
 flutter_native_splash:
   #color: "#303030"

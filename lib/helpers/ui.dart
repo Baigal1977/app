@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +16,7 @@ import 'package:ms_material_color/ms_material_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
+import 'package:vector_math/vector_math.dart' as vector;
 
 const pagePaddingVal = 24.0;
 const textScaleFactor = 1.6;
@@ -54,7 +55,11 @@ Widget w20() => const SizedBox(width: 20);
 
 Widget w24() => const SizedBox(width: 24);
 
+Widget w26() => const SizedBox(width: 26);
+
 Widget w36() => const SizedBox(width: 36);
+
+Widget w72() => const SizedBox(width: 72);
 
 Widget renderSlogan() {
   return const Text(
@@ -230,7 +235,7 @@ Color genColor(String hex, double shade) {
   final color = Color(intColor);
   var hue = HSVColor.fromColor(color);
   if (shade > 1.0) {
-    return hue.withValue(min(1, (shade - 2).abs())).toColor();
+    return hue.withValue(math.min(1, (shade - 2).abs())).toColor();
   } else {
     return hue.withSaturation(shade).withValue(1).toColor();
   }

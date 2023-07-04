@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
-import 'package:gerkaraoke/components/lyrics_2.dart';
+import 'package:gerkaraoke/components/new/song_header.dart';
 import 'package:gerkaraoke/components/new_lyrics_view.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -28,6 +29,7 @@ import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:supercharged/supercharged.dart';
 import 'package:http/http.dart' as http;
 import 'package:wakelock/wakelock.dart';
@@ -439,7 +441,9 @@ class _KaraokePageState extends State<KaraokePage> {
         create: (context) => _Model(context, widget.id, widget.autoPlay),
         builder: (context, _) => AnimatedSwitcher(
           duration: 300.milliseconds,
-          child: _renderBody(context),
+          child: BackgroundImage(
+            child: _renderBody(context),
+          ),
         ),
       ),
     );
@@ -449,16 +453,34 @@ class _KaraokePageState extends State<KaraokePage> {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
-    return Stack(
+    final data = context.select((_Model v) => v.data);
+
+    return Column(
       children: [
-        Positioned.fill(child: BackgroundImage(child: Container())),
-        _renderBackgroundSlide(context),
-        _renderLyrics(context),
-        _renderTimer(context),
-        _renderProgressBar(context),
-        _renderButtons(context),
-        _renderInfo(context),
-        _renderTopButtons(context),
+        NewSongHeader(
+          [data.data.singers.first.bigImgUrl],
+          data.data.singers.map((e) => e.name).join(", "),
+          data.data.nameNew,
+          data.data.viewCount,
+        ),
+        h20(),
+        Expanded(child: _renderLyrics(context)),
+        h20(),
+        _renderPlayerInfo(context),
+        h20(),
+        SizedBox(height: MediaQuery.of(context).padding.bottom),
+      ],
+    );
+
+    return const Stack(
+      children: [
+        // _renderBackgroundSlide(context),
+        // _renderLyrics(context),
+        // _renderTimer(context),
+        // _renderProgressBar(context),
+        // _renderButtons(context),
+        // _renderInfo(context),
+        // _renderTopButtons(context),
       ],
     );
   }
@@ -513,11 +535,24 @@ class _KaraokePageState extends State<KaraokePage> {
     final started = context.select((_Model v) =>
         v.currentPosition.inMilliseconds >
         (v.firstLyricStarts.inMilliseconds - secondsForLyrics));
+
+    if (!started) {
+      return _renderInfo(context);
+    }
+
     final ended = context.select((_Model v) =>
         v.currentPosition.inMilliseconds > v.lyrics.last.endTime + 3000);
     final totalDuration = context.select((_Model v) => v.totalDuration);
-
     final playing = context.select((_Model v) => v.playerState.playing);
+
+    return NewLyricsView(
+      lyrics: _v(context).lyrics,
+      playing: playing,
+      currentPosition: currentPosition,
+      totalDuration: totalDuration!,
+      key: ValueKey(started),
+      direction: Axis.horizontal,
+    );
 
     return Positioned.fill(
       child: AnimatedSwitcher(
@@ -531,6 +566,7 @@ class _KaraokePageState extends State<KaraokePage> {
                 currentPosition: currentPosition,
                 totalDuration: totalDuration!,
                 key: ValueKey(started),
+                direction: Axis.vertical,
               ),
       ),
     );
@@ -729,6 +765,32 @@ class _KaraokePageState extends State<KaraokePage> {
 
   Widget _renderInfo(BuildContext context) {
     final data = context.select((_Model v) => v.data);
+
+    // if (data.data.composer.isEmpty && data.data.author.isEmpty) {
+    //   return Container();
+    // }
+
+    return Column(
+      children: [
+        Text(
+          'Үг : ${data.data.author.isEmpty ? '-' : data.data.author}',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontFamily: 'Mulish',
+          ),
+        ),
+        Text(
+          'Ая : ${data.data.composer.isEmpty ? '-' : data.data.composer}',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontFamily: 'Mulish',
+          ),
+        ),
+      ],
+    );
+
     final started = context.select((_Model v) =>
         v.currentPosition.inMilliseconds >
         (v.firstLyricStarts.inMilliseconds - secondsForInfo));
@@ -809,6 +871,204 @@ class _KaraokePageState extends State<KaraokePage> {
                     ),
                 ],
               ),
+      ),
+    );
+  }
+
+  Widget _renderPlayerInfo(BuildContext context) {
+    final position = context.select((_Model v) => v.currentPosition);
+    final total = context.select((_Model v) => v.totalDuration);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 44),
+      child: Column(
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return SizedBox(
+                width: constraints.maxWidth,
+                height: 2,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Container(
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: const Color(0xffd9d9d9),
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: total == null
+                            ? 0
+                            : constraints.maxWidth *
+                                position.inSeconds /
+                                total.inSeconds,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: const Color(0xffa63de5),
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          h12(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                sprintf('%02i:%02i', [
+                  position.inMinutes,
+                  position.inSeconds.remainder(60),
+                ]),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'Mulish',
+                ),
+              ),
+              Text(
+                sprintf('%02i:%02i', [
+                  total?.inMinutes ?? 0,
+                  total?.inSeconds.remainder(60) ?? 0,
+                ]),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'Mulish',
+                ),
+              ),
+            ],
+          ),
+          h12(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _renderPrevButton(context),
+              _renderPlayButton(context),
+              _renderNextButton(context),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _renderPlayButton(BuildContext context) {
+    final currentId = context.select((_Model v) => v.handler.currentSongId);
+    final isPlayLoading = context.select((_Model v) => v.isPlayLoading);
+    final isLoading = context.select((_Model v) => v.loading);
+    final playing = context.select((_Model v) => v.playerState.playing);
+
+    return GestureDetector(
+      onTap: () {
+        if (isLoading) return;
+        if (isPlayLoading) return;
+
+        if (currentId != widget.id) {
+          _v(context).start();
+          return;
+        }
+
+        if (playing) {
+          _v(context).pause();
+        } else {
+          _v(context).play();
+        }
+      },
+      behavior: HitTestBehavior.translucent,
+      child: AnimatedOpacity(
+        opacity: isPlayLoading ? 0.5 : 1.0,
+        duration: 300.milliseconds,
+        child: Container(
+          width: 58,
+          height: 58,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(58),
+            gradient: const LinearGradient(
+              colors: [Color(0xff9643f6), Color(0xff850b87)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(
+                playing ? Icons.pause : Icons.play_arrow,
+                size: 32,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _renderPrevButton(BuildContext context) {
+    final playing = context.select((_Model v) => v.playerState.playing);
+
+    return GestureDetector(
+      onTap: () {
+        if (!playing) return;
+
+        _v(context).replay();
+      },
+      behavior: HitTestBehavior.translucent,
+      child: SizedBox(
+        width: 16,
+        height: 16,
+        child: SvgPicture.asset('assets/icons/previous.svg'),
+      ),
+    );
+  }
+
+  Widget _renderNextButton(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        final appModel = context.read<AppModel>();
+        if (appModel.songs.isEmpty) {
+          _v(context).stop();
+          popToRoot(context);
+          return;
+        }
+
+        if (appModel.songs.length == 1 && appModel.songs[0].id == widget.id) {
+          appModel.remove(appModel.songs[0]);
+          _v(context).stop();
+          popToRoot(context);
+          return;
+        }
+
+        final queueIdx = appModel.songs.indexWhere((e) => e.id == widget.id);
+        if (queueIdx < 0) {
+          replace(
+            context,
+            KaraokePage(appModel.songs.first.id, autoPlay: true),
+          );
+          return;
+        }
+
+        final currentSong = appModel.songs[queueIdx];
+        final nextSong = appModel.songs[(queueIdx + 1) % appModel.songs.length];
+        appModel.remove(currentSong);
+        replace(context, KaraokePage(nextSong.id, autoPlay: true));
+      },
+      behavior: HitTestBehavior.translucent,
+      child: SizedBox(
+        width: 16,
+        height: 16,
+        child: SvgPicture.asset('assets/icons/next.svg'),
       ),
     );
   }

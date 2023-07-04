@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -5,6 +7,7 @@ import 'package:gerkaraoke/components/blur_image.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/type.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/type.dart';
@@ -57,36 +60,92 @@ class HomeTabTypesView extends StatelessWidget {
 
     final items = context.select((_Model v) => v.items);
 
-    return Container(
-      padding: const EdgeInsets.all(pagePaddingVal),
-      child: Column(
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return Container(
+        padding: const EdgeInsets.all(pagePaddingVal),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (MediaQuery.of(context).padding.top > 0) h24(),
+            const Spacer(),
+            const Text(
+              'Дуртай дуугаа сонсоод, дуул',
+              style: TextStyle(
+                color: Color(0xfff2f4f7),
+                fontFamily: 'Mulish',
+              ),
+            ),
+            const Text(
+              'Ангилал',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            h24(),
+            _renderRowNew(context, items, 0),
+            h20(),
+            _renderRowNew(context, items, 2),
+            h20(),
+            _renderRowNew(context, items, 4),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(24).copyWith(
+        top: 24 + MediaQuery.of(context).padding.top,
+        bottom: 24 + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (MediaQuery.of(context).padding.top > 0) h24(),
-          const Spacer(),
-          const Text(
-            'Дуртай дуугаа сонсоод, дуул',
-            style: TextStyle(
-              color: Color(0xfff2f4f7),
-              fontFamily: 'Mulish',
+          Column(
+            children: [
+              const MongolText(
+                'ᠠᠩᠭᠢᠯᠠᠯ',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontFamily: 'ClassicalMongolianDashitseden',
+                ),
+              ),
+              h20(),
+              const MongolText(
+                'ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ',
+                style: TextStyle(
+                  color: Color(0xb2ffffff),
+                  fontSize: 16,
+                  fontFamily: 'ClassicalMongolianDashitseden',
+                ),
+              ),
+            ],
+          ),
+          w24(),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Wrap(
+                  spacing: 20,
+                  runSpacing: 20,
+                  children: items.data
+                      .asMap()
+                      .entries
+                      .map((e) => SizedBox(
+                            width: constraints.constrainWidth() / 2 - 10,
+                            height: constraints.constrainHeight() / 3 - 10,
+                            child: _renderItemNew(context, e.value, e.key),
+                          ))
+                      .toList(),
+                );
+              },
             ),
           ),
-          const Text(
-            'Ангилал',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 26,
-              fontFamily: 'Mulish',
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          h24(),
-          _renderRowNew(context, items, 0),
-          h20(),
-          _renderRowNew(context, items, 2),
-          h20(),
-          _renderRowNew(context, items, 4),
         ],
       ),
     );
@@ -121,9 +180,23 @@ class HomeTabTypesView extends StatelessWidget {
         color = const Color(0xff2d3aab);
     }
 
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
     return GestureDetector(
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final w = max(
+            constraints.constrainWidth(),
+            constraints.constrainHeight(),
+          );
+
+          final h = min(
+            constraints.constrainWidth(),
+            constraints.constrainHeight(),
+          );
+
+          final top = -(w - h) / 2;
+
           return Container(
             decoration: BoxDecoration(
               color: color,
@@ -134,15 +207,14 @@ class HomeTabTypesView extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned(
-                    left: constraints.maxWidth / 2,
-                    top: -(constraints.maxWidth - constraints.maxHeight) / 2,
+                    left: constraints.constrainWidth() / 2,
+                    top: top,
                     child: Container(
-                      width: constraints.maxWidth,
-                      height: constraints.maxWidth,
+                      width: w,
+                      height: w,
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.1),
-                        borderRadius:
-                            BorderRadius.circular(constraints.maxWidth),
+                        borderRadius: BorderRadius.circular(w),
                       ),
                     ),
                   ),
@@ -155,21 +227,31 @@ class HomeTabTypesView extends StatelessWidget {
                     left: 21,
                     right: 21,
                     bottom: 40,
-                    child: Text(
-                      data.nameNew,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontFamily: 'Mulish',
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
+                    child: horizontal
+                        ? Text(
+                            data.nameNew,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontFamily: 'Mulish',
+                              fontWeight: FontWeight.w900,
+                            ),
+                          )
+                        : MongolText(
+                            data.name,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontFamily: 'ClassicalMongolianDashitseden',
+                            ),
+                          ),
                   ),
                   Positioned(
-                    left: 21,
-                    bottom: 19,
+                    left: horizontal ? 21 : null,
+                    bottom: horizontal ? 19 : 15,
+                    right: horizontal ? null : 15,
                     child: Row(
                       children: [
                         const HeroIcon(HeroIcons.musicNote, size: 12),

@@ -1,9 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/new/search.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/singer.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/singer/singer.dart';
@@ -11,8 +13,10 @@ import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:just_debounce_it/just_debounce_it.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
+import 'package:vector_math/vector_math.dart' as vector;
 
 class _Model extends ChangeNotifier {
   bool loading = true;
@@ -88,31 +92,12 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20 + MediaQuery.of(context).padding.top,
-        bottom: 20 + MediaQuery.of(context).padding.bottom,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          renderSlogan(),
-          h6(),
-          renderTitle('Хамтлаг, дуучид'),
-          h24(),
-          renderSearch(
-            context,
-            (e) => _v(context).setSearchValue(e),
-            hint: 'Хамтлаг, дуучнаар хайх',
-          ),
-          h36(),
-          _renderGrid(context),
-        ],
-      ),
-    );
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return _renderBodyHorizontal(context);
+    }
+
+    return _renderBodyVertical(context);
   }
 
   Widget _renderGrid(BuildContext context) {
@@ -138,6 +123,78 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderItemNew(BuildContext context, SingerListResponseData item) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    if (!horizontal) {
+      return GestureDetector(
+        onTap: () => push(context, SingerPage(item.id)),
+        behavior: HitTestBehavior.translucent,
+        child: AspectRatio(
+          aspectRatio: 112 / 170,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CachedNetworkImage(
+                  imageUrl: item.bigImgUrl,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.black.withOpacity(0.25),
+                        Colors.transparent,
+                      ],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 8,
+                bottom: 12,
+                child: MongolText(
+                  item.nameScript,
+                  style: const TextStyle(
+                    color: Color(0xfff2f4f7),
+                    fontSize: 20,
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 10,
+                bottom: 12,
+                child: Row(
+                  children: [
+                    const HeroIcon(
+                      HeroIcons.musicNote,
+                      size: 12,
+                      color: Color(0xffa63de5),
+                    ),
+                    w6(),
+                    Text(
+                      item.songsCount.toString(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xfff2f4f7),
+                        fontFamily: 'Mulish',
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () => push(context, SingerPage(item.id)),
       behavior: HitTestBehavior.translucent,
@@ -182,6 +239,66 @@ class HomeTabSingersView extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _renderBodyHorizontal(BuildContext context) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 20 + MediaQuery.of(context).padding.top,
+        bottom: 20 + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          renderSlogan(),
+          h6(),
+          renderTitle('Хамтлаг, дуучид'),
+          h24(),
+          renderSearch(
+            context,
+            (e) => _v(context).setSearchValue(e),
+            hint: 'Хамтлаг, дуучнаар хайх',
+          ),
+          h36(),
+          _renderGrid(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _renderBodyVertical(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(
+              top: 28 + MediaQuery.of(context).padding.top,
+              bottom: 28 + MediaQuery.of(context).padding.bottom,
+            ),
+            child: NewSearchVertical(
+              hint: 'ᠬᠠᠮᠲᠤᠯᠢᠭ᠂ ᠳᠠᠭᠤᠴᠢᠨ ᠢ᠋ᠶᠠᠷ ᠬᠠᠶᠢᠬᠤ',
+              onChange: (e) => _v(context).setSearchValue(e),
+            ),
+          ),
+          w26(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                top: 28 + MediaQuery.of(context).padding.top,
+                bottom: 28 + MediaQuery.of(context).padding.bottom,
+              ),
+              child: _renderGrid(context),
+            ),
           ),
         ],
       ),

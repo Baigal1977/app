@@ -1,7 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/models/app.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:mongol/mongol.dart';
+import 'package:provider/provider.dart';
 
 class NewHeader extends StatelessWidget {
   const NewHeader(
@@ -19,6 +22,7 @@ class NewHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
     return AspectRatio(
       aspectRatio: aspectRatio,
       child: Stack(
@@ -58,19 +62,30 @@ class NewHeader extends StatelessWidget {
             right: 35,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: horizontal
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: Text(
-                    name,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontFamily: 'Mulish',
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  child: horizontal
+                      ? Text(
+                          name,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontFamily: 'Mulish',
+                            fontWeight: FontWeight.w800,
+                          ),
+                        )
+                      : MongolText(
+                          name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontFamily: 'ClassicalMongolianDashitseden',
+                          ),
+                        ),
                 ),
                 const HeroIcon(
                   HeroIcons.musicNote,

@@ -1,15 +1,10 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:gerkaraoke/app.dart';
-import 'package:gerkaraoke/components/actions.dart';
-import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/song_header.dart';
 import 'package:gerkaraoke/helpers/log.dart';
-import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -23,7 +18,6 @@ import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:simple_animations/simple_animations.dart';
 import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
@@ -142,190 +136,47 @@ class SongPage extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
 
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
     final data = context.select((_Model v) => v.data);
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         NewSongHeader(
-          data.data.singers.first.bigImgUrl,
-          data.data.singers.first.name,
-          data.data.nameNew,
+          data.data.singers.map((e) => e.bigImgUrl).toList(),
+          data.data.singers
+              .map((e) => horizontal ? e.name : e.nameScript)
+              .join(', '),
+          horizontal ? data.data.nameNew : data.data.name,
           data.data.viewCount,
         ),
         Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _renderAddToPlaylist(context),
-              h26(),
-              _renderPlay(context),
-              h26(),
-              _renderSave(context),
-            ],
-          ),
+          child: horizontal
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _renderAddToPlaylist(context),
+                    h26(),
+                    _renderPlay(context),
+                    h26(),
+                    _renderSave(context),
+                  ],
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _renderAddToPlaylist(context),
+                    w26(),
+                    _renderPlay(context),
+                    w26(),
+                    _renderSave(context),
+                  ],
+                ),
         ),
       ],
-    );
-
-    final isLight = context.select((AppModel v) => v.isLight);
-
-    return Column(
-      children: [
-        SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.width + 90,
-          child: Stack(
-            children: [
-              data.data.singers.isNotEmpty
-                  ? Positioned.fill(
-                      child: ColorFiltered(
-                        colorFilter: ColorFilter.mode(
-                          isLight
-                              ? Colors.white.withOpacity(0.6)
-                              : Colors.black.withOpacity(0.6),
-                          isLight ? BlendMode.lighten : BlendMode.darken,
-                        ),
-                        child: Image.network(
-                          ref == 0
-                              ? data.data.singers.first.bigImgUrl
-                              : data.data.singers
-                                  .filter((e) => e.id == ref)
-                                  .first
-                                  .bigImgUrl,
-                          fit: BoxFit.cover,
-                        ),
-                        // child: BlurHash(
-                        //   hash: ref == 0
-                        //       ? data.data.singers.first.bigImgBlurHash
-                        //       : data.data.singers.filter((e) => e.id == ref).first.bigImgBlurHash,
-                        // ),
-                      ),
-                    )
-                  : Container(),
-              _renderHeader(context, data),
-              // Positioned(
-              //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-              //   left: pagePaddingVal / 2,
-              //   child: IconButton(
-              //     onPressed: () => pop(context),
-              //     icon: const HeroIcon(
-              //       HeroIcons.arrowLeft,
-              //       size: 24,
-              //       solid: true,
-              //       color: Color(0xff5c6bef),
-              //     ),
-              //   ),
-              // ),
-              // Positioned(
-              //   top: MediaQuery.of(context).padding.top / 2 + (Platform.isAndroid ? pagePaddingVal : 0),
-              //   right: pagePaddingVal / 2,
-              //   child: const RightActions(),
-              // ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: Align(
-            alignment: Alignment.center,
-            child: Wrap(
-              runSpacing: pagePaddingVal,
-              spacing: pagePaddingVal,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                _renderButton(
-                  context,
-                  context.select((_Model v) => v.inQueue)
-                      ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ'
-                      : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
-                  false,
-                  context.select((_Model v) => v.inQueue)
-                      ? HeroIcons.minus
-                      : HeroIcons.plus,
-                  () {
-                    if (context.read<_Model>().inQueue) {
-                      _deQueueSong(context, data);
-                    } else {
-                      _queueSong(context, data);
-                    }
-                  },
-                ),
-                _renderButton(
-                  context,
-                  'ᠲᠣᠭᠯᠠᠭᠤᠯᠬᠤ',
-                  false,
-                  HeroIcons.play,
-                  () => _playSong(context, data),
-                  isLarge: true,
-                ),
-                _renderButton(
-                  context,
-                  context.select((_Model v) => v.isSaved)
-                      ? 'ᠬᠠᠰᠤᠬᠤ'
-                      : 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
-                  context.select((_Model v) => v.saving),
-                  context.select((_Model v) => v.isSaved)
-                      ? HeroIcons.minusCircle
-                      : HeroIcons.heart,
-                  () {
-                    context.read<_Model>().isSaved
-                        ? _removeSong(context)
-                        : _saveSong(context);
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-    return const Loading();
-  }
-
-  Widget _renderButton(
-    BuildContext context,
-    String label,
-    bool loading,
-    HeroIcons iconData,
-    Function() onPressed, {
-    bool isLarge = false,
-  }) {
-    final button = TextButton(
-      onPressed: loading ? null : onPressed,
-      child: Column(
-        children: [
-          h12(),
-          HeroIcon(
-            iconData,
-            solid: true,
-            //color: Theme.of(context).textTheme.titleSmall?.color,
-            color: const Color(0xff5c6bef),
-            size: isLarge ? 30 : 20,
-          ),
-          h12(),
-          MongolText(
-            label,
-            overflow: TextOverflow.fade,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontFamily: 'MongolianScript',
-                  fontSize: isLarge ? 22 : 16,
-                ),
-          ),
-          h12(),
-        ],
-      ),
-    );
-
-    if (!loading) return button;
-    return LoopAnimation<double>(
-      tween: 0.1.tweenTo(0.5),
-      duration: 1.seconds,
-      builder: (context, child, value) => Opacity(
-        opacity: value,
-        child: child,
-      ),
-      child: button,
     );
   }
 
@@ -351,82 +202,6 @@ class SongPage extends StatelessWidget {
     }
 
     _showSuccess(context);
-  }
-
-  Widget _renderHeader(BuildContext context, SongDetailResponse data) {
-    final isLight = context.select((AppModel v) => v.isLight);
-    final w = MediaQuery.of(context).size.width / 2;
-    String singerName = '-';
-    if (data.data.singers.isNotEmpty && ref == 0) {
-      singerName = data.data.singers.first.nameScript;
-    } else if (data.data.singers.isNotEmpty && ref > 0) {
-      singerName =
-          data.data.singers.filter((e) => e.id == ref).first.nameScript;
-    }
-
-    return Align(
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const SizedBox(height: 90),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              MongolText(
-                data.data.name,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontFamily: 'MongolianScript',
-                      color: isLight ? Colors.black : Colors.white,
-                    ),
-              ),
-              w24(),
-              Container(
-                width: w,
-                height: w,
-                //height: w * 960 / 680,
-                decoration: BoxDecoration(
-                  //borderRadius: BorderRadius.circular(pagePaddingVal / 4),
-                  borderRadius: BorderRadius.circular(w / 2),
-                  image: data.data.singers.isNotEmpty
-                      ? DecorationImage(
-                          image: CachedNetworkImageProvider(
-                            ref == 0
-                                ? data.data.singers.first.bigImgUrl
-                                : data.data.singers
-                                    .filter((e) => e.id == ref)
-                                    .first
-                                    .bigImgUrl,
-                          ),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                  border: Border.all(color: Colors.grey, width: 0.1),
-                  boxShadow: [
-                    BoxShadow(
-                      offset: const Offset(0, 2),
-                      color: Colors.black.withOpacity(0.2),
-                      spreadRadius: 2,
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-              w24(),
-              MongolText(
-                singerName,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontFamily: 'MongolianScript',
-                      color: isLight ? Colors.black : Colors.white,
-                    ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
   }
 
   void _queueSong(BuildContext context, SongDetailResponse data) {
@@ -481,39 +256,117 @@ class SongPage extends StatelessWidget {
   }
 
   Widget _renderPlay(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _renderPlayIcon(),
-        w20(),
-        const Text(
-          'Тоглуулах',
-          style: TextStyle(
-            color: Color(0xfff2f4f7),
-            fontSize: 20,
-            fontFamily: 'Mulish',
-            fontWeight: FontWeight.w700,
-          ),
+    final data = context.select((_Model v) => v.data);
+
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return GestureDetector(
+        onTap: () => _playSong(context, data),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _renderPlayIcon(),
+            w20(),
+            const Text(
+              'Тоглуулах',
+              style: TextStyle(
+                color: Color(0xfff2f4f7),
+                fontSize: 20,
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
-      ],
+      );
+    }
+
+    return GestureDetector(
+      onTap: () => _playSong(context, data),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _renderPlayIcon(),
+          h20(),
+          const MongolText(
+            'ᠲᠣᠭᠯᠠᠭᠤᠯᠬᠤ',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 30,
+              fontFamily: 'ClassicalMongolianDashitseden',
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _renderAddToPlaylist(BuildContext context) {
+    final data = context.select((_Model v) => v.data);
+
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return GestureDetector(
+        onTap: () {
+          if (context.read<_Model>().inQueue) {
+            _deQueueSong(context, data);
+          } else {
+            _queueSong(context, data);
+          }
+        },
+        behavior: HitTestBehavior.translucent,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            HeroIcon(
+              context.select((_Model v) => v.inQueue)
+                  ? HeroIcons.minusCircle
+                  : HeroIcons.plusCircle,
+              size: 24,
+            ),
+            w20(),
+            Text(
+              context.select((_Model v) => v.inQueue)
+                  ? 'Жагсаалтаас хасах'
+                  : 'Сануулах',
+              style: const TextStyle(
+                color: Color(0xfff2f4f7),
+                fontSize: 16,
+                fontFamily: 'Mulish',
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        if (context.read<_Model>().inQueue) {
+          _deQueueSong(context, data);
+        } else {
+          _queueSong(context, data);
+        }
+      },
       behavior: HitTestBehavior.translucent,
-      child: Row(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const HeroIcon(HeroIcons.plusCircle, size: 24),
-          w20(),
-          const Text(
-            'Сануулах',
-            style: TextStyle(
-              color: Color(0xfff2f4f7),
-              fontSize: 16,
-              fontFamily: 'Mulish',
+          HeroIcon(
+            context.select((_Model v) => v.inQueue)
+                ? HeroIcons.minusCircle
+                : HeroIcons.plusCircle,
+            size: 24,
+          ),
+          h20(),
+          MongolText(
+            context.select((_Model v) => v.inQueue)
+                ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ'
+                : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontFamily: 'ClassicalMongolianDashitseden',
             ),
           ),
         ],
@@ -522,20 +375,77 @@ class SongPage extends StatelessWidget {
   }
 
   Widget _renderSave(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const HeroIcon(HeroIcons.heart, size: 24),
-        w20(),
-        const Text(
-          'Хадгалах',
-          style: TextStyle(
-            color: Color(0xfff2f4f7),
-            fontSize: 16,
-            fontFamily: 'Mulish',
+    final isSaving = context.select((_Model v) => v.saving);
+
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return GestureDetector(
+        onTap: () {
+          if (isSaving) return;
+
+          context.read<_Model>().isSaved
+              ? _removeSong(context)
+              : _saveSong(context);
+        },
+        behavior: HitTestBehavior.translucent,
+        child: Opacity(
+          opacity: context.select((_Model v) => v.saving) ? 0.5 : 1.0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              HeroIcon(
+                context.select((_Model v) => v.isSaved)
+                    ? HeroIcons.minusCircle
+                    : HeroIcons.heart,
+                size: 24,
+              ),
+              w20(),
+              Text(
+                context.select((_Model v) => v.isSaved) ? 'Хасах' : 'Хадгалах',
+                style: const TextStyle(
+                  color: Color(0xfff2f4f7),
+                  fontSize: 16,
+                  fontFamily: 'Mulish',
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      );
+    }
+
+    return GestureDetector(
+      onTap: () {
+        if (isSaving) return;
+
+        context.read<_Model>().isSaved
+            ? _removeSong(context)
+            : _saveSong(context);
+      },
+      behavior: HitTestBehavior.translucent,
+      child: Opacity(
+        opacity: context.select((_Model v) => v.saving) ? 0.5 : 1.0,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            HeroIcon(
+              context.select((_Model v) => v.isSaved)
+                  ? HeroIcons.minusCircle
+                  : HeroIcons.heart,
+              size: 24,
+            ),
+            h20(),
+            MongolText(
+              context.select((_Model v) => v.isSaved) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontFamily: 'ClassicalMongolianDashitseden',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

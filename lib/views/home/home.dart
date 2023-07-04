@@ -1,14 +1,18 @@
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/components/blurhash_image.dart';
 import 'package:gerkaraoke/components/card_image_new.dart';
 import 'package:gerkaraoke/components/cards/image.dart';
+import 'package:gerkaraoke/components/nav_button.dart';
 import 'package:gerkaraoke/components/slider.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/contact.dart';
 import 'package:gerkaraoke/pages/products/products.dart';
 import 'package:gerkaraoke/pages/singer.dart';
 import 'package:gerkaraoke/pages/song.dart';
@@ -58,6 +62,28 @@ class HomeTabSectionView extends StatelessWidget {
       ),
       child: Column(
         children: [
+          Row(
+            children: [
+              NewNavButton(
+                iconData: HeroIcons.menuAlt1,
+                opacity: 0.2,
+                onTap: () => push(context, const ContactPage()),
+              ),
+              const Spacer(),
+              NewNavButton(
+                iconData: HeroIcons.refresh,
+                opacity: 0.2,
+                onTap: () {
+                  if (context.read<AppModel>().direction == Axis.horizontal) {
+                    context.read<AppModel>().direction = Axis.vertical;
+                  } else {
+                    context.read<AppModel>().direction = Axis.horizontal;
+                  }
+                },
+              ),
+            ],
+          ),
+          h26(),
           _renderSlider(context),
           h26(),
           _renderMenuNew(context),
@@ -72,99 +98,63 @@ class HomeTabSectionView extends StatelessWidget {
 
   Widget _renderSection1(BuildContext context) {
     final items = context.select((_Model v) => v.response.songs.latest);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
 
-    return Column(
-      children: [
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Шинээр нэмэгдсэн',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontFamily: 'Mulish',
-                fontWeight: FontWeight.w800,
+    if (horizontal) {
+      return Column(
+        children: [
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Шинээр нэмэгдсэн',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontFamily: 'Mulish',
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            Text(
-              'Бүгдийг үзэх',
-              style: TextStyle(
-                color: Color(0xfff2f4f7),
-                fontFamily: 'Mulish',
-                fontWeight: FontWeight.w700,
+              Text(
+                'Бүгдийг үзэх',
+                style: TextStyle(
+                  color: Color(0xfff2f4f7),
+                  fontFamily: 'Mulish',
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children:
-                items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ],
           ),
-        ),
-      ],
-    );
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        //_renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ', context),
-        _renderHeader('ᠰᠢᠨ᠎ᠡ ᠪᠡᠷ ᠨᠡᠮᠡᠭᠳᠡᠭᠰᠡᠨ', context),
-        w12(),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              children: items
-                  .map(
-                    (e) => GestureDetector(
-                      onTap: () => push(context, SongPage(e.id)),
-                      child: CardImageViewNew(e),
-                      // child: CardImageView(
-                      //   width: MediaQuery.of(context).size.width / 3,
-                      //   name: e.nameScript,
-                      //   singerName: e.singers.first.nameScript,
-                      //   imageUrl: e.singers.first.smallImageUrl,
-                      //   hash: e.singers.first.smallImageBlurHash,
-                      //   count: e.playCount,
-                      // ),
-                    ),
-                  )
-                  .toList(),
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children:
+                  items.map((e) => _renderSectionSongNew(context, e)).toList(),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    }
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          //_renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ ᠎ᠨᠤᠭᠤᠳ', context),
-          _renderHeader('ᠰᠢᠨ᠎ᠡ ᠳᠠᠭᠤᠤ', context),
-          w24(),
-          ...items
-              .map((e) => GestureDetector(
-                    onTap: () => push(context, SongPage(e.id)),
-                    child: CardImageView(
-                      width: MediaQuery.of(context).size.width / 3,
-                      name: e.nameScript,
-                      singerName: e.singers.first.nameScript,
-                      imageUrl: e.singers.first.smallImageUrl,
-                      hash: e.singers.first.smallImageBlurHash,
-                      count: e.playCount,
-                    ),
-                  ))
-              .toList(),
+          const MongolText(
+            'ᠰᠢᠨ᠎ᠡ᠎ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontFamily: 'ClassicalMongolianDashitseden',
+            ),
+          ),
+          w20(),
+          ...items.map((e) => _renderSectionSongNew(context, e)).toList(),
         ],
       ),
     );
@@ -172,96 +162,63 @@ class HomeTabSectionView extends StatelessWidget {
 
   Widget _renderSection2(BuildContext context) {
     final items = context.select((_Model v) => v.response.songs.popular);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
 
-    return Column(
-      children: [
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Их дуулагдсан',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontFamily: 'Mulish',
-                fontWeight: FontWeight.w800,
+    if (horizontal) {
+      return Column(
+        children: [
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Их дуулагдсан',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontFamily: 'Mulish',
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            Text(
-              'Бүгдийг үзэх',
-              style: TextStyle(
-                color: Color(0xfff2f4f7),
-                fontFamily: 'Mulish',
-                fontWeight: FontWeight.w700,
+              Text(
+                'Бүгдийг үзэх',
+                style: TextStyle(
+                  color: Color(0xfff2f4f7),
+                  fontFamily: 'Mulish',
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children:
-                items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ],
           ),
-        ),
-      ],
-    );
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        //_renderHeader('ᠶᠡᢈᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
-        _renderHeader('ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
-        w12(),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              children: items
-                  .map((e) => GestureDetector(
-                        onTap: () => push(context, SongPage(e.id)),
-                        child: CardImageViewNew(e),
-                        // child: CardImageView(
-                        //   width: MediaQuery.of(context).size.width / 3,
-                        //   name: e.nameScript,
-                        //   singerName: e.singers.first.nameScript,
-                        //   imageUrl: e.singers.first.smallImageUrl,
-                        //   hash: e.singers.first.smallImageBlurHash,
-                        //   count: e.playCount,
-                        // ),
-                      ))
-                  .toList(),
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children:
+              items.map((e) => _renderSectionSongNew(context, e)).toList(),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    }
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _renderHeader('ᠶᠡᢈᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', context),
-          w24(),
-          ...items
-              .map((e) => GestureDetector(
-                    onTap: () => push(context, SongPage(e.id)),
-                    child: CardImageView(
-                      width: MediaQuery.of(context).size.width / 3,
-                      name: e.nameScript,
-                      singerName: e.singers.first.nameScript,
-                      imageUrl: e.singers.first.smallImageUrl,
-                      hash: e.singers.first.smallImageBlurHash,
-                      count: e.playCount,
-                    ),
-                  ))
-              .toList(),
+          const MongolText(
+            'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontFamily: 'ClassicalMongolianDashitseden',
+            ),
+          ),
+          w20(),
+          ...items.map((e) => _renderSectionSongNew(context, e)).toList(),
         ],
       ),
     );
@@ -383,6 +340,7 @@ class HomeTabSectionView extends StatelessWidget {
   Widget _renderMenuNew(BuildContext context) {
     final app = context.read<AppModel>();
     final response = context.select((_Model v) => v.response);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
 
     return Row(
       children: [
@@ -391,9 +349,11 @@ class HomeTabSectionView extends StatelessWidget {
             aspectRatio: 103 / 139,
             child: _renderMenuItemNew(
               context,
-              'Бүх дуу',
+              horizontal ? 'Бүх дуу' : 'ᠪᠦᢈᠦ ᠳᠠᠭᠤᠤ',
               response.menus.songs.hash,
-              response.menus.songs.image,
+              'assets/img/1.png',
+              'assets/icons/iconamoon_music-album-bold.svg',
+              40,
               () => app.changeTab(AppModel.tabSongs),
             ),
           ),
@@ -404,9 +364,11 @@ class HomeTabSectionView extends StatelessWidget {
             aspectRatio: 103 / 139,
             child: _renderMenuItemNew(
               context,
-              'Хамтлаг\nдуучид',
+              horizontal ? 'Хамтлаг\nдуучид' : 'ᠬᠠᠮᠲᠤᠯᠢᠭ\nᠳᠠᠭᠤᠴᠢᠨ',
               response.menus.singers.hash,
-              response.menus.singers.image,
+              'assets/img/2.png',
+              'assets/icons/music-album.svg',
+              30,
               () => app.changeTab(AppModel.tabSingers),
             ),
           ),
@@ -417,9 +379,11 @@ class HomeTabSectionView extends StatelessWidget {
             aspectRatio: 103 / 139,
             child: _renderMenuItemNew(
               context,
-              'Aнгилал',
+              horizontal ? 'Aнгилал' : 'ᠠᠩᠭᠢᠯᠠᠯ',
               response.menus.types.hash,
-              response.menus.types.image,
+              'assets/img/3.png',
+              'assets/icons/menu.svg',
+              40,
               () => app.changeTab(AppModel.tabTypes),
             ),
           ),
@@ -433,35 +397,122 @@ class HomeTabSectionView extends StatelessWidget {
     String label,
     String hash,
     String image,
+    String icon,
+    double height,
     Function()? onPressed,
   ) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: BlurHashImageView(
-            hash: hash,
-            url: image,
-            borderRadius: 0,
-            onPressed: onPressed,
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    return GestureDetector(
+      onTap: onPressed,
+      behavior: HitTestBehavior.translucent,
+      child: Container(
+        color: Colors.blue,
+        child: ClipRect(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Transform.scale(
+                  scale: 1.5,
+                  child: Image.asset(
+                    image,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 16,
+                right: 8,
+                child: SvgPicture.asset(
+                  icon,
+                  height: height,
+                  color: Colors.white,
+                ),
+              ),
+              Positioned(
+                left: horizontal ? 17 : 10,
+                bottom: horizontal ? 24 : 12,
+                child: horizontal
+                    ? Text(
+                        label,
+                        style: const TextStyle(
+                          color: Color(0xfff2f4f7),
+                          fontFamily: 'Mulish',
+                          fontWeight: FontWeight.w800,
+                        ),
+                      )
+                    : MongolText(
+                        label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontFamily: 'ClassicalMongolianDashitseden',
+                        ),
+                      ),
+              ),
+            ],
           ),
         ),
-        Positioned(
-          left: 17,
-          bottom: 24,
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xfff2f4f7),
-              fontFamily: 'Mulish',
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
   Widget _renderSectionSongNew(BuildContext context, HomeSong e) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    if (!horizontal) {
+      return GestureDetector(
+        onTap: () => push(context, SongPage(e.id)),
+        behavior: HitTestBehavior.translucent,
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 9),
+              height: 58,
+              width: 58,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                border: Border.all(
+                  color: const Color(0x26ffffff),
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  e.singers.first.smallImageUrl,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            h20(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MongolText(
+                  e.nameScript,
+                  style: const TextStyle(
+                    color: Color(0xfff2f4f7),
+                    fontSize: 20,
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                  ),
+                ),
+                MongolText(
+                  e.singers.map((singer) => singer.nameScript).join(", "),
+                  style: const TextStyle(
+                    color: Color(0xccf2f4f7),
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () => push(context, SongPage(e.id)),
       child: Padding(

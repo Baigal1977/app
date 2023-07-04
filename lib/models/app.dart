@@ -23,6 +23,8 @@ class AppModel extends ChangeNotifier {
 
   bool _isLight = true;
 
+  Axis _direction = Axis.horizontal;
+
   static const tabHome = 0;
   static const tabSongs = 1;
   static const tabSingers = 2;
@@ -40,6 +42,15 @@ class AppModel extends ChangeNotifier {
 
   set isLight(bool e) {
     _isLight = e;
+    notifyListeners();
+  }
+
+  Axis get direction => _direction;
+
+  bool get directionHorizontal => _direction == Axis.horizontal;
+
+  set direction(Axis e) {
+    _direction = e;
     notifyListeners();
   }
 
@@ -66,7 +77,9 @@ class AppModel extends ChangeNotifier {
     SharedPreferences.getInstance().then((value) {
       final queueStr = value.getString('queue');
       if (queueStr != null) {
-        songs = (jsonDecode(queueStr) as List).map((e) => SongDetailResponseData.fromJson(e)).toList();
+        songs = (jsonDecode(queueStr) as List)
+            .map((e) => SongDetailResponseData.fromJson(e))
+            .toList();
         notifyListeners();
       }
 

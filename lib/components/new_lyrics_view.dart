@@ -14,12 +14,14 @@ class NewLyricsView extends StatefulWidget {
     required this.currentPosition,
     required this.totalDuration,
     required this.playing,
+    required this.direction,
   }) : super(key: key);
 
   final Duration currentPosition;
   final Duration? totalDuration;
   final List<Lyric> lyrics;
   final bool playing;
+  final Axis direction;
 
   @override
   State<NewLyricsView> createState() => _NewLyricsViewState();
@@ -185,6 +187,23 @@ class _NewLyricsViewState extends State<NewLyricsView> {
           if (index1 != null)
             _renderLine(index1!, 1.0, widget.lyrics[index1!], true)
           else
+            h24(),
+          if (index2 != null)
+            _renderLine(index2!, 1.0, widget.lyrics[index2!], false)
+          else
+            h24(),
+        ],
+      ),
+    );
+
+    return AnimatedOpacity(
+      opacity: 1.0,
+      duration: 100.milliseconds,
+      child: Stack(
+        children: [
+          if (index1 != null)
+            _renderLine(index1!, 1.0, widget.lyrics[index1!], true)
+          else
             w24(),
           if (index2 != null)
             _renderLine(index2!, 1.0, widget.lyrics[index2!], false)
@@ -205,6 +224,7 @@ class _NewLyricsViewState extends State<NewLyricsView> {
         position: currentPosition,
         start: startTime,
         key: ValueKey<int>(startTime + count),
+        direction: widget.direction,
       ));
       startTime += entry.duration;
       count++;
@@ -219,7 +239,7 @@ class _NewLyricsViewState extends State<NewLyricsView> {
         runAlignment: WrapAlignment.center,
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
-        direction: Axis.vertical,
+        direction: Axis.horizontal,
         children: children,
       ),
     );
@@ -227,10 +247,10 @@ class _NewLyricsViewState extends State<NewLyricsView> {
 
   Widget _renderLine(int idx, double opacity, Lyric currentLyric, bool insert) {
     final children = <Widget>[
-      w24(),
-      w24(),
-      w24(),
-      w24(),
+      // w24(),
+      // w24(),
+      // w24(),
+      // w24(),
     ];
 
     if (insert) {
@@ -244,11 +264,17 @@ class _NewLyricsViewState extends State<NewLyricsView> {
       child: AnimatedOpacity(
         opacity: opacity,
         duration: 100.milliseconds,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: children,
-        ),
+        child: widget.direction == Axis.horizontal
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: children,
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: children,
+              ),
       ),
     );
   }
