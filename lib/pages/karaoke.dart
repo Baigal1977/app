@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/new/lyrics.dart';
 import 'package:gerkaraoke/components/new/song_header.dart';
+import 'package:gerkaraoke/components/new/song_header_vertical.dart';
 import 'package:gerkaraoke/components/new_lyrics_view.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -58,6 +60,7 @@ class _Model extends ChangeNotifier {
   String author = '';
   String styleCode = '';
   var lyrics = <Lyric>[];
+  var lyricsNew = <Lyric>[];
 
   // player
   final player = AudioPlayer();
@@ -111,9 +114,17 @@ class _Model extends ChangeNotifier {
   }
 
   Future<void> loadLyrics() async {
-    if (data.data.xmlUrl == null) return;
+    if (data.data.xmlUrl != null) {
+      lyrics = await loadLyricsNew(data.data.xmlUrl!);
+    }
 
-    return http.get(Uri.parse(data.data.xmlUrl!)).then((value) {
+    if (data.data.xmlUrlNew != null) {
+      lyricsNew = await loadLyricsNew(data.data.xmlUrlNew!);
+    }
+  }
+
+  Future<List<Lyric>> loadLyricsNew(String xml) async {
+    return await http.get(Uri.parse(xml)).then((value) {
       try {
         final transformer = Xml2Json();
         transformer.parse(utf8.decode(value.bodyBytes));
@@ -129,21 +140,23 @@ class _Model extends ChangeNotifier {
 
         final items = (xmlData['music']['karaoke']['add'] as List);
 
+        final lyrics = <Lyric>[];
+
         lyrics.clear();
         for (var e in items) {
           lyrics.add(Lyric.fromJson(e));
         }
         lyrics.sort((a, b) => a.startTime.compareTo(b.startTime));
 
-        final intermissions = <int>[];
-        for (var i = 0; i < lyrics.length; i++) {
-          if (i == 0) continue;
-
-          final dif = lyrics[i].startTime - lyrics[i - 1].endTime;
-          if (dif <= 8000) continue;
-
-          intermissions.add(i);
-        }
+        // final intermissions = <int>[];
+        // for (var i = 0; i < lyrics.length; i++) {
+        //   if (i == 0) continue;
+        //
+        //   final dif = lyrics[i].startTime - lyrics[i - 1].endTime;
+        //   if (dif <= 8000) continue;
+        //
+        //   intermissions.add(i);
+        // }
 
         // print('inter');
         // print(intermissions);
@@ -154,12 +167,17 @@ class _Model extends ChangeNotifier {
         // }
 
         if (lyrics.length % 2 != 0) {
-          final startTime = lyrics[lyrics.length].endTime;
+          final startTime = lyrics[lyrics.length - 1].endTime;
           lyrics.add(Lyric(startTime, startTime + 1, []));
         }
+
+        return lyrics;
       } catch (e) {
         print(e);
+        print(StackTrace.current);
       }
+
+      return [];
     });
   }
 
@@ -410,7 +428,10 @@ class _Model extends ChangeNotifier {
   }
 
   void replay() async {
-    handler.player().seek(0.seconds);
+    handler.player().seek(0.minutes);
+    handler.player().setVolume(1);
+    handler.player().setSpeed(1);
+    handler.player().play();
   }
 
   void updateCurrentPosition(Duration e) {
@@ -454,17 +475,25 @@ class _KaraokePageState extends State<KaraokePage> {
     if (loading) return const Loading();
 
     final data = context.select((_Model v) => v.data);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final started = context.select(
+      (_Model v) => v.currentPosition.inMilliseconds > 0,
+    );
 
     return Column(
       children: [
-        NewSongHeader(
-          [data.data.singers.first.bigImgUrl],
-          data.data.singers.map((e) => e.name).join(", "),
-          data.data.nameNew,
-          data.data.viewCount,
+        Expanded(
+          child: !started
+              ? NewSongHeaderVertical(
+                  [data.data.singers.first.bigImgUrl],
+                  data.data.singers
+                      .map((e) => horizontal ? e.name : e.nameScript)
+                      .join(", "),
+                  horizontal ? data.data.nameNew : data.data.name,
+                  data.data.viewCount,
+                )
+              : _renderLyrics(context),
         ),
-        h20(),
-        Expanded(child: _renderLyrics(context)),
         h20(),
         _renderPlayerInfo(context),
         h20(),
@@ -531,44 +560,34 @@ class _KaraokePageState extends State<KaraokePage> {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return Container();
 
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal && context.select((_Model v) => v.lyrics.isEmpty)) {
+      return Container();
+    }
+
+    if (!horizontal && context.select((_Model v) => v.lyricsNew.isEmpty)) {
+      return Container();
+    }
+
     final currentPosition = context.select((_Model v) => v.currentPosition);
     final started = context.select((_Model v) =>
         v.currentPosition.inMilliseconds >
         (v.firstLyricStarts.inMilliseconds - secondsForLyrics));
 
-    if (!started) {
-      return _renderInfo(context);
-    }
-
     final ended = context.select((_Model v) =>
         v.currentPosition.inMilliseconds > v.lyrics.last.endTime + 3000);
+
     final totalDuration = context.select((_Model v) => v.totalDuration);
     final playing = context.select((_Model v) => v.playerState.playing);
 
-    return NewLyricsView(
-      lyrics: _v(context).lyrics,
+    if (totalDuration == null) return Container();
+
+    return NewLyrics(
+      lyrics: horizontal ? _v(context).lyricsNew : _v(context).lyrics,
       playing: playing,
       currentPosition: currentPosition,
-      totalDuration: totalDuration!,
+      totalDuration: totalDuration,
       key: ValueKey(started),
-      direction: Axis.horizontal,
-    );
-
-    return Positioned.fill(
-      child: AnimatedSwitcher(
-        key: const ValueKey("karaoke_animated_switcher"),
-        duration: 300.milliseconds,
-        child: !started || ended
-            ? Container(key: ValueKey(started))
-            : NewLyricsView(
-                lyrics: _v(context).lyrics,
-                playing: playing,
-                currentPosition: currentPosition,
-                totalDuration: totalDuration!,
-                key: ValueKey(started),
-                direction: Axis.vertical,
-              ),
-      ),
     );
   }
 

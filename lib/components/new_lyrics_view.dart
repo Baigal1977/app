@@ -187,23 +187,6 @@ class _NewLyricsViewState extends State<NewLyricsView> {
           if (index1 != null)
             _renderLine(index1!, 1.0, widget.lyrics[index1!], true)
           else
-            h24(),
-          if (index2 != null)
-            _renderLine(index2!, 1.0, widget.lyrics[index2!], false)
-          else
-            h24(),
-        ],
-      ),
-    );
-
-    return AnimatedOpacity(
-      opacity: 1.0,
-      duration: 100.milliseconds,
-      child: Stack(
-        children: [
-          if (index1 != null)
-            _renderLine(index1!, 1.0, widget.lyrics[index1!], true)
-          else
             w24(),
           if (index2 != null)
             _renderLine(index2!, 1.0, widget.lyrics[index2!], false)
@@ -239,7 +222,7 @@ class _NewLyricsViewState extends State<NewLyricsView> {
         runAlignment: WrapAlignment.center,
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
-        direction: Axis.horizontal,
+        direction: Axis.vertical,
         children: children,
       ),
     );
@@ -247,10 +230,10 @@ class _NewLyricsViewState extends State<NewLyricsView> {
 
   Widget _renderLine(int idx, double opacity, Lyric currentLyric, bool insert) {
     final children = <Widget>[
-      // w24(),
-      // w24(),
-      // w24(),
-      // w24(),
+      w24(),
+      w24(),
+      w24(),
+      w24(),
     ];
 
     if (insert) {
@@ -264,17 +247,11 @@ class _NewLyricsViewState extends State<NewLyricsView> {
       child: AnimatedOpacity(
         opacity: opacity,
         duration: 100.milliseconds,
-        child: widget.direction == Axis.horizontal
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: children,
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: children,
-              ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: children,
+        ),
       ),
     );
   }

@@ -30,6 +30,7 @@ class SongDetailResponseData {
   final List<TypeListResponseData> types;
   final String? mp3Url;
   final String? xmlUrl;
+  final String? xmlUrlNew;
   final String authorScript;
   final String composerScript;
   final String author;
@@ -46,6 +47,7 @@ class SongDetailResponseData {
     this.types = const [],
     this.mp3Url,
     this.xmlUrl,
+    this.xmlUrlNew,
     this.authorScript = '',
     this.composerScript = '',
     this.author = '',
