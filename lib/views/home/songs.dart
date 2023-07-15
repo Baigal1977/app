@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
+import 'package:gerkaraoke/components/new/search.dart';
 import 'package:gerkaraoke/components/new/song_item.dart';
+import 'package:gerkaraoke/components/new/song_item_vertical.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -87,24 +89,57 @@ class HomeTabSongsView extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20 + MediaQuery.of(context).padding.top,
-        bottom: 20 + MediaQuery.of(context).padding.bottom,
-      ),
-      child: Column(
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20 + MediaQuery.of(context).padding.top,
+          bottom: 20 + MediaQuery.of(context).padding.bottom,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            renderSlogan(),
+            h6(),
+            renderTitle('Бүх дуу'),
+            h24(),
+            renderSearch(context, (e) => _v(context).setSearchValue(e)),
+            h36(),
+            _renderGrid(context),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          renderSlogan(),
-          h6(),
-          renderTitle('Бүх дуу'),
-          h24(),
-          renderSearch(context, (e) => _v(context).setSearchValue(e)),
-          h36(),
-          _renderGrid(context),
+          Padding(
+            padding: EdgeInsets.only(
+              top: 28 + MediaQuery.of(context).padding.top,
+              bottom: 28 + MediaQuery.of(context).padding.bottom,
+            ),
+            child: NewSearchVertical(
+              hint: 'ᠳᠠᠭᠤᠨ ᠤ᠋ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
+              onChange: (e) => _v(context).setSearchValue(e),
+            ),
+          ),
+          w26(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                top: 28 + MediaQuery.of(context).padding.top,
+                bottom: 28 + MediaQuery.of(context).padding.bottom,
+              ),
+              child: _renderGrid(context),
+            ),
+          ),
         ],
       ),
     );
@@ -123,8 +158,16 @@ class HomeTabSongsView extends StatelessWidget {
     final data = items.data;
     if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return Column(
-      children: data.map((e) => NewSongItem(e)).toList(),
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return Column(
+        children: data.map((e) => NewSongItem(e)).toList(),
+      );
+    }
+
+    return Wrap(
+      runSpacing: 20,
+      children: data.map((e) => NewSongItemVertical(e)).toList(),
     );
   }
 }

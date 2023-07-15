@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
+import 'package:gerkaraoke/components/new/search.dart';
 import 'package:gerkaraoke/components/new/song_item.dart';
+import 'package:gerkaraoke/components/new/song_item_vertical.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -96,12 +98,6 @@ class TypePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0,
-      //   centerTitle: true,
-      //   actions: navActions(context),
-      // ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(data.id),
         builder: (context, _) => BackgroundImage(
@@ -114,47 +110,59 @@ class TypePage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget _renderBody(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top,
-        left: 26,
-        right: 26,
-        bottom: MediaQuery.of(context).padding.bottom,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          renderLeading(context),
-          h36(),
-          renderSlogan(),
-          h6(),
-          renderTitle(data.nameNew),
-          h20(),
-          renderSearch(context, (e) => _v(context).setSearchValue(e)),
-          h36(),
-          _renderList(context),
-        ],
-      ),
-    );
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.only(
+          top: MediaQuery.of(context).padding.top,
+          left: 26,
+          right: 26,
+          bottom: MediaQuery.of(context).padding.bottom,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            renderLeading(context),
+            h36(),
+            renderSlogan(),
+            h6(),
+            renderTitle(data.nameNew),
+            h20(),
+            renderSearch(context, (e) => _v(context).setSearchValue(e)),
+            h36(),
+            _renderList(context),
+          ],
+        ),
+      );
+    }
 
     return Padding(
-      padding: EdgeInsets.only(
-        top: 26 + MediaQuery.of(context).padding.top,
-        left: 26,
-        right: 26,
-      ),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          renderSlogan(),
-          h6(),
-          renderTitle(data.nameNew),
-          h20(),
-          renderSearch(context, (e) => _v(context).setSearchValue(e)),
-          h36(),
-          Expanded(child: _renderList(context)),
+          Padding(
+            padding: EdgeInsets.only(
+              top: 28 + MediaQuery.of(context).padding.top,
+              bottom: 28 + MediaQuery.of(context).padding.bottom,
+            ),
+            child: NewSearchVertical(
+              hint: 'ᠳᠠᠭᠤᠨ ᠤ᠋ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
+              onChange: (e) => _v(context).setSearchValue(e),
+            ),
+          ),
+          w26(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                top: 28 + MediaQuery.of(context).padding.top,
+                bottom: 28 + MediaQuery.of(context).padding.bottom,
+              ),
+              child: _renderList(context),
+            ),
+          ),
         ],
       ),
     );
@@ -171,17 +179,16 @@ class TypePage extends StatelessWidget {
     final data = items.data;
     if (data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
-    return Column(
-      children: data.map((item) => NewSongItem(item)).toList(),
-    );
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return Column(
+        children: data.map((e) => NewSongItem(e)).toList(),
+      );
+    }
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).padding.bottom,
-      ),
-      child: Column(
-        children: data.map((item) => NewSongItem(item)).toList(),
-      ),
+    return Wrap(
+      runSpacing: 20,
+      children: data.map((e) => NewSongItemVertical(e)).toList(),
     );
   }
 }
