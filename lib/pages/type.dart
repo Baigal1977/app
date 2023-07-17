@@ -98,6 +98,20 @@ class TypePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80),
+        child: Container(
+          padding: EdgeInsets.only(
+            top: MediaQuery.of(context).padding.top,
+            left: 26,
+          ),
+          child: Row(
+            children: [
+              renderLeading(context),
+            ],
+          ),
+        ),
+      ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(data.id),
         builder: (context, _) => BackgroundImage(
@@ -123,7 +137,7 @@ class TypePage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            renderLeading(context),
+            // renderLeading(context),
             h36(),
             renderSlogan(),
             h6(),

@@ -4,6 +4,7 @@ import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/contact.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -70,9 +71,19 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const PreferredSize(
-        preferredSize: Size.fromHeight(80.0),
-        child: BackNavBar(),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80),
+        child: Container(
+          padding: EdgeInsets.only(
+            top: MediaQuery.of(context).padding.top,
+            left: 26,
+          ),
+          child: Row(
+            children: [
+              renderLeading(context),
+            ],
+          ),
+        ),
       ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(),
@@ -86,40 +97,36 @@ class LoginPage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget _renderBody(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
     return Padding(
       padding: pagePadding(context),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const Spacer(),
+          const MongolText(
+            "ᠨᠡᠪᠲᠡᠷᠡᢈᠦ",
+            style: TextStyle(
+              fontFamily: 'ClassicalMongolianDashitseden',
+              color: Color(0xffffffff),
+              fontSize: 26,
+              fontWeight: FontWeight.w400,
+              fontStyle: FontStyle.normal,
+            ),
+          ),
+          h36(),
           TextField(
             onChanged: (e) => _v(context).setUsername(e),
-            decoration: const InputDecoration(
-              hintText: 'ᠨᠡᠪᠲᠡᠷᠡᠬᠦ ᠨᠡᠷ᠎ᠡ',
-              hintStyle: TextStyle(
-                fontFamily: 'MongolianScript',
-                color: Colors.grey,
-              ),
-              border: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
-              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
+            decoration: getInputDecoration(
+              '+86 139 1099 8888',
+              HeroIcons.phone,
             ),
-            style: TextStyle(color: isLight ? Colors.black : Colors.white),
           ),
           h24(),
           TextField(
             onChanged: (e) => _v(context).setPassword(e),
             obscureText: true,
-            decoration: const InputDecoration(
-              hintText: 'ᠨᠢᠭᠤᠴᠠ ᠦᠭᠡ',
-              hintStyle: TextStyle(
-                fontFamily: 'MongolianScript',
-                color: Colors.grey,
-              ),
-              border: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
-              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
-            ),
-            style: TextStyle(color: isLight ? Colors.black : Colors.white),
+            decoration: getInputDecoration('******', HeroIcons.eye),
           ),
           h24(),
           Row(
@@ -127,10 +134,18 @@ class LoginPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _renderButtonRegister(context),
-              Container(),
+              _renderChat(context),
               _renderButtonLogin(context),
             ],
-          )
+          ),
+          const Spacer(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _renderNext(context),
+            ],
+          ),
         ],
       ),
     );
@@ -141,20 +156,15 @@ class LoginPage extends StatelessWidget {
     final loading = context.select((_Model v) => v.loading);
     final button = TextButton(
       onPressed: (ready && !loading) ? () => _login(context) : null,
-      child: Column(
-        children: [
-          HeroIcon(
-            HeroIcons.chevronRight,
-            solid: true,
-            color: Theme.of(context).textTheme.titleSmall?.color,
-          ),
-          h12(),
-          MongolText(
-            'ᠨᠡᠪᠲᠡᠷᠡᠬᠦ',
-            overflow: TextOverflow.fade,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
-          ),
-        ],
+      child: const MongolText(
+        "ᠨᠢᠭᠤᠴᠠ ᠦᢉᠡ ᠰᠠᠨᠠᠬᠤ",
+        style: TextStyle(
+          fontFamily: 'ClassicalMongolianDashitseden',
+          color: Color(0xfff2f4f7),
+          fontSize: 20,
+          fontWeight: FontWeight.w400,
+          fontStyle: FontStyle.normal,
+        ),
       ),
     );
 
@@ -168,22 +178,18 @@ class LoginPage extends StatelessWidget {
   }
 
   Widget _renderButtonRegister(BuildContext context) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
     return TextButton(
       onPressed: () => push(context, const RegisterPage()),
-      child: Column(
-        children: [
-          HeroIcon(
-            HeroIcons.plusSm,
-            solid: true,
-            color: Theme.of(context).textTheme.titleSmall?.color,
-          ),
-          h12(),
-          MongolText(
-            'ᠪᠥᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ',
-            overflow: TextOverflow.fade,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
-          ),
-        ],
+      child: const MongolText(
+        "ᠪᠥᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ",
+        style: TextStyle(
+          fontFamily: 'ClassicalMongolianDashitseden',
+          color: Color(0xfff2f4f7),
+          fontSize: 20,
+          fontWeight: FontWeight.w400,
+          fontStyle: FontStyle.normal,
+        ),
       ),
     );
   }
@@ -211,7 +217,10 @@ class LoginPage extends StatelessWidget {
             MongolTextButton(
               child: MongolText(
                 'ᠬᠠᠭᠠᠬᠤ',
-                style: Theme.of(context).textTheme.bodyText1?.copyWith(fontFamily: 'MongolianScript'),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyText1
+                    ?.copyWith(fontFamily: 'MongolianScript'),
               ),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -219,5 +228,110 @@ class LoginPage extends StatelessWidget {
         ),
       );
     });
+  }
+
+  InputDecoration getInputDecoration(String hint, HeroIcons iconData) {
+    return InputDecoration(
+      isCollapsed: true,
+      contentPadding: const EdgeInsets.symmetric(
+        vertical: 8,
+        horizontal: 20,
+      ).copyWith(bottom: 14),
+      hintText: hint,
+      suffix: Transform.translate(
+        offset: const Offset(0, 4),
+        child: HeroIcon(iconData, size: 20),
+      ),
+      suffixIconConstraints: const BoxConstraints(minHeight: 0, minWidth: 0),
+      fillColor: Colors.white.withOpacity(0.1),
+      filled: true,
+      border: OutlineInputBorder(
+        borderSide: BorderSide(
+          color: Colors.white.withOpacity(0.15),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderSide: BorderSide(
+          color: Colors.white.withOpacity(0.15),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderSide: BorderSide(
+          color: Colors.white.withOpacity(0.3),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+    );
+  }
+
+  Widget _renderNext(BuildContext context) {
+    final loading = context.select((_Model v) => v.loading);
+    return GestureDetector(
+      onTap: loading ? null : () => _login(context),
+      child: AnimatedOpacity(
+        opacity: loading ? 0.1 : 1.0,
+        duration: 100.milliseconds,
+        child: Container(
+          width: 80,
+          height: 80,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(80),
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.blue,
+              borderRadius: BorderRadius.circular(35),
+            ),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                HeroIcon(
+                  HeroIcons.chevronRight,
+                  size: 32,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _renderChat(BuildContext context) {
+    return GestureDetector(
+      onTap: () => push(context, const ContactPage()),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.1),
+          border: Border.all(color: Colors.white.withOpacity(0.15), width: 1),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 42),
+        child: Row(
+          children: [
+            Image.asset('assets/icons/wechat 1.png', height: 24, width: 24),
+            w6(),
+            const Text(
+              "Wechat",
+              style: TextStyle(
+                fontFamily: 'Mulish',
+                color: Color(0xffffffff),
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                fontStyle: FontStyle.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

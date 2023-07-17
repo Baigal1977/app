@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/components/new/home_tab_user.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
@@ -51,7 +52,8 @@ class HomePage extends StatelessWidget {
         HomeTabSongsView(),
         HomeTabSingersView(),
         HomeTabSavedView(),
-        HomeTabTypesView(),
+        //HomeTabTypesView(),
+        HomeTabUserView(),
       ],
     );
   }
