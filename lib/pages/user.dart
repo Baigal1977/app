@@ -19,11 +19,6 @@ class UserPage extends StatelessWidget with RouteAware {
   const UserPage({Key? key}) : super(key: key);
 
   @override
-  void didPush() {
-    super.didPush();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => _Model(),
@@ -72,7 +67,8 @@ class UserPage extends StatelessWidget with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.mail, solid: true, color: Color(0xff5c6bef)),
+              const HeroIcon(HeroIcons.mail,
+                  solid: true, color: Color(0xff5c6bef)),
               w12(),
               Text('${me['email']}'),
             ],
@@ -80,7 +76,8 @@ class UserPage extends StatelessWidget with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.userCircle, solid: true, color: Color(0xff5c6bef)),
+              const HeroIcon(HeroIcons.userCircle,
+                  solid: true, color: Color(0xff5c6bef)),
               w12(),
               Text('${me['name']}'),
             ],
@@ -88,9 +85,12 @@ class UserPage extends StatelessWidget with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.calendar, solid: true, color: Color(0xff5c6bef)),
+              const HeroIcon(HeroIcons.calendar,
+                  solid: true, color: Color(0xff5c6bef)),
               w12(),
-              Text(me['valid_until'] == null ? '-' : '${DateTime.parse(me['valid_until']).toLocal()}'),
+              Text(me['valid_until'] == null
+                  ? '-'
+                  : '${DateTime.parse(me['valid_until']).toLocal()}'),
             ],
           ),
           h36(),

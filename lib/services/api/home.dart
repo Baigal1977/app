@@ -28,6 +28,15 @@ mixin ApiHome {
     });
   }
 
+  Future<Map> faqs() {
+    return ApiService.get('/faqs').then((response) {
+      return jsonDecode(response.body) as Map;
+    }).catchError((err) {
+      trackError(err);
+      return {};
+    });
+  }
+
   Future<ProductListResponse> products() {
     return ApiService.get('/products').then((response) {
       return ProductListResponse.fromJson(jsonDecode(response.body));

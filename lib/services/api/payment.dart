@@ -14,9 +14,22 @@ mixin ApiPayment {
     });
   }
 
+  Future<List<Map<String, dynamic>>> orders() {
+    return ApiService.token.then((token) {
+      return ApiService.get('/orders', token: token).then((response) {
+        info(response.body);
+        return (jsonDecode(response.body) as List).cast<Map<String, dynamic>>();
+      }).catchError((err) {
+        trackError(err);
+        return <Map<String, dynamic>>[];
+      });
+    });
+  }
+
   Future<Map<String, dynamic>?> createOrder(int planId) {
     return ApiService.token.then((token) {
-      return ApiService.post('/orders', body: {'plan_id': planId}, token: token).then((response) {
+      return ApiService.post('/orders', body: {'plan_id': planId}, token: token)
+          .then((response) {
         info(response.body);
         return jsonDecode(response.body) as Map<String, dynamic>;
       }).catchError((err) {

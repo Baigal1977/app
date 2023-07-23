@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
@@ -97,6 +99,73 @@ class LoginPage extends StatelessWidget {
   _Model _v(BuildContext context) => context.read<_Model>();
 
   Widget _renderBody(BuildContext context) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return Padding(
+        padding: pagePadding(context),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Spacer(),
+            const Text(
+              "Дуртай дуугаа сонсоод, дуул",
+              style: TextStyle(
+                fontFamily: 'Mulish',
+                color: Color(0xfff2f4f7),
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                fontStyle: FontStyle.normal,
+              ),
+            ),
+            h6(),
+            const Text(
+              "Нэвтрэх",
+              style: TextStyle(
+                fontFamily: 'Mulish',
+                color: Color(0xffffffff),
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                fontStyle: FontStyle.normal,
+              ),
+            ),
+            h36(),
+            TextField(
+              onChanged: (e) => _v(context).setUsername(e),
+              decoration: getInputDecoration(
+                '+86 139 1099 8888',
+                HeroIcons.phone,
+              ),
+            ),
+            h24(),
+            TextField(
+              onChanged: (e) => _v(context).setPassword(e),
+              obscureText: true,
+              decoration: getInputDecoration('******', HeroIcons.eye),
+            ),
+            h24(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _renderButtonRegister(context),
+                _renderChat(context),
+                _renderButtonLogin(context),
+              ],
+            ),
+            const Spacer(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _renderNext(context),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: pagePadding(context),
       child: Column(
@@ -154,18 +223,31 @@ class LoginPage extends StatelessWidget {
   Widget _renderButtonLogin(BuildContext context) {
     final ready = context.select((_Model v) => v.isReady);
     final loading = context.select((_Model v) => v.loading);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
     final button = TextButton(
       onPressed: (ready && !loading) ? () => _login(context) : null,
-      child: const MongolText(
-        "ᠨᠢᠭᠤᠴᠠ ᠦᢉᠡ ᠰᠠᠨᠠᠬᠤ",
-        style: TextStyle(
-          fontFamily: 'ClassicalMongolianDashitseden',
-          color: Color(0xfff2f4f7),
-          fontSize: 20,
-          fontWeight: FontWeight.w400,
-          fontStyle: FontStyle.normal,
-        ),
-      ),
+      child: horizontal
+          ? const Text(
+              "Нууц үг мартсан?",
+              style: TextStyle(
+                fontFamily: 'Mulish',
+                color: Color(0xfff2f4f7),
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                fontStyle: FontStyle.normal,
+              ),
+            )
+          : const MongolText(
+              "ᠨᠢᠭᠤᠴᠠ ᠦᢉᠡ ᠰᠠᠨᠠᠬᠤ",
+              style: TextStyle(
+                fontFamily: 'ClassicalMongolianDashitseden',
+                color: Color(0xfff2f4f7),
+                fontSize: 20,
+                fontWeight: FontWeight.w400,
+                fontStyle: FontStyle.normal,
+              ),
+            ),
     );
 
     if (!loading) return button;
@@ -179,6 +261,22 @@ class LoginPage extends StatelessWidget {
 
   Widget _renderButtonRegister(BuildContext context) {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) {
+      return TextButton(
+        onPressed: () => push(context, const RegisterPage()),
+        child: const Text(
+          "Бүртгүүлэх",
+          style: TextStyle(
+            fontFamily: 'Mulish',
+            color: Color(0xfff2f4f7),
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            fontStyle: FontStyle.normal,
+          ),
+        ),
+      );
+    }
+
     return TextButton(
       onPressed: () => push(context, const RegisterPage()),
       child: const MongolText(
@@ -202,29 +300,92 @@ class LoginPage extends StatelessWidget {
         return;
       }
 
-      showDialog(
-        context: context,
-        builder: (context) => MongolAlertDialog(
-          title: const MongolText(
-            'ᠠᠯᠳᠠᠭ᠎ᠠ',
-            style: TextStyle(fontFamily: 'MongolianScript'),
+      final horizontal = context.read<AppModel>().directionHorizontal;
+      late Widget dialog;
+      if (horizontal) {
+        dialog = AlertDialog(
+          backgroundColor: const Color(0x231830b8),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(21)),
           ),
-          content: const MongolText(
-            'ᠲᠠᠨ ᠤ ᠨᠢᠭᠤᠴᠠ ᠦᠭᠡ ᠡᠰᠡᠪᠡᠯ ᠨᠡᠪᠲᠡᠷᠡᠬᠦ ᠨᠡᠷ᠎ᠡ ᠪᠤᠷᠤᠭᠤ ᠪᠠᠶᠢᠨ᠎ᠠ',
-            style: TextStyle(fontFamily: 'MongolianScript'),
+          title: const Text(
+            "Анхаар",
+            style: TextStyle(
+              fontFamily: 'Mulish',
+              color: Color(0xfff2f4f7),
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              fontStyle: FontStyle.normal,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          content: const Text(
+            "Таны оруулсан мэдээлэл буруу байна. Дахин шалгаад оруулна уу.",
+            style: TextStyle(
+              fontFamily: 'Mulish',
+              color: Color(0xffffffff),
+              fontSize: 15,
+              fontWeight: FontWeight.w300,
+              fontStyle: FontStyle.normal,
+            ),
+            textAlign: TextAlign.center,
           ),
           actions: [
-            MongolTextButton(
-              child: MongolText(
-                'ᠬᠠᠭᠠᠬᠤ',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyText1
-                    ?.copyWith(fontFamily: 'MongolianScript'),
+            TextButton(
+              child: const Text(
+                "Ойлголоо",
+                style: TextStyle(
+                  fontFamily: 'Mulish',
+                  color: Color(0xffffffff),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  fontStyle: FontStyle.normal,
+                ),
               ),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],
+        );
+      } else {
+        dialog = MongolAlertDialog(
+          backgroundColor: const Color(0x231830b8),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(21)),
+          ),
+          content: const MongolText(
+            "ᠲᠠᠨ ᠤ᠋ ᠣᠷᠤᠭᠤᠯᠤᠭᠰᠠᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ\nᠪᠤᠷᠤᠭᠤ ᠪᠠᠶᠢᠨ᠎ᠠ᠃",
+            style: TextStyle(
+              fontFamily: 'ClassicalMongolianDashitseden',
+              color: Color(0xfff2f4f7),
+              fontSize: 22,
+              fontWeight: FontWeight.w400,
+              fontStyle: FontStyle.normal,
+            ),
+            textAlign: MongolTextAlign.center,
+          ),
+          actions: [
+            MongolTextButton(
+              child: const MongolText(
+                "ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ᠎ᠠ",
+                style: TextStyle(
+                  fontFamily: 'ClassicalMongolianDashitseden',
+                  color: Color(0xfff2f4f7),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w400,
+                  fontStyle: FontStyle.normal,
+                ),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      }
+
+      showDialog(
+        context: context,
+        builder: (context) => BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: dialog,
         ),
       );
     });
@@ -306,6 +467,11 @@ class LoginPage extends StatelessWidget {
   }
 
   Widget _renderChat(BuildContext context) {
+    return Container();
+
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (horizontal) return Container();
+
     return GestureDetector(
       onTap: () => push(context, const ContactPage()),
       child: Container(

@@ -9,7 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 mixin ApiUser {
   Future<Response> saveSong(int id) {
     return ApiService.token.then((token) {
-      return ApiService.post('/user/song/$id/save', token: token).then((response) {
+      return ApiService.post('/user/song/$id/save', token: token)
+          .then((response) {
         return response;
       });
     });
@@ -17,7 +18,8 @@ mixin ApiUser {
 
   Future<Response> removeSong(int id) {
     return ApiService.token.then((token) {
-      return ApiService.post('/user/song/$id/remove', token: token).then((response) {
+      return ApiService.post('/user/song/$id/remove', token: token)
+          .then((response) {
         return response;
       });
     });
@@ -39,7 +41,8 @@ mixin ApiUser {
           return null;
         }
 
-        SharedPreferences.getInstance().then((value) => value.setString('user', response.body));
+        SharedPreferences.getInstance()
+            .then((value) => value.setString('user', response.body));
         return jsonDecode(response.body);
       });
     });
@@ -67,15 +70,29 @@ mixin ApiUser {
     return ApiService.post(
       '/register',
       body: {
-        'name': name,
-        'email': email,
-        'password': password,
-        'password_confirmation': password,
+        //'name': name,
+        'identifier': email,
+        // 'password': password,
+        // 'password_confirmation': password,
       },
     ).then((response) async {
       info(response.statusCode);
       info(response.body);
       return response;
+    });
+  }
+
+  Future<Response> promo(String code) {
+    return ApiService.token.then((token) {
+      return ApiService.post(
+        '/promo',
+        token: token,
+        body: {'code': code},
+      ).then((response) async {
+        info(response.statusCode);
+        info(response.body);
+        return response;
+      });
     });
   }
 }
