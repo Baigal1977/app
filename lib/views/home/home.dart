@@ -64,11 +64,11 @@ class HomeTabSectionView extends StatelessWidget {
         children: [
           Row(
             children: [
-              NewNavButton(
-                iconData: HeroIcons.menuAlt1,
-                opacity: 0.2,
-                onTap: () => push(context, const ContactPage()),
-              ),
+              // NewNavButton(
+              //   iconData: HeroIcons.menuAlt1,
+              //   opacity: 0.2,
+              //   onTap: () => push(context, const ContactPage()),
+              // ),
               const Spacer(),
               NewNavButton(
                 iconData: HeroIcons.refresh,

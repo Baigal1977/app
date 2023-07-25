@@ -1,8 +1,5 @@
-import 'package:custom_floating_action_button/custom_floating_action_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:gerkaraoke/app.dart';
-import 'package:gerkaraoke/components/back_button.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/home_tab_user.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
@@ -10,8 +7,6 @@ import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/contact.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
-import 'package:gerkaraoke/pages/test.dart';
-import 'package:gerkaraoke/pages/user.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -20,7 +15,6 @@ import 'package:gerkaraoke/views/home/home.dart';
 import 'package:gerkaraoke/views/home/saved.dart';
 import 'package:gerkaraoke/views/home/singers.dart';
 import 'package:gerkaraoke/views/home/songs.dart';
-import 'package:gerkaraoke/views/home/types.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {}
@@ -177,7 +171,6 @@ class HomePage extends StatelessWidget {
   }
 
   Widget _renderScaffold(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
     final currentSongId = context.select((AppModel v) => v.currentSongId);
 
     return WillPopScope(
