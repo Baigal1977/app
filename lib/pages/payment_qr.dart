@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';

@@ -2,15 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/lyrics.dart';
-import 'package:gerkaraoke/components/new/song_header.dart';
 import 'package:gerkaraoke/components/new/song_header_vertical.dart';
-import 'package:gerkaraoke/components/new_lyrics_view.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -36,7 +33,6 @@ import 'package:supercharged/supercharged.dart';
 import 'package:http/http.dart' as http;
 import 'package:wakelock/wakelock.dart';
 import 'package:xml2json/xml2json.dart';
-import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   bool _mounted = false;

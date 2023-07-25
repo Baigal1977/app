@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gerkaraoke/components/actions.dart';
 import 'package:gerkaraoke/components/background.dart';
-import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';

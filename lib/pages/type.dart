@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/background.dart';
-import 'package:gerkaraoke/components/cards/song.dart';
 import 'package:gerkaraoke/components/new/search.dart';
 import 'package:gerkaraoke/components/new/song_item.dart';
 import 'package:gerkaraoke/components/new/song_item_vertical.dart';
 import 'package:gerkaraoke/helpers/log.dart';
-import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:gerkaraoke/services/entities/type.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
-import 'package:heroicons/heroicons.dart';
 import 'package:just_debounce_it/just_debounce_it.dart';
 import 'package:provider/provider.dart';
 

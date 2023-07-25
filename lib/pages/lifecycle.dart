@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
-import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/home.dart';
 import 'package:provider/provider.dart';
