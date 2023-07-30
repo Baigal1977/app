@@ -6,6 +6,7 @@ import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/auth/forgot.dart';
 import 'package:gerkaraoke/pages/contact.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
@@ -221,12 +222,10 @@ class LoginPage extends StatelessWidget {
   }
 
   Widget _renderButtonLogin(BuildContext context) {
-    final ready = context.select((_Model v) => v.isReady);
-    final loading = context.select((_Model v) => v.loading);
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
 
-    final button = TextButton(
-      onPressed: (ready && !loading) ? () => _login(context) : null,
+    return TextButton(
+      onPressed: () => push(context, const ForgotPasswordPage()),
       child: horizontal
           ? const Text(
               "Нууц үг мартсан?",
@@ -248,14 +247,6 @@ class LoginPage extends StatelessWidget {
                 fontStyle: FontStyle.normal,
               ),
             ),
-    );
-
-    if (!loading) return button;
-    return LoopAnimation<double>(
-      tween: 0.1.tweenTo(0.5),
-      duration: 1.seconds,
-      builder: (context, child, value) => Opacity(opacity: value, child: child),
-      child: button,
     );
   }
 

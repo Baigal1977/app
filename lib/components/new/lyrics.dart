@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/new/lyric_entry.dart';
-import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
-import 'package:just_throttle_it/just_throttle_it.dart';
-import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 

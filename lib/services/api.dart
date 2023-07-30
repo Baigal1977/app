@@ -19,7 +19,7 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayme
       // baseUrl = 'https://4444-150-129-140-43.ngrok-free.app';
     }
 
-    // baseUrl = 'https://4444-150-129-140-43.ngrok-free.app/api/v1';
+    baseUrl = 'https://karaoke.sharedwithexpose.com/api/v1';
   }
 
   static Future<String?> get token => SharedPreferences.getInstance().then((prefs) => prefs.getString('token'));

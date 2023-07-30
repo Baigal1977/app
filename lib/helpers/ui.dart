@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
@@ -8,15 +7,12 @@ import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/store.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
-import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/pages/user.dart';
-import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:ms_material_color/ms_material_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
-import 'package:vector_math/vector_math.dart' as vector;
 
 const pagePaddingVal = 24.0;
 const textScaleFactor = 1.6;

@@ -52,7 +52,7 @@ mixin ApiUser {
     return ApiService.post(
       '/login',
       body: {
-        'email': username,
+        'identifier': username,
         'password': password,
       },
     ).then((response) async {
@@ -60,6 +60,40 @@ mixin ApiUser {
         await ApiService.saveToken(jsonDecode(response.body)['token']);
       }
 
+      info(response.statusCode);
+      info(response.body);
+      return response;
+    });
+  }
+
+  Future<Response> sendResetLink(String identifier) {
+    return ApiService.post(
+      '/forgot-password',
+      body: {
+        'identifier': identifier,
+      },
+    ).then((response) async {
+      info(response.statusCode);
+      info(response.body);
+      return response;
+    });
+  }
+
+  Future<Response> reset(
+    String identifier,
+    String token,
+    String password,
+    String passwordConfirm,
+  ) {
+    return ApiService.post(
+      '/reset-password',
+      body: {
+        'identifier': identifier,
+        'token': token,
+        'password': password,
+        'password_confirmation': passwordConfirm,
+      },
+    ).then((response) async {
       info(response.statusCode);
       info(response.body);
       return response;
