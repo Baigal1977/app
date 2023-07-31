@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/lifecycle.dart';
 import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/home.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:logger/logger.dart';
 import 'package:provider/provider.dart';

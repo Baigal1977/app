@@ -157,51 +157,134 @@ class RegisterPage extends StatelessWidget {
       return LayoutBuilder(
         builder: (context, constraint) {
           return SingleChildScrollView(
-            padding: pagePadding(context),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraint.maxHeight),
               child: IntrinsicHeight(
+                child: Padding(
+                  padding: pagePadding(context),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).padding.top + 80,
+                      ),
+                      const Text(
+                        "Дуртай дуугаа сонсоод, дуул",
+                        style: TextStyle(
+                          fontFamily: 'Mulish',
+                          color: Color(0xfff2f4f7),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          fontStyle: FontStyle.normal,
+                        ),
+                      ),
+                      h6(),
+                      const Text(
+                        "Бүртгүүлэх",
+                        style: TextStyle(
+                          fontFamily: 'Mulish',
+                          color: Color(0xffffffff),
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          fontStyle: FontStyle.normal,
+                        ),
+                      ),
+                      h36(),
+                      TextField(
+                        onChanged: (e) => _v(context).setEmail(e),
+                        decoration: getInputDecoration(
+                          '+86 139 1099 8888, user@mail, ...',
+                          HeroIcons.phone,
+                        ),
+                      ),
+                      h12(),
+                      Row(
+                        children: [
+                          const Text(
+                            "Үйлчилгээний нөхцөл",
+                            style: TextStyle(
+                              fontFamily: 'Mulish',
+                              color: Color(0xfff2f4f7),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              fontStyle: FontStyle.normal,
+                            ),
+                          ),
+                          Checkbox(
+                            value: context.select((_Model v) => v.agreed),
+                            onChanged: (e) => _v(context).setAgreed(e ?? false),
+                            activeColor: const Color(0xffa63de5),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          _renderNext(context),
+                        ],
+                      ),
+                      SizedBox(
+                        height: MediaQuery.of(context).padding.bottom,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraint) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraint.maxHeight),
+            child: IntrinsicHeight(
+              child: Padding(
+                padding: pagePadding(context),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(
                       height: MediaQuery.of(context).padding.top + 80,
                     ),
-                    const Text(
-                      "Дуртай дуугаа сонсоод, дуул",
+                    const MongolText(
+                      "ᠪᠥᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ",
                       style: TextStyle(
-                        fontFamily: 'Mulish',
-                        color: Color(0xfff2f4f7),
-                        fontSize: 14,
+                        fontFamily: 'ClassicalMongolianDashitseden',
+                        color: Color(0xffffffff),
+                        fontSize: 26,
                         fontWeight: FontWeight.w400,
                         fontStyle: FontStyle.normal,
                       ),
-                    ),
-                    h6(),
-                    const Text(
-                      "Бүртгүүлэх",
-                      style: TextStyle(
-                        fontFamily: 'Mulish',
-                        color: Color(0xffffffff),
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        fontStyle: FontStyle.normal,
-                      ),
+                      textAlign: MongolTextAlign.center,
                     ),
                     h36(),
                     TextField(
                       onChanged: (e) => _v(context).setEmail(e),
                       decoration: getInputDecoration(
-                        '+86 139 1099 8888, user@mail, ...',
-                        HeroIcons.phone,
+                        'user@mail',
+                        HeroIcons.mail,
                       ),
                     ),
                     h12(),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
+                        Checkbox(
+                          value: context.select((_Model v) => v.agreed),
+                          onChanged: (e) => _v(context).setAgreed(e ?? false),
+                          activeColor: const Color(0xffa63de5),
+                        ),
                         const Text(
-                          "Үйлчилгээний нөхцөл",
+                          "Agreement of terms",
                           style: TextStyle(
                             fontFamily: 'Mulish',
                             color: Color(0xfff2f4f7),
@@ -209,11 +292,6 @@ class RegisterPage extends StatelessWidget {
                             fontWeight: FontWeight.w400,
                             fontStyle: FontStyle.normal,
                           ),
-                        ),
-                        Checkbox(
-                          value: context.select((_Model v) => v.agreed),
-                          onChanged: (e) => _v(context).setAgreed(e ?? false),
-                          activeColor: const Color(0xffa63de5),
                         ),
                       ],
                     ),
@@ -228,54 +306,13 @@ class RegisterPage extends StatelessWidget {
                     SizedBox(
                       height: MediaQuery.of(context).padding.bottom,
                     ),
-                    h36(),
                   ],
                 ),
               ),
             ),
-          );
-        },
-      );
-    }
-
-    return SingleChildScrollView(
-      padding: pagePadding(context),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Spacer(),
-          const Text(
-            "Дуртай дуугаа сонсоод, дуул",
-            style: TextStyle(
-              fontFamily: 'Mulish',
-              color: Color(0xfff2f4f7),
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              fontStyle: FontStyle.normal,
-            ),
           ),
-          h6(),
-          const Text(
-            "Бүртгүүлэх",
-            style: TextStyle(
-              fontFamily: 'Mulish',
-              color: Color(0xffffffff),
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              fontStyle: FontStyle.normal,
-            ),
-          ),
-          TextField(
-            onChanged: (e) => _v(context).setEmail(e),
-            decoration: getInputDecoration(
-              '+86 139 1099 8888',
-              HeroIcons.phone,
-            ),
-          ),
-          h24(),
-        ],
-      ),
+        );
+      },
     );
   }
 

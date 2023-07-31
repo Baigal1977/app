@@ -95,7 +95,7 @@ class _LifecycleWatcherState extends State<LifecycleWatcher>
       debugShowCheckedModeBanner: false,
       theme: buildTheme(true),
       darkTheme: buildTheme(false),
-      themeMode: isLight ? ThemeMode.light : ThemeMode.dark,
+      themeMode: ThemeMode.dark,
       home: const HomePage(),
       navigatorObservers: [RouteObserver<PageRoute>()],
     );
