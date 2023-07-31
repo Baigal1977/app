@@ -76,7 +76,7 @@ class ForgotPasswordPage extends StatelessWidget {
         preferredSize: const Size.fromHeight(80),
         child: Container(
           padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top,
+            top: MediaQuery.of(context).padding.top + 26,
             left: 26,
           ),
           child: Row(

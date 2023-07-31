@@ -130,7 +130,7 @@ class RegisterPage extends StatelessWidget {
         preferredSize: const Size.fromHeight(80),
         child: Container(
           padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top,
+            top: MediaQuery.of(context).padding.top + 26,
             left: 26,
           ),
           child: Row(
@@ -226,8 +226,9 @@ class RegisterPage extends StatelessWidget {
                       ],
                     ),
                     SizedBox(
-                      height: MediaQuery.of(context).padding.bottom + 24,
+                      height: MediaQuery.of(context).padding.bottom,
                     ),
+                    h36(),
                   ],
                 ),
               ),
@@ -273,52 +274,6 @@ class RegisterPage extends StatelessWidget {
             ),
           ),
           h24(),
-          // TextField(
-          //   onChanged: (e) => _v(context).setEmail(e),
-          //   decoration: InputDecoration(
-          //     hintText: 'Email',
-          //     hintStyle: const TextStyle(
-          //       fontFamily: 'MongolianScript',
-          //       color: Colors.grey,
-          //     ),
-          //     errorText: context.select((_Model v) =>
-          //         v.errors['errors']?['email'] != null ? '' : null),
-          //     border: const UnderlineInputBorder(
-          //         borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
-          //     enabledBorder: const UnderlineInputBorder(
-          //         borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
-          //   ),
-          //   style: TextStyle(color: isLight ? Colors.black : Colors.white),
-          // ),
-          // h24(),
-          // TextField(
-          //   onChanged: (e) => _v(context).setPassword(e),
-          //   obscureText: true,
-          //   decoration: InputDecoration(
-          //     hintText: 'ᠨᠢᠭᠤᠴᠠ ᠦᠭᠡ',
-          //     hintStyle: const TextStyle(
-          //       fontFamily: 'MongolianScript',
-          //       color: Colors.grey,
-          //     ),
-          //     errorText: context.select((_Model v) =>
-          //         v.errors['errors']?['password'] != null ? '' : null),
-          //     border: const UnderlineInputBorder(
-          //         borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
-          //     enabledBorder: const UnderlineInputBorder(
-          //         borderSide: BorderSide(color: Color(0xff5664e2), width: 1)),
-          //   ),
-          //   style: TextStyle(color: isLight ? Colors.black : Colors.white),
-          // ),
-          // h24(),
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.end,
-          //   crossAxisAlignment: CrossAxisAlignment.start,
-          //   children: [
-          //     // _renderButtonLogin(context),
-          //     // Container(),
-          //     _renderButtonRegister(context),
-          //   ],
-          // )
         ],
       ),
     );
