@@ -35,6 +35,7 @@ class HomeTabUserView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            h24(),
             const Text(
               "ДУРТАЙ ДУУТАЙГАА ХАМТДАА",
               style: TextStyle(
@@ -221,6 +222,7 @@ class HomeTabUserView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            h24(),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -284,8 +286,8 @@ class HomeTabUserView extends StatelessWidget {
 
     return Padding(
       padding: pagePadding(context).copyWith(
-        top: MediaQuery.of(context).padding.top,
-        bottom: MediaQuery.of(context).padding.bottom,
+        top: MediaQuery.of(context).padding.top + 24,
+        bottom: MediaQuery.of(context).padding.bottom + 24,
       ),
       child: Row(
         children: [

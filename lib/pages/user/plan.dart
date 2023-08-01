@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/components/background.dart';
@@ -7,7 +5,6 @@ import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/payment.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:heroicons/heroicons.dart';
@@ -95,7 +92,7 @@ class PlanPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: MediaQuery.of(context).padding.top,
+            height: MediaQuery.of(context).padding.top + 24,
           ),
           _renderTab(context),
           Expanded(child: _renderTabBody(context)),

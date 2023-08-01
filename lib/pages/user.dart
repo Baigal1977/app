@@ -62,6 +62,7 @@ class UserPage extends StatelessWidget with RouteAware {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          h24(),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
