@@ -9,6 +9,8 @@ import 'package:gerkaraoke/pages/contact.dart';
 import 'package:gerkaraoke/pages/user/plan.dart';
 import 'package:gerkaraoke/pages/user/promo.dart';
 import 'package:gerkaraoke/pages/user/qa.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
@@ -36,11 +38,10 @@ class HomeTabUserView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             h24(),
-            const Text(
+            Text(
               "ДУРТАЙ ДУУТАЙГАА ХАМТДАА",
-              style: TextStyle(
-                fontFamily: 'Mulish',
-                color: Color(0xffffffff),
+              style: GoogleFonts.mulish(
+                color: const Color(0xffffffff),
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
                 fontStyle: FontStyle.normal,
@@ -48,11 +49,10 @@ class HomeTabUserView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             h12(),
-            const Text(
+            Text(
               "Дуртай дуугаа сонсоод, дуул",
-              style: TextStyle(
-                fontFamily: 'Mulish',
-                color: Color(0xfff2f4f7),
+              style: GoogleFonts.mulish(
+                color: const Color(0xfff2f4f7),
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
                 fontStyle: FontStyle.normal,
@@ -63,8 +63,7 @@ class HomeTabUserView extends StatelessWidget {
             GestureDetector(
               onTap: () => push(context, const LoginPage()),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 80, vertical: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
@@ -74,12 +73,11 @@ class HomeTabUserView extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: const Text(
+                child: Text(
                   'Нэвтрэх',
-                  style: TextStyle(
+                  style: GoogleFonts.mulish(
                     color: Colors.white,
                     fontSize: 15,
-                    fontFamily: 'Mulish',
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -88,12 +86,11 @@ class HomeTabUserView extends StatelessWidget {
             h20(),
             GestureDetector(
               onTap: () => push(context, const RegisterPage()),
-              child: const Text(
+              child: Text(
                 'Бүртгүүлэх',
-                style: TextStyle(
+                style: GoogleFonts.mulish(
                   color: Colors.white,
                   fontSize: 15,
-                  fontFamily: 'Mulish',
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -151,8 +148,7 @@ class HomeTabUserView extends StatelessWidget {
               GestureDetector(
                 onTap: () => push(context, const LoginPage()),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 80, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
@@ -230,11 +226,10 @@ class HomeTabUserView extends StatelessWidget {
                 _renderLogoutButton(context),
               ],
             ),
-            const Text(
+            Text(
               "Сайн уу!",
-              style: TextStyle(
-                fontFamily: 'Mulish',
-                color: Color(0xfff2f4f7),
+              style: GoogleFonts.mulish(
+                color: const Color(0xfff2f4f7),
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
                 fontStyle: FontStyle.normal,
@@ -243,9 +238,8 @@ class HomeTabUserView extends StatelessWidget {
             h6(),
             Text(
               name,
-              style: const TextStyle(
-                fontFamily: 'Mulish',
-                color: Color(0xffffffff),
+              style: GoogleFonts.mulish(
+                color: const Color(0xffffffff),
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
                 fontStyle: FontStyle.normal,
@@ -393,9 +387,8 @@ class HomeTabUserView extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  fontFamily: 'Mulish',
-                  color: Color(0xfff2f2f2),
+                style: GoogleFonts.mulish(
+                  color: const Color(0xfff2f2f2),
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   fontStyle: FontStyle.normal,

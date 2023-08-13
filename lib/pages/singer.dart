@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/header.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -108,18 +110,6 @@ class SingerPage extends StatelessWidget {
     );
   }
 
-  // TODO: remove
-  Widget _renderScrollView(BuildContext context) {
-    final data = context.select((_Model v) => v.singerData.data.songs);
-    final horizontal = context.select((AppModel v) => v.directionHorizontal);
-
-    return ListView.builder(
-      scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
-      itemBuilder: (context, index) => _renderItem(context, data[index], index),
-      itemCount: data.length,
-    );
-  }
-
   Widget _renderItem(
     BuildContext context,
     SingerDetailResponseDataSongs data,
@@ -163,96 +153,6 @@ class SingerPage extends StatelessWidget {
     );
   }
 
-  Widget _renderContent(BuildContext context) {
-    final loading = context.select((_Model v) => v.loading);
-    if (loading) return const Expanded(child: Loading());
-
-    final index = context.select((_Model v) => v.selectedIndex);
-    return Expanded(
-      child: IndexedStack(
-        index: index,
-        children: [
-          _renderScrollView(context),
-          _renderInfo(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _renderNavigation(BuildContext context) {
-    final index = context.select((_Model v) => v.selectedIndex);
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xff4152e9),
-      ),
-      child: Row(
-        children: [
-          _renderNavItem(context, index == 0, 0, HeroIcons.musicNote),
-          _renderNavItem(context, index == 1, 1, HeroIcons.bookOpen),
-        ],
-      ),
-    );
-  }
-
-  Widget _renderNavItem(
-    BuildContext context,
-    bool isActive,
-    int index,
-    HeroIcons iconData,
-  ) {
-    return Expanded(
-      child: InkWell(
-        onTap: () => context.read<_Model>().selectTab(index),
-        child: SizedBox(
-          height: 48,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              HeroIcon(
-                iconData,
-                solid: false,
-                size: 20,
-                color: isActive ? Colors.white : const Color(0xff9ba5ff),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _renderInfo(BuildContext context) {
-    final isLight = context.select((AppModel v) => v.isLight);
-    final data = context.select((_Model v) => v.singerData);
-    return Padding(
-      padding: pagePadding(context),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MongolText(
-            'ᠨᠡᠷᠡ',
-            style: Theme.of(context).textTheme.caption?.copyWith(
-                  color: isLight ? Colors.black : Colors.white,
-                  fontFamily: 'MongolianScript',
-                  fontSize: 14,
-                ),
-          ),
-          w12(),
-          MongolText(
-            data.data.name,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: isLight ? Colors.black : Colors.white,
-                  fontFamily: 'MongolianScript',
-                  fontSize: 18,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _renderBody(BuildContext context) {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return const Loading();
@@ -290,11 +190,7 @@ class SingerPage extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
-          children: data
-              .asMap()
-              .entries
-              .map((e) => _renderSongListItem(context, e.value, e.key))
-              .toList(),
+          children: data.asMap().entries.map((e) => _renderSongListItem(context, e.value, e.key)).toList(),
         ),
       );
     }
@@ -302,11 +198,7 @@ class SingerPage extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: data
-          .asMap()
-          .entries
-          .map((e) => _renderSongListItem(context, e.value, e.key))
-          .toList(),
+      children: data.asMap().entries.map((e) => _renderSongListItem(context, e.value, e.key)).toList(),
     );
   }
 
@@ -328,9 +220,8 @@ class SingerPage extends StatelessWidget {
             children: [
               Text(
                 '${key + 1}.',
-                style: const TextStyle(
-                  color: Color(0xfff2f4f7),
-                  fontFamily: 'Mulish',
+                style: GoogleFonts.mulish(
+                  color: const Color(0xfff2f4f7),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -338,10 +229,9 @@ class SingerPage extends StatelessWidget {
               Expanded(
                 child: Text(
                   value.name,
-                  style: const TextStyle(
-                    color: Color(0xccf2f4f7),
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xccf2f4f7),
                     fontSize: 12,
-                    fontFamily: 'Mulish',
                   ),
                 ),
               ),
@@ -364,9 +254,8 @@ class SingerPage extends StatelessWidget {
           children: [
             Text(
               '${key + 1}.',
-              style: const TextStyle(
-                color: Color(0xfff2f4f7),
-                fontFamily: 'Mulish',
+              style: GoogleFonts.mulish(
+                color: const Color(0xfff2f4f7),
                 fontWeight: FontWeight.w800,
               ),
             ),

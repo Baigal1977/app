@@ -4,6 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
@@ -106,10 +108,9 @@ class _NewSongHeaderState extends State<NewSongHeader> {
                   Text(
                     widget.songName,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: GoogleFonts.mulish(
                       color: Colors.white,
                       fontSize: 34,
-                      fontFamily: 'Mulish',
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -117,10 +118,9 @@ class _NewSongHeaderState extends State<NewSongHeader> {
                   Text(
                     widget.singerName,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: GoogleFonts.mulish(
                       color: Colors.white,
                       fontSize: 22,
-                      fontFamily: 'Mulish',
                     ),
                   ),
                 ],
@@ -166,10 +166,9 @@ class _NewSongHeaderState extends State<NewSongHeader> {
                 w6(),
                 Text(
                   widget.playCount.toString(),
-                  style: const TextStyle(
+                  style: GoogleFonts.mulish(
                     color: Colors.white,
                     fontSize: 18,
-                    fontFamily: 'Mulish',
                     fontWeight: FontWeight.w700,
                   ),
                 ),

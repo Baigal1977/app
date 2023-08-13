@@ -5,6 +5,7 @@ import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/song_header.dart';
 import 'package:gerkaraoke/helpers/log.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -28,8 +29,7 @@ class _Model extends ChangeNotifier {
 
   late SongDetailResponse data;
 
-  bool get inQueue =>
-      service<AppModel>().songs.filter((e) => e.id == id).isNotEmpty;
+  bool get inQueue => service<AppModel>().songs.filter((e) => e.id == id).isNotEmpty;
 
   _Model(this.id) {
     final api = service<ApiService>();
@@ -145,9 +145,7 @@ class SongPage extends StatelessWidget {
       children: [
         NewSongHeader(
           data.data.singers.map((e) => e.bigImgUrl).toList(),
-          data.data.singers
-              .map((e) => horizontal ? e.name : e.nameScript)
-              .join(', '),
+          data.data.singers.map((e) => horizontal ? e.name : e.nameScript).join(', '),
           horizontal ? data.data.nameNew : data.data.name,
           data.data.viewCount,
         ),
@@ -267,12 +265,11 @@ class SongPage extends StatelessWidget {
           children: [
             _renderPlayIcon(),
             w20(),
-            const Text(
+            Text(
               'Тоглуулах',
-              style: TextStyle(
-                color: Color(0xfff2f4f7),
+              style: GoogleFonts.mulish(
+                color: const Color(0xfff2f4f7),
                 fontSize: 20,
-                fontFamily: 'Mulish',
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -319,20 +316,15 @@ class SongPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             HeroIcon(
-              context.select((_Model v) => v.inQueue)
-                  ? HeroIcons.minusCircle
-                  : HeroIcons.plusCircle,
+              context.select((_Model v) => v.inQueue) ? HeroIcons.minusCircle : HeroIcons.plusCircle,
               size: 24,
             ),
             w20(),
             Text(
-              context.select((_Model v) => v.inQueue)
-                  ? 'Жагсаалтаас хасах'
-                  : 'Сануулах',
-              style: const TextStyle(
-                color: Color(0xfff2f4f7),
+              context.select((_Model v) => v.inQueue) ? 'Жагсаалтаас хасах' : 'Сануулах',
+              style: GoogleFonts.mulish(
+                color: const Color(0xfff2f4f7),
                 fontSize: 16,
-                fontFamily: 'Mulish',
               ),
             ),
           ],
@@ -353,16 +345,12 @@ class SongPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           HeroIcon(
-            context.select((_Model v) => v.inQueue)
-                ? HeroIcons.minusCircle
-                : HeroIcons.plusCircle,
+            context.select((_Model v) => v.inQueue) ? HeroIcons.minusCircle : HeroIcons.plusCircle,
             size: 24,
           ),
           h20(),
           MongolText(
-            context.select((_Model v) => v.inQueue)
-                ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ'
-                : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
+            context.select((_Model v) => v.inQueue) ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ' : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 24,
@@ -383,9 +371,7 @@ class SongPage extends StatelessWidget {
         onTap: () {
           if (isSaving) return;
 
-          context.read<_Model>().isSaved
-              ? _removeSong(context)
-              : _saveSong(context);
+          context.read<_Model>().isSaved ? _removeSong(context) : _saveSong(context);
         },
         behavior: HitTestBehavior.translucent,
         child: Opacity(
@@ -394,18 +380,15 @@ class SongPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               HeroIcon(
-                context.select((_Model v) => v.isSaved)
-                    ? HeroIcons.minusCircle
-                    : HeroIcons.heart,
+                context.select((_Model v) => v.isSaved) ? HeroIcons.minusCircle : HeroIcons.heart,
                 size: 24,
               ),
               w20(),
               Text(
                 context.select((_Model v) => v.isSaved) ? 'Хасах' : 'Хадгалах',
-                style: const TextStyle(
-                  color: Color(0xfff2f4f7),
+                style: GoogleFonts.mulish(
+                  color: const Color(0xfff2f4f7),
                   fontSize: 16,
-                  fontFamily: 'Mulish',
                 ),
               ),
             ],
@@ -418,9 +401,7 @@ class SongPage extends StatelessWidget {
       onTap: () {
         if (isSaving) return;
 
-        context.read<_Model>().isSaved
-            ? _removeSong(context)
-            : _saveSong(context);
+        context.read<_Model>().isSaved ? _removeSong(context) : _saveSong(context);
       },
       behavior: HitTestBehavior.translucent,
       child: Opacity(
@@ -429,9 +410,7 @@ class SongPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             HeroIcon(
-              context.select((_Model v) => v.isSaved)
-                  ? HeroIcons.minusCircle
-                  : HeroIcons.heart,
+              context.select((_Model v) => v.isSaved) ? HeroIcons.minusCircle : HeroIcons.heart,
               size: 24,
             ),
             h20(),

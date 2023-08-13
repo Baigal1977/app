@@ -73,8 +73,7 @@ class _Model extends ChangeNotifier {
 
   bool checkingPayment = false;
 
-  Duration get firstLyricStarts =>
-      Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
+  Duration get firstLyricStarts => Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
 
   _Model(this.context, this.id, this.autoStart) {
     _mounted = true;
@@ -182,8 +181,7 @@ class _Model extends ChangeNotifier {
     if (styles == null) return;
     if (styles!.data.isEmpty) return;
 
-    final filtered =
-        styles!.data.filter((element) => element.code == styleCode);
+    final filtered = styles!.data.filter((element) => element.code == styleCode);
     if (filtered.isEmpty) {
       style = styles!.data.first;
     } else {
@@ -274,10 +272,7 @@ class _Model extends ChangeNotifier {
 
       final isPaymentEnabled = MyApp.homeResponse?.payment.enabled ?? false;
       final isLoginEnabled = MyApp.homeResponse?.login.enabled ?? false;
-      if (isPaymentEnabled &&
-          isLoginEnabled &&
-          event > 30.seconds &&
-          !checkingPayment) {
+      if (isPaymentEnabled && isLoginEnabled && event > 30.seconds && !checkingPayment) {
         //checkPayment();
       }
 
@@ -472,23 +467,26 @@ class _KaraokePageState extends State<KaraokePage> {
 
     final data = context.select((_Model v) => v.data);
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
-    final started = context.select(
-      (_Model v) => v.currentPosition.inMilliseconds > 0,
-    );
+    final started = context.select((_Model v) => v.countdown <= 3);
 
     return Column(
       children: [
         Expanded(
-          child: !started
-              ? NewSongHeaderVertical(
-                  [data.data.singers.first.bigImgUrl],
-                  data.data.singers
-                      .map((e) => horizontal ? e.name : e.nameScript)
-                      .join(", "),
-                  horizontal ? data.data.nameNew : data.data.name,
-                  data.data.viewCount,
-                )
-              : _renderLyrics(context),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: !started
+                    ? NewSongHeaderVertical(
+                        [data.data.singers.first.bigImgUrl],
+                        data.data.singers.map((e) => horizontal ? e.name : e.nameScript).join(", "),
+                        horizontal ? data.data.nameNew : data.data.name,
+                        data.data.viewCount,
+                      )
+                    : _renderLyrics(context),
+              ),
+              _renderTimer(context),
+            ],
+          ),
         ),
         h20(),
         _renderPlayerInfo(context),
@@ -566,12 +564,10 @@ class _KaraokePageState extends State<KaraokePage> {
     }
 
     final currentPosition = context.select((_Model v) => v.currentPosition);
-    final started = context.select((_Model v) =>
-        v.currentPosition.inMilliseconds >
-        (v.firstLyricStarts.inMilliseconds - secondsForLyrics));
+    final started = context.select(
+        (_Model v) => v.currentPosition.inMilliseconds > (v.firstLyricStarts.inMilliseconds - secondsForLyrics));
 
-    final ended = context.select((_Model v) =>
-        v.currentPosition.inMilliseconds > v.lyrics.last.endTime + 3000);
+    final ended = context.select((_Model v) => v.currentPosition.inMilliseconds > v.lyrics.last.endTime + 3000);
 
     final totalDuration = context.select((_Model v) => v.totalDuration);
     final playing = context.select((_Model v) => v.playerState.playing);
@@ -627,9 +623,7 @@ class _KaraokePageState extends State<KaraokePage> {
         onPressed: isPlayLoading
             ? null
             : () {
-                currentId == widget.id
-                    ? _v(context).play()
-                    : _v(context).start();
+                currentId == widget.id ? _v(context).play() : _v(context).start();
               },
         backgroundColor: const Color(0xff5664e2),
         child: const Icon(
@@ -686,8 +680,7 @@ class _KaraokePageState extends State<KaraokePage> {
 
         final queueIdx = appModel.songs.indexWhere((e) => e.id == widget.id);
         if (queueIdx < 0) {
-          replace(
-              context, KaraokePage(appModel.songs.first.id, autoPlay: true));
+          replace(context, KaraokePage(appModel.songs.first.id, autoPlay: true));
           return;
         }
 
@@ -709,9 +702,8 @@ class _KaraokePageState extends State<KaraokePage> {
     if (totalDuration == null) return Container();
 
     final duration = context.select((_Model v) => v.currentPosition);
-    final offsetX = (MediaQuery.of(context).size.width - pagePaddingVal * 2) *
-        duration.inSeconds /
-        totalDuration.inSeconds;
+    final offsetX =
+        (MediaQuery.of(context).size.width - pagePaddingVal * 2) * duration.inSeconds / totalDuration.inSeconds;
 
     return Positioned(
       bottom: MediaQuery.of(context).padding.bottom + 100,
@@ -727,23 +719,13 @@ class _KaraokePageState extends State<KaraokePage> {
                 opacity: 1.0,
                 child: Text.rich(
                   TextSpan(children: [
-                    TextSpan(
-                        text: (duration.inMinutes).toString().padLeft(2, '0')),
+                    TextSpan(text: (duration.inMinutes).toString().padLeft(2, '0')),
                     const TextSpan(text: ':'),
-                    TextSpan(
-                        text: (duration.inSeconds % 60)
-                            .toString()
-                            .padLeft(2, '0')),
+                    TextSpan(text: (duration.inSeconds % 60).toString().padLeft(2, '0')),
                     const TextSpan(text: ' | '),
-                    TextSpan(
-                        text: (totalDuration.inMinutes)
-                            .toString()
-                            .padLeft(2, '0')),
+                    TextSpan(text: (totalDuration.inMinutes).toString().padLeft(2, '0')),
                     const TextSpan(text: ':'),
-                    TextSpan(
-                        text: (totalDuration.inSeconds % 60)
-                            .toString()
-                            .padLeft(2, '0')),
+                    TextSpan(text: (totalDuration.inSeconds % 60).toString().padLeft(2, '0')),
                   ]),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 11),
@@ -806,9 +788,8 @@ class _KaraokePageState extends State<KaraokePage> {
       ],
     );
 
-    final started = context.select((_Model v) =>
-        v.currentPosition.inMilliseconds >
-        (v.firstLyricStarts.inMilliseconds - secondsForInfo));
+    final started = context
+        .select((_Model v) => v.currentPosition.inMilliseconds > (v.firstLyricStarts.inMilliseconds - secondsForInfo));
 
     return Align(
       alignment: Alignment.center,
@@ -871,9 +852,7 @@ class _KaraokePageState extends State<KaraokePage> {
                       ),
                       textAlign: MongolTextAlign.center,
                     ),
-                  if (data.data.composerScript.isNotEmpty ||
-                      data.data.authorScript.isNotEmpty)
-                    w12(),
+                  if (data.data.composerScript.isNotEmpty || data.data.authorScript.isNotEmpty) w12(),
                   if (data.data.composerScript.isNotEmpty)
                     MongolText(
                       'ᠠᠶ᠎ᠠ: ${data.data.composerScript}',
@@ -919,11 +898,7 @@ class _KaraokePageState extends State<KaraokePage> {
                       top: 0,
                       bottom: 0,
                       child: Container(
-                        width: total == null
-                            ? 0
-                            : constraints.maxWidth *
-                                position.inSeconds /
-                                total.inSeconds,
+                        width: total == null ? 0 : constraints.maxWidth * position.inSeconds / total.inSeconds,
                         height: 2,
                         decoration: BoxDecoration(
                           color: const Color(0xffa63de5),

@@ -66,11 +66,14 @@ class ImageSliderView extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: aspectRatio ?? 2.18,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(0.1),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey.withOpacity(0.1),
+                ),
+                child: _renderPageView(context),
               ),
-              child: _renderPageView(context),
             ),
           ),
           const SizedBox(height: 16),

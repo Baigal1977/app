@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
@@ -8,6 +9,7 @@ import 'package:gerkaraoke/helpers/store.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/pages/user.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:ms_material_color/ms_material_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -58,11 +60,10 @@ Widget w36() => const SizedBox(width: 36);
 Widget w72() => const SizedBox(width: 72);
 
 Widget renderSlogan() {
-  return const Text(
+  return Text(
     'Дуртай дуугаа сонсоод, дуул',
-    style: TextStyle(
-      color: Color(0xfff2f4f7),
-      fontFamily: 'Mulish',
+    style: GoogleFonts.mulish(
+      color: const Color(0xfff2f4f7),
     ),
   );
 }
@@ -70,10 +71,9 @@ Widget renderSlogan() {
 Widget renderTitle(String label) {
   return Text(
     label,
-    style: const TextStyle(
+    style: GoogleFonts.mulish(
       color: Colors.white,
       fontSize: 26,
-      fontFamily: 'Mulish',
       fontWeight: FontWeight.w800,
     ),
   );
@@ -95,9 +95,8 @@ Widget renderSearch(
         size: 24,
       ),
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xadf2f4f7),
-        fontFamily: 'Mulish',
+      hintStyle: GoogleFonts.mulish(
+        color: const Color(0xadf2f4f7),
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: const BorderSide(color: Colors.grey, width: 0.5),
@@ -115,7 +114,7 @@ Widget renderSearch(
   );
 }
 
-Widget renderLeading(BuildContext context) {
+Widget renderLeading(BuildContext context, {Function()? onTap}) {
   return SizedBox(
     width: 40,
     height: 40,
@@ -123,7 +122,14 @@ Widget renderLeading(BuildContext context) {
       borderRadius: BorderRadius.circular(16),
       color: Colors.white.withOpacity(0.5),
       child: InkWell(
-        onTap: () => pop(context),
+        onTap: () {
+          if (onTap == null) {
+            pop(context);
+            return;
+          }
+
+          onTap.call();
+        },
         borderRadius: BorderRadius.circular(16),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -137,23 +143,53 @@ Widget renderLeading(BuildContext context) {
   );
 }
 
+Widget renderPlaylistAction(BuildContext context, {Function()? onTap}) {
+  return SizedBox(
+    width: 40,
+    height: 40,
+    child: Material(
+      borderRadius: BorderRadius.circular(16),
+      color: Colors.white.withOpacity(0.5),
+      child: InkWell(
+        onTap: () {
+          if (onTap == null) {
+            pop(context);
+            return;
+          }
+
+          onTap.call();
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SvgPicture.asset(
+              'assets/icons/music-album.svg',
+              width: 16,
+              height: 16,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 void checkVersion(BuildContext context) async {
   final packageInfo = await PackageInfo.fromPlatform();
 
   getVersion(packageInfo.packageName).then((version) {
     if (version == null) return;
 
-    final storeVersion =
-        version.version.split('.').map((e) => int.parse(e)).toList();
-    final packageVersion =
-        packageInfo.version.split('.').map((e) => int.parse(e)).toList();
+    final storeVersion = version.version.split('.').map((e) => int.parse(e)).toList();
+    final packageVersion = packageInfo.version.split('.').map((e) => int.parse(e)).toList();
     info(storeVersion);
     info(packageVersion);
 
     if (storeVersion.length != packageVersion.length) return;
     final num1 = storeVersion[0] + storeVersion[1] * 1000 + storeVersion[2];
-    final num2 =
-        packageVersion[0] + packageVersion[1] * 1000 + packageVersion[2];
+    final num2 = packageVersion[0] + packageVersion[1] * 1000 + packageVersion[2];
 
     if (num1 <= num2) return;
     showDialog<bool>(
@@ -166,14 +202,10 @@ void checkVersion(BuildContext context) async {
             Text(
               'Шинэ хувилбар татах',
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .subtitle1
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.subtitle1?.copyWith(fontWeight: FontWeight.w600),
             ),
             h24(),
-            const Text('Шинэ хувилбар гарлаа, татаж авна уу?',
-                maxLines: 4, textAlign: TextAlign.center),
+            const Text('Шинэ хувилбар гарлаа, татаж авна уу?', maxLines: 4, textAlign: TextAlign.center),
           ],
         ),
         actions: [
@@ -186,8 +218,7 @@ void checkVersion(BuildContext context) async {
               final url = version.url;
               if (await canLaunch(url)) launch(url);
             },
-            child: const Text('Шинэчлэх',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Шинэчлэх', style: TextStyle(fontWeight: FontWeight.bold)),
           )
         ],
       ),
@@ -265,8 +296,7 @@ List<Widget> navActions(BuildContext context) {
       ),
     Switch(
       value: !isLight,
-      onChanged: (e) =>
-          context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
+      onChanged: (e) => context.read<AppModel>().isLight = !context.read<AppModel>().isLight,
       inactiveThumbColor: const Color(0xff5c6bef),
       inactiveTrackColor: Colors.white,
       activeColor: const Color(0xff5c6bef),

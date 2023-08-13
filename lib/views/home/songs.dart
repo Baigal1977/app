@@ -115,15 +115,24 @@ class HomeTabSongsView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.only(
-              top: 28 + MediaQuery.of(context).padding.top,
-              bottom: 28 + MediaQuery.of(context).padding.bottom,
-            ),
-            child: NewSearchVertical(
-              hint: 'ᠳᠠᠭᠤᠨ ᠤ᠋ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
-              onChange: (e) => _v(context).setSearchValue(e),
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight > 600 ? 600 : constraints.maxHeight,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: 28 + MediaQuery.of(context).padding.top,
+                    bottom: 28 + MediaQuery.of(context).padding.bottom,
+                  ),
+                  child: NewSearchVertical(
+                    hint: 'ᠳᠠᠭᠤᠨ ᠤ᠋ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
+                    onChange: (e) => _v(context).setSearchValue(e),
+                  ),
+                ),
+              );
+            },
           ),
           w26(),
           Expanded(

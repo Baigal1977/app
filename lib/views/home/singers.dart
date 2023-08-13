@@ -11,6 +11,7 @@ import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/singer/singer.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:just_debounce_it/just_debounce_it.dart';
 import 'package:mongol/mongol.dart';
@@ -180,9 +181,8 @@ class HomeTabSingersView extends StatelessWidget {
                       item.songsCount.toString(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xfff2f4f7),
-                        fontFamily: 'Mulish',
+                      style: GoogleFonts.mulish(
+                        color: const Color(0xfff2f4f7),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -215,9 +215,8 @@ class HomeTabSingersView extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.name,
-                  style: const TextStyle(
-                    color: Color(0xfff2f4f7),
-                    fontFamily: 'Mulish',
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xfff2f4f7),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -232,9 +231,8 @@ class HomeTabSingersView extends StatelessWidget {
                 item.songsCount.toString(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xfff2f4f7),
-                  fontFamily: 'Mulish',
+                style: GoogleFonts.mulish(
+                  color: const Color(0xfff2f4f7),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -280,15 +278,24 @@ class HomeTabSingersView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.only(
-              top: 28 + MediaQuery.of(context).padding.top,
-              bottom: 28 + MediaQuery.of(context).padding.bottom,
-            ),
-            child: NewSearchVertical(
-              hint: 'ᠬᠠᠮᠲᠤᠯᠢᠭ᠂ ᠳᠠᠭᠤᠴᠢᠨ ᠢ᠋ᠶᠠᠷ ᠬᠠᠶᠢᠬᠤ',
-              onChange: (e) => _v(context).setSearchValue(e),
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight > 600 ? 600 : constraints.maxHeight,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: 28 + MediaQuery.of(context).padding.top,
+                    bottom: 28 + MediaQuery.of(context).padding.bottom,
+                  ),
+                  child: NewSearchVertical(
+                    hint: 'ᠬᠠᠮᠲᠤᠯᠢᠭ᠂ ᠳᠠᠭᠤᠴᠢᠨ ᠢ᠋ᠶᠠᠷ ᠬᠠᠶᠢᠬᠤ',
+                    onChange: (e) => _v(context).setSearchValue(e),
+                  ),
+                ),
+              );
+            },
           ),
           w26(),
           Expanded(

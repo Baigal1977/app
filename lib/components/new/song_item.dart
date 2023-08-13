@@ -4,6 +4,7 @@ import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 
 class NewSongItem extends StatelessWidget {
@@ -49,18 +50,16 @@ class NewSongItem extends StatelessWidget {
                 children: [
                   Text(
                     item.singers.map((e) => e.name).join(", "),
-                    style: const TextStyle(
-                      color: Color(0xfff2f4f7),
-                      fontFamily: 'Mulish',
+                    style: GoogleFonts.mulish(
+                      color: const Color(0xfff2f4f7),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
                     item.name,
-                    style: const TextStyle(
-                      color: Color(0xccf2f4f7),
+                    style: GoogleFonts.mulish(
+                      color: const Color(0xccf2f4f7),
                       fontSize: 12,
-                      fontFamily: 'Mulish',
                     ),
                   ),
                 ],

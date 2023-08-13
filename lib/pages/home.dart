@@ -46,7 +46,6 @@ class HomePage extends StatelessWidget {
         HomeTabSongsView(),
         HomeTabSingersView(),
         HomeTabSavedView(),
-        //HomeTabTypesView(),
         HomeTabUserView(),
       ],
     );
@@ -107,14 +106,10 @@ class HomePage extends StatelessWidget {
           icon: HeroIcon(HeroIcons.home, solid: false),
           label: 'a',
         ),
-        BottomNavigationBarItem(
-            icon: HeroIcon(HeroIcons.musicNote, solid: false), label: 'c'),
-        BottomNavigationBarItem(
-            icon: HeroIcon(HeroIcons.user, solid: false), label: 'b'),
-        BottomNavigationBarItem(
-            icon: HeroIcon(HeroIcons.heart, solid: false), label: 'b'),
-        BottomNavigationBarItem(
-            icon: HeroIcon(HeroIcons.clipboardList, solid: false), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicNote, solid: false), label: 'c'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: false), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: false), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: false), label: 'b'),
       ],
       onTap: (e) {
         final currentFocus = FocusScope.of(context);
@@ -172,11 +167,37 @@ class HomePage extends StatelessWidget {
 
   Widget _renderScaffold(BuildContext context) {
     final currentSongId = context.select((AppModel v) => v.currentSongId);
+    final showNav = context.select((AppModel v) => v.tabIdx != AppModel.tabHome);
+    final currentTab = context.select((AppModel v) => v.tabIdx);
+    final actions = <Widget>[];
+
+    if (currentTab == AppModel.tabSongs) {
+      actions.add(renderPlaylistAction(context, onTap: () => push(context, const QueuePage())));
+    }
 
     return WillPopScope(
       onWillPop: () => _onWillPop(context),
       child: Scaffold(
         extendBodyBehindAppBar: true,
+        appBar: showNav
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(80),
+                child: Container(
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.of(context).padding.top + 26,
+                    left: 26,
+                    right: 26,
+                  ),
+                  child: Row(
+                    children: [
+                      renderLeading(context, onTap: () => context.read<AppModel>().changeTab(AppModel.tabHome)),
+                      const Spacer(),
+                      ...actions,
+                    ],
+                  ),
+                ),
+              )
+            : null,
         // appBar: AppBar(
         //   backgroundColor: Colors.transparent,
         //   elevation: 0,

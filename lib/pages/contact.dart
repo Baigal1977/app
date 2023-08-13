@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
-import 'package:gerkaraoke/models/app.dart';
-import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ContactPage extends StatelessWidget {
   const ContactPage({Key? key}) : super(key: key);
@@ -46,13 +45,12 @@ class ContactPage extends StatelessWidget {
                         _renderIcon(context, 'phone'),
                         w12(),
                         RichText(
-                          text: const TextSpan(
+                          text: TextSpan(
                             children: [
                               TextSpan(
                                 text: "Phone : ",
-                                style: TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xfff2f4f7),
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w400,
                                   fontStyle: FontStyle.normal,
@@ -60,9 +58,8 @@ class ContactPage extends StatelessWidget {
                               ),
                               TextSpan(
                                 text: "80080808, 80509050",
-                                style: TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xfff2f4f7),
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
                                   fontStyle: FontStyle.normal,
@@ -81,22 +78,21 @@ class ContactPage extends StatelessWidget {
                         _renderIcon(context, 'mail'),
                         w12(),
                         RichText(
-                          text: const TextSpan(
+                          text: TextSpan(
                             children: [
                               TextSpan(
-                                  text: "E-mail : ",
-                                  style: TextStyle(
-                                    fontFamily: 'Mulish',
-                                    color: Color(0xfff2f4f7),
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w400,
-                                    fontStyle: FontStyle.normal,
-                                  )),
+                                text: "E-mail : ",
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                  fontStyle: FontStyle.normal,
+                                ),
+                              ),
                               TextSpan(
                                 text: "info@karaoke.mn",
-                                style: TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xfff2f4f7),
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
                                   fontStyle: FontStyle.normal,
@@ -115,13 +111,12 @@ class ContactPage extends StatelessWidget {
                         _renderIcon(context, 'web'),
                         w12(),
                         RichText(
-                          text: const TextSpan(
+                          text: TextSpan(
                             children: [
                               TextSpan(
                                 text: "Web : ",
-                                style: TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xfff2f4f7),
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w400,
                                   fontStyle: FontStyle.normal,
@@ -129,9 +124,8 @@ class ContactPage extends StatelessWidget {
                               ),
                               TextSpan(
                                 text: "www.karaoke.mn",
-                                style: TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xfff2f4f7),
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
                                   fontStyle: FontStyle.normal,
@@ -150,13 +144,12 @@ class ContactPage extends StatelessWidget {
                         _renderIcon(context, 'face'),
                         w12(),
                         RichText(
-                          text: const TextSpan(
+                          text: TextSpan(
                             children: [
                               TextSpan(
                                 text: "Facebook : ",
-                                style: TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xfff2f4f7),
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w400,
                                   fontStyle: FontStyle.normal,
@@ -164,9 +157,8 @@ class ContactPage extends StatelessWidget {
                               ),
                               TextSpan(
                                 text: "Happy Kara",
-                                style: TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xfff2f4f7),
+                                style: GoogleFonts.mulish(
+                                  color: const Color(0xfff2f4f7),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
                                   fontStyle: FontStyle.normal,
@@ -184,22 +176,20 @@ class ContactPage extends StatelessWidget {
                       children: [
                         _renderIcon(context, 'we'),
                         w12(),
-                        const Text(
+                        Text(
                           'Wechat:',
-                          style: TextStyle(
-                            fontFamily: 'Mulish',
-                            color: Color(0xfff2f4f7),
+                          style: GoogleFonts.mulish(
+                            color: const Color(0xfff2f4f7),
                             fontSize: 16,
                             fontWeight: FontWeight.w400,
                             fontStyle: FontStyle.normal,
                           ),
                         ),
                         w6(),
-                        const Text(
+                        Text(
                           'Sak karaoke studio',
-                          style: TextStyle(
-                            fontFamily: 'Mulish',
-                            color: Color(0xfff2f4f7),
+                          style: GoogleFonts.mulish(
+                            color: const Color(0xfff2f4f7),
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                             fontStyle: FontStyle.normal,
@@ -291,8 +281,7 @@ class ContactPage extends StatelessWidget {
     if (id != 'mail') {
       child = SvgPicture.string(iconStr);
     } else {
-      child =
-          Image.asset('assets/img/mail-svgrepo-com.png', width: 16, height: 16);
+      child = Image.asset('assets/img/mail-svgrepo-com.png', width: 16, height: 16);
     }
 
     return Container(

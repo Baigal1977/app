@@ -41,26 +41,36 @@ class NewSongItemVertical extends StatelessWidget {
                 ),
               ),
               h20(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  MongolText(
-                    data.nameScript,
-                    style: const TextStyle(
-                      color: Color(0xfff2f4f7),
-                      fontSize: 20,
-                      fontFamily: 'ClassicalMongolianDashitseden',
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxHeight: 240,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MongolText(
+                      data.nameScript,
+                      style: const TextStyle(
+                        color: Color(0xfff2f4f7),
+                        fontSize: 20,
+                        fontFamily: 'ClassicalMongolianDashitseden',
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  MongolText(
-                    data.singers.map((singer) => singer.nameScript).join(", "),
-                    style: const TextStyle(
-                      color: Color(0xccf2f4f7),
-                      fontFamily: 'ClassicalMongolianDashitseden',
+                    MongolText(
+                      data.singers.map((singer) => singer.nameScript).join(", "),
+                      style: const TextStyle(
+                        color: Color(0xccf2f4f7),
+                        fontFamily: 'ClassicalMongolianDashitseden',
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

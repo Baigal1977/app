@@ -16,10 +16,14 @@ import 'package:gerkaraoke/pages/contact.dart';
 import 'package:gerkaraoke/pages/products/products.dart';
 import 'package:gerkaraoke/pages/singer.dart';
 import 'package:gerkaraoke/pages/song.dart';
+import 'package:gerkaraoke/pages/song_list.dart';
+import 'package:gerkaraoke/pages/types.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:gerkaraoke/views/divider.dart';
+import 'package:gerkaraoke/views/home/types.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
@@ -103,24 +107,25 @@ class HomeTabSectionView extends StatelessWidget {
     if (horizontal) {
       return Column(
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Шинээр нэмэгдсэн',
-                style: TextStyle(
+                style: GoogleFonts.mulish(
                   color: Colors.white,
                   fontSize: 18,
-                  fontFamily: 'Mulish',
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              Text(
-                'Бүгдийг үзэх',
-                style: TextStyle(
-                  color: Color(0xfff2f4f7),
-                  fontFamily: 'Mulish',
-                  fontWeight: FontWeight.w700,
+              GestureDetector(
+                onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', items)),
+                child: Text(
+                  'Бүгдийг үзэх',
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xfff2f4f7),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -131,8 +136,7 @@ class HomeTabSectionView extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children:
-                  items.map((e) => _renderSectionSongNew(context, e)).toList(),
+              children: items.map((e) => _renderSectionSongNew(context, e)).toList(),
             ),
           ),
         ],
@@ -151,6 +155,7 @@ class HomeTabSectionView extends StatelessWidget {
               color: Colors.white,
               fontSize: 18,
               fontFamily: 'ClassicalMongolianDashitseden',
+              fontWeight: FontWeight.w800,
             ),
           ),
           w20(),
@@ -167,24 +172,25 @@ class HomeTabSectionView extends StatelessWidget {
     if (horizontal) {
       return Column(
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Их дуулагдсан',
-                style: TextStyle(
+                style: GoogleFonts.mulish(
                   color: Colors.white,
                   fontSize: 18,
-                  fontFamily: 'Mulish',
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              Text(
-                'Бүгдийг үзэх',
-                style: TextStyle(
-                  color: Color(0xfff2f4f7),
-                  fontFamily: 'Mulish',
-                  fontWeight: FontWeight.w700,
+              GestureDetector(
+                onTap: () => push(context, SongListPage('Их дуулагдсан', items)),
+                child: Text(
+                  'Бүгдийг үзэх',
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xfff2f4f7),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -195,8 +201,7 @@ class HomeTabSectionView extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children:
-              items.map((e) => _renderSectionSongNew(context, e)).toList(),
+              children: items.map((e) => _renderSectionSongNew(context, e)).toList(),
             ),
           ),
         ],
@@ -215,6 +220,7 @@ class HomeTabSectionView extends StatelessWidget {
               color: Colors.white,
               fontSize: 18,
               fontFamily: 'ClassicalMongolianDashitseden',
+              fontWeight: FontWeight.w800,
             ),
           ),
           w20(),
@@ -384,7 +390,7 @@ class HomeTabSectionView extends StatelessWidget {
               'assets/img/3.png',
               'assets/icons/menu.svg',
               40,
-              () => app.changeTab(AppModel.tabTypes),
+              () => push(context, const TypesPage()),
             ),
           ),
         ),
@@ -406,52 +412,49 @@ class HomeTabSectionView extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       behavior: HitTestBehavior.translucent,
-      child: Container(
-        color: Colors.blue,
-        child: ClipRect(
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Transform.scale(
-                  scale: 1.5,
-                  child: Image.asset(
-                    image,
-                    fit: BoxFit.cover,
-                  ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Transform.scale(
+                scale: 1.5,
+                child: Image.asset(
+                  image,
+                  fit: BoxFit.cover,
                 ),
               ),
-              Positioned(
-                top: 16,
-                right: 8,
-                child: SvgPicture.asset(
-                  icon,
-                  height: height,
-                  color: Colors.white,
-                ),
+            ),
+            Positioned(
+              top: 16,
+              right: 8,
+              child: SvgPicture.asset(
+                icon,
+                height: height,
+                color: Colors.white,
               ),
-              Positioned(
-                left: horizontal ? 17 : 10,
-                bottom: horizontal ? 24 : 12,
-                child: horizontal
-                    ? Text(
-                        label,
-                        style: const TextStyle(
-                          color: Color(0xfff2f4f7),
-                          fontFamily: 'Mulish',
-                          fontWeight: FontWeight.w800,
-                        ),
-                      )
-                    : MongolText(
-                        label,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontFamily: 'ClassicalMongolianDashitseden',
-                        ),
+            ),
+            Positioned(
+              left: horizontal ? 17 : 10,
+              bottom: horizontal ? 24 : 12,
+              child: horizontal
+                  ? Text(
+                      label,
+                      style: GoogleFonts.mulish(
+                        color: const Color(0xfff2f4f7),
+                        fontWeight: FontWeight.w800,
                       ),
-              ),
-            ],
-          ),
+                    )
+                  : MongolText(
+                      label,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontFamily: 'ClassicalMongolianDashitseden',
+                      ),
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -479,34 +482,62 @@ class HomeTabSectionView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 child: Image.network(
                   e.singers.first.smallImageUrl,
                   fit: BoxFit.cover,
                 ),
               ),
             ),
-            h20(),
+            h6(),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MongolText(
-                  e.nameScript,
-                  style: const TextStyle(
-                    color: Color(0xfff2f4f7),
-                    fontSize: 20,
-                    fontFamily: 'ClassicalMongolianDashitseden',
-                  ),
+                const HeroIcon(
+                  HeroIcons.microphone,
+                  solid: true,
+                  size: 16,
+                  color: Color(0xffa63de5),
                 ),
-                MongolText(
-                  e.singers.map((singer) => singer.nameScript).join(", "),
-                  style: const TextStyle(
-                    color: Color(0xccf2f4f7),
-                    fontFamily: 'ClassicalMongolianDashitseden',
+                const SizedBox(width: 6),
+                Text(
+                  e.playCount.toString(),
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xfff2f4f7),
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
+            ),
+            h12(),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: 240,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MongolText(
+                    e.nameScript,
+                    style: const TextStyle(
+                      color: Color(0xfff2f4f7),
+                      fontSize: 20,
+                      fontFamily: 'ClassicalMongolianDashitseden',
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  MongolText(
+                    e.singers.map((singer) => singer.nameScript).join(", "),
+                    style: const TextStyle(
+                      color: Color(0xccf2f4f7),
+                      fontFamily: 'ClassicalMongolianDashitseden',
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -523,13 +554,16 @@ class HomeTabSectionView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 130,
-                height: 130,
-                color: Colors.white.withOpacity(0.1),
-                child: Image.network(
-                  e.singers.first.smallImageUrl,
-                  fit: BoxFit.cover,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Container(
+                  width: 130,
+                  height: 130,
+                  color: Colors.white.withOpacity(0.1),
+                  child: Image.network(
+                    e.singers.first.smallImageUrl,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -542,9 +576,8 @@ class HomeTabSectionView extends StatelessWidget {
                       e.singers.map((singer) => singer.name).join(', '),
                       overflow: TextOverflow.clip,
                       maxLines: 1,
-                      style: const TextStyle(
-                        color: Color(0xfff2f4f7),
-                        fontFamily: 'Mulish',
+                      style: GoogleFonts.mulish(
+                        color: const Color(0xfff2f4f7),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -559,9 +592,8 @@ class HomeTabSectionView extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     e.playCount.toString(),
-                    style: const TextStyle(
-                      color: Color(0xfff2f4f7),
-                      fontFamily: 'Mulish',
+                    style: GoogleFonts.mulish(
+                      color: const Color(0xfff2f4f7),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -570,10 +602,9 @@ class HomeTabSectionView extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 e.name,
-                style: const TextStyle(
-                  color: Color(0xff808080),
+                style: GoogleFonts.mulish(
+                  color: const Color(0xff808080),
                   fontSize: 12,
-                  fontFamily: 'Mulish',
                 ),
               ),
             ],
