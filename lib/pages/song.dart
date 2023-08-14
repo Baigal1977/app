@@ -302,6 +302,7 @@ class SongPage extends StatelessWidget {
     final data = context.select((_Model v) => v.data);
 
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final inQueue = context.select((_Model v) => v.inQueue);
     if (horizontal) {
       return GestureDetector(
         onTap: () {
@@ -316,14 +317,22 @@ class SongPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             HeroIcon(
-              context.select((_Model v) => v.inQueue) ? HeroIcons.minusCircle : HeroIcons.plusCircle,
+              inQueue ? HeroIcons.minusCircle : HeroIcons.plusCircle,
               size: 24,
+              color: inQueue ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
             ),
             w20(),
+            // Text(
+            //   inQueue ? 'Жагсаалтаас хасах' : 'Сануулах',
+            //   style: GoogleFonts.mulish(
+            //     color: const Color(0xfff2f4f7),
+            //     fontSize: 16,
+            //   ),
+            // ),
             Text(
-              context.select((_Model v) => v.inQueue) ? 'Жагсаалтаас хасах' : 'Сануулах',
+              'Сануулах',
               style: GoogleFonts.mulish(
-                color: const Color(0xfff2f4f7),
+                color: inQueue ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
                 fontSize: 16,
               ),
             ),
@@ -345,14 +354,23 @@ class SongPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           HeroIcon(
-            context.select((_Model v) => v.inQueue) ? HeroIcons.minusCircle : HeroIcons.plusCircle,
+            inQueue ? HeroIcons.minusCircle : HeroIcons.plusCircle,
             size: 24,
+            color: inQueue ? const Color(0xff9540ef) : Colors.white,
           ),
           h20(),
+          // MongolText(
+          //   context.select((_Model v) => v.inQueue) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
+          //   style: const TextStyle(
+          //     color: Colors.white,
+          //     fontSize: 24,
+          //     fontFamily: 'ClassicalMongolianDashitseden',
+          //   ),
+          // ),
           MongolText(
-            context.select((_Model v) => v.inQueue) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
-            style: const TextStyle(
-              color: Colors.white,
+            'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
+            style: TextStyle(
+              color: inQueue ? const Color(0xff9540ef) : Colors.white,
               fontSize: 24,
               fontFamily: 'ClassicalMongolianDashitseden',
             ),
@@ -366,6 +384,7 @@ class SongPage extends StatelessWidget {
     final isSaving = context.select((_Model v) => v.saving);
 
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final saved = context.select((_Model v) => v.isSaved);
     if (horizontal) {
       return GestureDetector(
         onTap: () {
@@ -380,14 +399,22 @@ class SongPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               HeroIcon(
-                context.select((_Model v) => v.isSaved) ? HeroIcons.minusCircle : HeroIcons.heart,
+                saved ? HeroIcons.minusCircle : HeroIcons.heart,
                 size: 24,
+                color: saved ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
               ),
               w20(),
+              // Text(
+              //   saved ? 'Хасах' : 'Хадгалах',
+              //   style: GoogleFonts.mulish(
+              //     color: const Color(0xfff2f4f7),
+              //     fontSize: 16,
+              //   ),
+              // ),
               Text(
-                context.select((_Model v) => v.isSaved) ? 'Хасах' : 'Хадгалах',
+                'Хадгалах',
                 style: GoogleFonts.mulish(
-                  color: const Color(0xfff2f4f7),
+                  color: saved ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
                   fontSize: 16,
                 ),
               ),
@@ -412,12 +439,21 @@ class SongPage extends StatelessWidget {
             HeroIcon(
               context.select((_Model v) => v.isSaved) ? HeroIcons.minusCircle : HeroIcons.heart,
               size: 24,
+              color: saved ? const Color(0xff9540ef) : Colors.white,
             ),
             h20(),
+            // MongolText(
+            //   context.select((_Model v) => v.isSaved) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
+            //   style: const TextStyle(
+            //     color: Colors.white,
+            //     fontSize: 24,
+            //     fontFamily: 'ClassicalMongolianDashitseden',
+            //   ),
+            // ),
             MongolText(
-              context.select((_Model v) => v.isSaved) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
-              style: const TextStyle(
-                color: Colors.white,
+              'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
+              style: TextStyle(
+                color: saved ? const Color(0xff9540ef) : Colors.white,
                 fontSize: 24,
                 fontFamily: 'ClassicalMongolianDashitseden',
               ),

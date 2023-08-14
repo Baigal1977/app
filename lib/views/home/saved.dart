@@ -46,7 +46,7 @@ class HomeTabSavedView extends StatelessWidget {
           children: [
             renderSlogan(),
             h6(),
-            renderTitle('Бүх дуу'),
+            renderTitle('Таалагдсан дуу'),
             h36(),
             _renderGrid(context),
           ],

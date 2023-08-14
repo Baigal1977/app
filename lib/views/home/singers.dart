@@ -108,6 +108,11 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderMain(BuildContext context) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (!horizontal) {
+      return _renderBody(context);
+    }
+
     final showToTop = context.select((_Model v) => v.showBackToTop);
 
     return Stack(
@@ -127,9 +132,9 @@ class HomeTabSingersView extends StatelessWidget {
                 if (c1.hasClients) c1.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
                 if (c2.hasClients) c2.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
               },
-              backgroundColor: Colors.blue.withOpacity(0.8),
+              backgroundColor: const Color(0xff9540ef),
               child: const HeroIcon(
-                HeroIcons.chevronUp,
+                HeroIcons.search,
                 color: Colors.white,
               ),
             ),
