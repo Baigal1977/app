@@ -127,30 +127,37 @@ class _NewSongHeaderState extends State<NewSongHeader> {
               ),
             ),
           if (!horizontal)
-            Align(
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  MongolText(
-                    widget.singerName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      fontFamily: 'ClassicalMongolianDashitseden',
+            Positioned(
+              left: 26,
+              top: 26 + MediaQuery.of(context).padding.top,
+              right: 26,
+              bottom: 26,
+              child: Align(
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    MongolText(
+                      widget.songName,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 30,
+                        fontFamily: 'ClassicalMongolianDashitseden',
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  w20(),
-                  MongolText(
-                    widget.songName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      fontFamily: 'ClassicalMongolianDashitseden',
+                    w20(),
+                    MongolText(
+                      widget.singerName,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 30,
+                        fontFamily: 'ClassicalMongolianDashitseden',
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           Positioned(

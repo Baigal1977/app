@@ -474,6 +474,12 @@ class _KaraokePageState extends State<KaraokePage> {
         Expanded(
           child: Stack(
             children: [
+              if (started)
+                Positioned(
+                  left: 26,
+                  top: 26 + MediaQuery.of(context).padding.top,
+                  child: renderLeading(context),
+                ),
               Positioned.fill(
                 child: !started
                     ? NewSongHeaderVertical(

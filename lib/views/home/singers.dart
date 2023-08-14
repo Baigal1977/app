@@ -203,14 +203,26 @@ class HomeTabSingersView extends StatelessWidget {
               ),
               Positioned(
                 left: 8,
+                right: 8,
                 bottom: 12,
-                child: MongolText(
-                  item.nameScript,
-                  style: const TextStyle(
-                    color: Color(0xfff2f4f7),
-                    fontSize: 20,
-                    fontFamily: 'ClassicalMongolianDashitseden',
-                  ),
+                top: 12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    MongolText(
+                      item.nameScript,
+                      style: const TextStyle(
+                        color: Color(0xfff2f4f7),
+                        fontSize: 16,
+                        //fontFamily: 'ClassicalMongolianDashitseden',
+                        fontFamily: 'MongolianScript',
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      textAlign: MongolTextAlign.bottom,
+                    ),
+                  ],
                 ),
               ),
               Positioned(

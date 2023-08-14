@@ -350,7 +350,7 @@ class SongPage extends StatelessWidget {
           ),
           h20(),
           MongolText(
-            context.select((_Model v) => v.inQueue) ? 'ᠵᠢᠭᠰᠠᠭᠠᠯᠲᠠ ᠠᠴᠠ ᠬᠠᠰᠤᠬᠤ' : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
+            context.select((_Model v) => v.inQueue) ? 'ᠬᠠᠰᠤᠬᠤ' : 'ᠰᠠᠨᠠᠭᠤᠯᠬᠤ',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 24,

@@ -299,14 +299,14 @@ class TypesPage extends StatelessWidget {
       children: [
         Expanded(
           child: AspectRatio(
-            aspectRatio: 1.2,
+            aspectRatio: 1,
             child: _renderItemNew(context, items.data[i + 0], i + 0),
           ),
         ),
         w20(),
         Expanded(
           child: AspectRatio(
-            aspectRatio: 1.2,
+            aspectRatio: 1,
             child: _renderItemNew(context, items.data[i + 1], i + 1),
           ),
         ),
