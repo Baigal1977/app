@@ -17,18 +17,21 @@ import 'package:just_debounce_it/just_debounce_it.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
-import 'package:vector_math/vector_math.dart' as vector;
 
 class _Model extends ChangeNotifier {
   bool loading = true;
   bool fetching = false;
+  bool showBackToTop = false;
+
   late SingerListResponse items;
-  var controller = ScrollController();
+  var controllerHorizontal = ScrollController();
+  var controllerVertical = ScrollController();
 
   String searchValue = '';
 
   _Model() {
-    controller.addListener(_listScrollEvent);
+    controllerHorizontal.addListener(() => _listScrollEvent(controllerHorizontal));
+    controllerVertical.addListener(() => _listScrollEvent(controllerVertical));
     loadSingers();
   }
 
@@ -49,7 +52,19 @@ class _Model extends ChangeNotifier {
     });
   }
 
-  void _listScrollEvent() {
+  void _listScrollEvent(ScrollController controller) {
+    if (controller.offset > 100) {
+      if (!showBackToTop) {
+        showBackToTop = true;
+        notifyListeners();
+      }
+    } else {
+      if (showBackToTop) {
+        showBackToTop = false;
+        notifyListeners();
+      }
+    }
+
     if (controller.position.maxScrollExtent > controller.offset + 200) return;
     if (items.meta.currentPage >= items.meta.lastPage) return;
     if (fetching) return;
@@ -87,8 +102,40 @@ class HomeTabSingersView extends StatelessWidget {
       builder: (context, _) => AnimatedSwitcher(
         key: const ValueKey("list_singers_animated_switcher"),
         duration: 300.milliseconds,
-        child: _renderBody(context),
+        child: _renderMain(context),
       ),
+    );
+  }
+
+  Widget _renderMain(BuildContext context) {
+    final showToTop = context.select((_Model v) => v.showBackToTop);
+
+    return Stack(
+      children: [
+        Positioned.fill(child: _renderBody(context)),
+        Positioned(
+          right: 26,
+          bottom: 26,
+          child: AnimatedOpacity(
+            opacity: showToTop ? 1.0 : 0.0,
+            duration: 100.milliseconds,
+            child: FloatingActionButton(
+              onPressed: () {
+                final c1 = context.read<_Model>().controllerVertical;
+                final c2 = context.read<_Model>().controllerHorizontal;
+
+                if (c1.hasClients) c1.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
+                if (c2.hasClients) c2.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
+              },
+              backgroundColor: Colors.blue.withOpacity(0.8),
+              child: const HeroIcon(
+                HeroIcons.chevronUp,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -244,36 +291,42 @@ class HomeTabSingersView extends StatelessWidget {
   }
 
   Widget _renderBodyHorizontal(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20 + MediaQuery.of(context).padding.top,
-        bottom: 20 + MediaQuery.of(context).padding.bottom,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          renderSlogan(),
-          h6(),
-          renderTitle('Хамтлаг, дуучид'),
-          h24(),
-          renderSearch(
-            context,
-            (e) => _v(context).setSearchValue(e),
-            hint: 'Хамтлаг, дуучнаар хайх',
-          ),
-          h36(),
-          _renderGrid(context),
-        ],
+    return Scrollbar(
+      thumbVisibility: true,
+      thickness: 3,
+      controller: context.read<_Model>().controllerHorizontal,
+      child: SingleChildScrollView(
+        controller: context.read<_Model>().controllerHorizontal,
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20 + MediaQuery.of(context).padding.top,
+          bottom: 20 + MediaQuery.of(context).padding.bottom,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            renderSlogan(),
+            h6(),
+            renderTitle('Хамтлаг, дуучид'),
+            h24(),
+            renderSearch(
+              context,
+              (e) => _v(context).setSearchValue(e),
+              hint: 'Хамтлаг, дуучнаар хайх',
+            ),
+            h36(),
+            _renderGrid(context),
+          ],
+        ),
       ),
     );
   }
 
   Widget _renderBodyVertical(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.only(left: 28),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,12 +352,19 @@ class HomeTabSingersView extends StatelessWidget {
           ),
           w26(),
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                top: 28 + MediaQuery.of(context).padding.top,
-                bottom: 28 + MediaQuery.of(context).padding.bottom,
+            child: Scrollbar(
+              thumbVisibility: true,
+              thickness: 3,
+              controller: context.read<_Model>().controllerVertical,
+              child: SingleChildScrollView(
+                controller: context.read<_Model>().controllerVertical,
+                padding: EdgeInsets.only(
+                  top: 28 + MediaQuery.of(context).padding.top,
+                  bottom: 28 + MediaQuery.of(context).padding.bottom,
+                  right: 28,
+                ),
+                child: _renderGrid(context),
               ),
-              child: _renderGrid(context),
             ),
           ),
         ],
