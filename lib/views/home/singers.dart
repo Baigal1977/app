@@ -124,18 +124,24 @@ class HomeTabSingersView extends StatelessWidget {
           child: AnimatedOpacity(
             opacity: showToTop ? 1.0 : 0.0,
             duration: 100.milliseconds,
-            child: FloatingActionButton(
-              onPressed: () {
+            child: GestureDetector(
+              onTap: () {
                 final c1 = context.read<_Model>().controllerVertical;
                 final c2 = context.read<_Model>().controllerHorizontal;
 
                 if (c1.hasClients) c1.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
                 if (c2.hasClients) c2.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
               },
-              backgroundColor: const Color(0xff9540ef),
-              child: const HeroIcon(
-                HeroIcons.search,
-                color: Colors.white,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  color: const Color(0xff9540ef),
+                  child: const HeroIcon(
+                    HeroIcons.search,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
           ),
