@@ -9,16 +9,19 @@ import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
 class SongListPage extends StatelessWidget {
   const SongListPage(
     this.title,
+    this.titleVertical,
     this.data, {
     Key? key,
   }) : super(key: key);
 
   final String title;
+  final String titleVertical;
   final List<HomeSong> data;
 
   @override
@@ -72,11 +75,43 @@ class SongListPage extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              h36(),
+              h36(),
+              h12(),
+              MongolText(
+                titleVertical,
+                style: const TextStyle(
+                  fontFamily: 'ClassicalMongolianDashitseden',
+                  color: Color(0xffffffff),
+                  fontSize: 26,
+                  fontWeight: FontWeight.w400,
+                  fontStyle: FontStyle.normal,
+                ),
+                textAlign: MongolTextAlign.center,
+              ),
+              h36(),
+              const MongolText(
+                "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
+                style: TextStyle(
+                  fontFamily: 'ClassicalMongolianDashitseden',
+                  color: Color(0xb2ffffff),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  fontStyle: FontStyle.normal,
+                ),
+                textAlign: MongolTextAlign.center,
+              ),
+            ],
+          ),
           w26(),
           Expanded(
             child: SingleChildScrollView(

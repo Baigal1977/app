@@ -580,12 +580,20 @@ class _KaraokePageState extends State<KaraokePage> {
 
     if (totalDuration == null) return Container();
 
-    return NewLyrics(
-      lyrics: horizontal ? _v(context).lyricsNew : _v(context).lyrics,
-      playing: playing,
-      currentPosition: currentPosition,
-      totalDuration: totalDuration,
-      key: ValueKey(started),
+    return Container(
+      decoration: const BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage('assets/icons/Layer_1-1.png'),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: NewLyrics(
+        lyrics: horizontal ? _v(context).lyricsNew : _v(context).lyrics,
+        playing: playing,
+        currentPosition: currentPosition,
+        totalDuration: totalDuration,
+        key: ValueKey(started),
+      ),
     );
   }
 

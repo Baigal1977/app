@@ -119,7 +119,7 @@ class HomeTabSectionView extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', items)),
+                onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', 'ᠰᠢᠨ᠎ᠡ᠎ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ', items)),
                 child: Text(
                   'Бүгдийг үзэх',
                   style: GoogleFonts.mulish(
@@ -143,13 +143,13 @@ class HomeTabSectionView extends StatelessWidget {
       );
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const MongolText(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', 'ᠰᠢᠨ᠎ᠡ᠎ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ', items)),
+          child: const MongolText(
             'ᠰᠢᠨ᠎ᠡ᠎ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ',
             style: TextStyle(
               color: Colors.white,
@@ -158,10 +158,19 @@ class HomeTabSectionView extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-          w20(),
-          ...items.map((e) => _renderSectionSongNew(context, e)).toList(),
-        ],
-      ),
+        ),
+        w20(),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -184,7 +193,7 @@ class HomeTabSectionView extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () => push(context, SongListPage('Их дуулагдсан', items)),
+                onTap: () => push(context, SongListPage('Их дуулагдсан', 'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', items)),
                 child: Text(
                   'Бүгдийг үзэх',
                   style: GoogleFonts.mulish(
@@ -208,13 +217,13 @@ class HomeTabSectionView extends StatelessWidget {
       );
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const MongolText(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => push(context, SongListPage('Их дуулагдсан', 'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', items)),
+          child: const MongolText(
             'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ',
             style: TextStyle(
               color: Colors.white,
@@ -223,10 +232,19 @@ class HomeTabSectionView extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-          w20(),
-          ...items.map((e) => _renderSectionSongNew(context, e)).toList(),
-        ],
-      ),
+        ),
+        w20(),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

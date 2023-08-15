@@ -47,49 +47,6 @@ class SingerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      // appBar: PreferredSize(
-      //   preferredSize: Size.fromHeight(
-      //     40 + MediaQuery.of(context).padding.top,
-      //   ), // Set this height
-      //   child: Container(
-      //     margin: EdgeInsets.only(
-      //       top: MediaQuery.of(context).padding.top,
-      //     ),
-      //     child: Row(
-      //       mainAxisAlignment: MainAxisAlignment.start,
-      //       crossAxisAlignment: CrossAxisAlignment.start,
-      //       children: [
-      //         w36(),
-      //         renderLeading(context),
-      //         const Spacer(),
-      //         renderLeading(context),
-      //         w36(),
-      //       ],
-      //     ),
-      //   ),
-      // ),
-      // appBar: AppBar(
-      //   leading: null,
-      //   //toolbarHeight: 40 + MediaQuery.of(context).padding.top,
-      //   flexibleSpace: Container(
-      //     color: Colors.orange,
-      //     child: const Row(
-      //       children: [
-      //         Text('One'),
-      //         Text('Two'),
-      //         Text('Three'),
-      //         Text('Four'),
-      //       ],
-      //     ),
-      //   ),
-      // ),
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0,
-      //   centerTitle: true,
-      //   leading: renderLeading(context),
-      //   actions: navActions(context),
-      // ),
       body: ChangeNotifierProvider(
         create: (_) => _Model(id),
         builder: (context, _) => BackgroundImage(
@@ -170,10 +127,13 @@ class SingerPage extends StatelessWidget {
     }
 
     return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _renderHeader(context),
         Expanded(
           child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
             scrollDirection: Axis.horizontal,
             child: _renderSongList(context),
           ),
