@@ -160,11 +160,6 @@ flutter:
     - family: 'Baiti'
       fonts:
         - asset: assets/fonts/monbaiti.ttf
-    - family: 'Mulish'
-      fonts:
-        - asset: assets/fonts/Mulish-VariableFont_wght.ttf
-        - asset: assets/fonts/Mulish-Italic-VariableFont_wght.ttf
-          style: italic
     - family: 'ClassicalMongolianDashitseden'
       fonts:
         - asset: assets/fonts/cmdashitseden.ttf

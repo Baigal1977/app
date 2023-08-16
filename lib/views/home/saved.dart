@@ -5,12 +5,13 @@ import 'package:gerkaraoke/components/new/song_item_vertical.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
-import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {
   final controller = ScrollController();
+  final controllerVertical = ScrollController();
 }
 
 class HomeTabSavedView extends StatelessWidget {
@@ -54,30 +55,67 @@ class HomeTabSavedView extends StatelessWidget {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(
+            left: 28,
+            top: 28 + MediaQuery.of(context).padding.top,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const MongolText(
+                'ᠲᠠᠭᠠᠯᠠᠭᠳᠠᠭᠰᠠᠨ',
+                style: TextStyle(
+                  fontFamily: 'ClassicalMongolianDashitseden',
+                  color: Color(0xffffffff),
+                  fontSize: 26,
+                  fontWeight: FontWeight.w400,
+                  fontStyle: FontStyle.normal,
+                ),
+                textAlign: MongolTextAlign.center,
+              ),
+              h36(),
+              const MongolText(
+                "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
+                style: TextStyle(
+                  fontFamily: 'ClassicalMongolianDashitseden',
+                  color: Color(0xb2ffffff),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  fontStyle: FontStyle.normal,
+                ),
+                textAlign: MongolTextAlign.center,
+              ),
+            ],
+          ),
+        ),
+        w26(),
+        Expanded(
+          child: Scrollbar(
+            controller: context.read<_Model>().controllerVertical,
             child: SingleChildScrollView(
+              controller: context.read<_Model>().controllerVertical,
               padding: EdgeInsets.only(
                 top: 28 + MediaQuery.of(context).padding.top,
                 bottom: 28 + MediaQuery.of(context).padding.bottom,
+                right: 28,
               ),
               child: _renderGrid(context),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _renderGrid(BuildContext context) {
     final savedItems = context.select((AppModel v) => v.savedItems);
     if (savedItems == null) return const Loading(key: ValueKey(0));
-    if (savedItems.data.isEmpty) return const EmptyState('Мэдээлэл олдсонгүй');
 
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
 
@@ -102,6 +140,7 @@ class HomeTabSavedView extends StatelessWidget {
                 id: e.id,
                 name: e.name,
                 nameScript: e.nameScript,
+                //e.nameScript,
                 singers: e.singers,
                 viewCount: e.viewCount,
               )))

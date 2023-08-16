@@ -228,6 +228,8 @@ class SingerPage extends StatelessWidget {
                   fontSize: 22,
                   fontFamily: 'ClassicalMongolianDashitseden',
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

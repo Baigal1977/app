@@ -1,14 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/background.dart';
-import 'package:gerkaraoke/components/new/search.dart';
 import 'package:gerkaraoke/components/new/song_item.dart';
 import 'package:gerkaraoke/components/new/song_item_vertical.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
-import 'package:gerkaraoke/views/empty/empty_state.dart';
-import 'package:gerkaraoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
@@ -32,7 +31,7 @@ class SongListPage extends StatelessWidget {
         preferredSize: const Size.fromHeight(80),
         child: Container(
           padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top,
+            top: MediaQuery.of(context).padding.top + (Platform.isAndroid ? 26 : 0),
             left: 26,
           ),
           child: Row(
@@ -51,6 +50,36 @@ class SongListPage extends StatelessWidget {
   Widget _renderBody(BuildContext context) {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     if (horizontal) {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: 28 + MediaQuery.of(context).padding.top + (Platform.isAndroid ? 26 : 0)),
+          h36(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: renderSlogan(),
+          ),
+          h6(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: renderTitle(title),
+          ),
+          h24(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                top: MediaQuery.of(context).padding.top,
+                left: 26,
+                right: 26,
+                bottom: MediaQuery.of(context).padding.bottom,
+              ),
+              child: _renderList(context),
+            ),
+          ),
+        ],
+      );
+
       return SingleChildScrollView(
         padding: EdgeInsets.only(
           top: MediaQuery.of(context).padding.top,
