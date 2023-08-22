@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/new/lyric_entry.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:provider/provider.dart';
@@ -88,11 +89,9 @@ class _NewLyricsState extends State<NewLyrics> {
     if (gaps.contains(idx3)) {
       next = idx3 % 2 == 1;
 
-      final firstHide =
-          (widget.lyrics[idx3 - 1].endTime + 3.seconds.inMilliseconds) < p;
+      final firstHide = (widget.lyrics[idx3 - 1].endTime + 3.seconds.inMilliseconds) < p;
 
-      final secondShow =
-          (widget.lyrics[idx3].startTime - 8.seconds.inMilliseconds) < p;
+      final secondShow = (widget.lyrics[idx3].startTime - 8.seconds.inMilliseconds) < p;
 
       if (secondShow) {
         if ((idx3 + 1) % 2 == 0) {
@@ -158,17 +157,27 @@ class _NewLyricsState extends State<NewLyrics> {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
+      final horizontal = context.select((AppModel v) => v.directionHorizontal);
       return Padding(
         padding: const EdgeInsets.all(24).copyWith(
           top: 24 + MediaQuery.of(context).padding.top,
           bottom: 24 + MediaQuery.of(context).padding.bottom,
         ),
-        child: Stack(
-          children: [
-            _renderLine(context, idx1, 0),
-            _renderLine(context, idx2, 1),
-          ],
-        ),
+        child: horizontal
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _renderLine(context, idx1, 0),
+                  _renderLine(context, idx2, 1),
+                ],
+              )
+            : Stack(
+                children: [
+                  _renderLine(context, idx1, 0),
+                  _renderLine(context, idx2, 1),
+                ],
+              ),
       );
     });
   }
@@ -205,18 +214,35 @@ class _NewLyricsState extends State<NewLyrics> {
       );
     }
 
+    return AnimatedOpacity(
+      key: ValueKey(idx),
+      opacity: calculateOpacity(idx),
+      duration: 50.milliseconds,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        direction: Axis.horizontal,
+        spacing: 12,
+        children: children,
+      ),
+    );
+
     return Align(
       key: ValueKey(idx),
       alignment: Alignment.center,
       child: Transform.translate(
-        offset: Offset(0, pos % 2 == 0 ? -30 : 30),
+        offset: Offset(0, pos % 2 == 0 ? -20 : 20),
         child: AnimatedOpacity(
           opacity: calculateOpacity(idx),
           duration: 50.milliseconds,
-          child: Wrap(
-            direction: Axis.horizontal,
-            spacing: 16,
-            children: children,
+          child: Container(
+            color: Colors.blue,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              // direction: Axis.horizontal,
+              // spacing: 12,
+              children: children,
+            ),
           ),
         ),
       ),

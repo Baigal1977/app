@@ -27,7 +27,8 @@ class _NewLyricEntryState extends State<NewLyricEntry> with AnimationMixin {
   late AnimationController _animationController;
   late Animation<double> _animation;
 
-  final style = const TextStyle(fontSize: 60, fontFamily: 'Baiti');
+  final styleVertical = const TextStyle(fontSize: 60, fontFamily: 'Baiti');
+  final styleHorizontal = const TextStyle(fontSize: 60);
 
   @override
   void initState() {
@@ -65,6 +66,8 @@ class _NewLyricEntryState extends State<NewLyricEntry> with AnimationMixin {
   @override
   Widget build(BuildContext context) {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final style = horizontal ? styleHorizontal : styleVertical;
+
     double o = 0.8;
     if (!horizontal) {
       o = 1.5;

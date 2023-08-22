@@ -14,10 +14,6 @@ dependencies:
   cached_network_image: ^3.2.3
   cupertino_icons: ^1.0.2
   custom_floating_action_button: ^0.0.3
-#  firebase_analytics: ^10.1.0
-#  firebase_core: ^2.4.1
-#  firebase_crashlytics: ^3.0.11
-#  firebase_messaging: ^14.2.1
   flutter_blurhash: ^0.7.0
   flutter_html: ^3.0.0-alpha.3
   flutter_launcher_icons: ^0.13.1
@@ -38,7 +34,6 @@ dependencies:
   ms_material_color: ^1.0.0
   package_info_plus: ^3.1.2
   provider: ^6.0.2
-  sentry_flutter: ^7.6.1
   shared_preferences: ^2.0.15
   simple_animations: ^4.0.1
   supercharged: ^2.1.1

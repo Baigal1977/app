@@ -1,6 +1,5 @@
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:logger/logger.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 
 Logger logger() => service<Logger>();
 
@@ -22,7 +21,7 @@ void trackError(dynamic err) {
   }
 
   try {
-    Sentry.captureException(err, stackTrace: StackTrace.current);
+    //Sentry.captureException(err, stackTrace: StackTrace.current);
   } catch (ex) {
     info(ex);
   }
