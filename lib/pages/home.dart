@@ -19,13 +19,38 @@ import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {}
 
-class HomePage extends StatelessWidget {
-  const HomePage({Key? key}) : super(key: key);
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> with RouteAware {
+  @override
+  void didChangeDependencies() {
+    AppModel.routeObserver.subscribe(this, ModalRoute.of(context)!);
+    super.didChangeDependencies();
+  }
+
+  @override
+  void didPopNext() {
+    context.read<AppModel>().isHome = true;
+    super.didPopNext();
+  }
+
+  @override
+  void didPushNext() {
+    context.read<AppModel>().isHome = false;
+    super.didPushNext();
+  }
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => _Model(),
+      create: (_) {
+        return _Model();
+      },
       builder: (context, _) {
         final currentSongId = context.select((AppModel v) => v.currentSongId);
         if (currentSongId <= 0) return _renderScaffold(context);

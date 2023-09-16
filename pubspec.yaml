@@ -45,6 +45,7 @@ dependencies:
   sprintf: ^7.0.0
   vector_math: ^2.1.4
   just_throttle_it: ^2.1.0
+  floating_overlay: ^1.2.1
 
 dev_dependencies:
   flutter_test:

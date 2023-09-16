@@ -101,7 +101,7 @@ class _Model extends ChangeNotifier {
   }
 }
 
-class SongPage extends StatelessWidget {
+class SongPage extends StatelessWidget with RouteAware {
   const SongPage(
     this.id, {
     this.ref = 0,
@@ -427,7 +427,6 @@ class SongPage extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         if (isSaving) return;
-
         context.read<_Model>().isSaved ? _removeSong(context) : _saveSong(context);
       },
       behavior: HitTestBehavior.translucent,

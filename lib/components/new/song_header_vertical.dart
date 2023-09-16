@@ -16,12 +16,18 @@ class NewSongHeaderVertical extends StatefulWidget {
     this.songName,
     this.playCount, {
     super.key,
+    this.showLeading = true,
+    this.author = '',
+    this.composer = '',
   });
 
   final List<String> imageUrls;
   final String singerName;
   final String songName;
   final int playCount;
+  final bool showLeading;
+  final String author;
+  final String composer;
 
   @override
   State<NewSongHeaderVertical> createState() => _NewSongHeaderVerticalState();
@@ -77,15 +83,16 @@ class _NewSongHeaderVerticalState extends State<NewSongHeaderVertical> {
             ),
           ),
         ),
-        Positioned(
-          left: 35,
-          top: 20 + MediaQuery.of(context).padding.top,
-          child: Row(
-            children: [
-              renderLeading(context),
-            ],
+        if (widget.showLeading)
+          Positioned(
+            left: 35,
+            top: 20 + MediaQuery.of(context).padding.top,
+            child: Row(
+              children: [
+                renderLeading(context),
+              ],
+            ),
           ),
-        ),
         if (horizontal)
           Positioned(
             bottom: 55,
@@ -112,6 +119,26 @@ class _NewSongHeaderVerticalState extends State<NewSongHeaderVertical> {
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 22,
+                    fontFamily: 'Mulish',
+                  ),
+                ),
+                h12(),
+                Text(
+                  'Үг: ${widget.author}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontFamily: 'Mulish',
+                  ),
+                ),
+                h12(),
+                Text(
+                  'Ая: ${widget.composer}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
                     fontFamily: 'Mulish',
                   ),
                 ),

@@ -1,7 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/home.dart';
+import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/pages/song.dart';
+import 'package:gerkaraoke/views/loading.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 class LifecycleWatcher extends StatefulWidget {
@@ -11,8 +19,7 @@ class LifecycleWatcher extends StatefulWidget {
   _LifecycleWatcherState createState() => _LifecycleWatcherState();
 }
 
-class _LifecycleWatcherState extends State<LifecycleWatcher>
-    with WidgetsBindingObserver {
+class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBindingObserver {
   AppLifecycleState? _lastLifecycleState;
 
   @override
@@ -28,25 +35,7 @@ class _LifecycleWatcherState extends State<LifecycleWatcher>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // setState(() {
-    //   _lastLifecycleState = state;
-    //   info('asasd');
-    //   info(state);
-    // });
-
-    // if (state == AppLifecycleState.detached) {
-    //   final handler = service<AudioPlayerHandler>();
-    //   handler.pause();
-    //   return;
-    // }
-    //
-    // if (state == AppLifecycleState.resumed) {
-    //   final handler = service<AudioPlayerHandler>();
-    //   handler.play();
-    //   return;
-    // }
-  }
+  void didChangeAppLifecycleState(AppLifecycleState state) {}
 
   ThemeData buildTheme(bool isLight) {
     return ThemeData(
@@ -65,8 +54,7 @@ class _LifecycleWatcherState extends State<LifecycleWatcher>
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: isLight ? Colors.white : Colors.black,
         selectedItemColor: const Color(0xff5664e2),
-        unselectedItemColor:
-            isLight ? const Color(0xffd9d9d9) : Colors.grey.shade600,
+        unselectedItemColor: isLight ? const Color(0xffd9d9d9) : Colors.grey.shade600,
       ),
       textTheme: TextTheme(
         bodySmall: TextStyle(
@@ -97,7 +85,149 @@ class _LifecycleWatcherState extends State<LifecycleWatcher>
       darkTheme: buildTheme(false),
       themeMode: ThemeMode.dark,
       home: const HomePage(),
-      navigatorObservers: [RouteObserver<PageRoute>()],
+      navigatorObservers: [AppModel.routeObserver],
+      builder: (context, child) {
+        final isHome = context.select((AppModel v) => v.isHome);
+        final showNowPlaying = context.select((AppModel v) => v.showNowPlaying);
+        final currentSongId = context.select((AppModel v) => v.currentSongId);
+
+        if (child == null) return const Loading();
+        if (currentSongId <= 0) return child;
+        if (!showNowPlaying) return child;
+
+        if (isHome) {
+          return Stack(
+            children: [
+              Positioned.fill(child: child),
+              Positioned(
+                left: 36,
+                right: 36,
+                bottom: MediaQuery.of(context).padding.bottom + 100,
+                child: _renderNowPlaying(context, false),
+              ),
+            ],
+          );
+        }
+
+        return Column(
+          children: [
+            Expanded(child: child),
+            _renderNowPlaying(context, true),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _renderNowPlaying(BuildContext context, bool includeBottomPadding) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Material(
+        child: Consumer<AppModel>(
+          builder: (context, model, _) {
+            final song = context.select((AppModel v) => v.currentSong);
+            if (song == null) return Container();
+            if (MyApp.navigatorKey.currentContext == null) return Container();
+
+            final currentPosition = context.select((AppModel v) => v.currentPosition);
+            if (currentPosition == null) return Container();
+
+            final totalDuration = context.select((AppModel v) => v.totalDuration);
+            if (totalDuration == null) return Container();
+
+            return GestureDetector(
+              //onTap: () => push(MyApp.navigatorKey.currentContext!, SongPage(song.id)),
+              onTap: () => push(MyApp.navigatorKey.currentContext!, KaraokePage(song.id)),
+              behavior: HitTestBehavior.translucent,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xff9747ff), Color(0xff860f8e)],
+                    stops: [0, 1],
+                    begin: Alignment(-0.98, -0.19),
+                    end: Alignment(0.98, 0.19),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.network(
+                              song.singers.first.smallImgUrl,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        w16(),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                song.singers.map((e) => e.name).join(', '),
+                                style: GoogleFonts.mulish(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(song.nameNew, style: GoogleFonts.mulish())
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    // h12(),
+                    // SizedBox(
+                    //   height: 3,
+                    //   child: LayoutBuilder(
+                    //     builder: (context, constraints) {
+                    //       final right =
+                    //           constraints.constrainWidth() * (currentPosition.inSeconds / totalDuration.inSeconds);
+                    //
+                    //       return Stack(
+                    //         children: [
+                    //           Positioned.fill(
+                    //             child: Container(
+                    //               height: 3,
+                    //               decoration: BoxDecoration(
+                    //                 color: const Color(0x5bd9d9d9),
+                    //                 borderRadius: BorderRadius.circular(4),
+                    //               ),
+                    //             ),
+                    //           ),
+                    //           Positioned(
+                    //             left: 0,
+                    //             top: 0,
+                    //             bottom: 0,
+                    //             right: right,
+                    //             child: Container(
+                    //               height: 3,
+                    //               decoration: BoxDecoration(
+                    //                 color: const Color(0xfffaff0b),
+                    //                 borderRadius: BorderRadius.circular(4),
+                    //               ),
+                    //             ),
+                    //           ),
+                    //         ],
+                    //       );
+                    //     },
+                    //   ),
+                    // ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

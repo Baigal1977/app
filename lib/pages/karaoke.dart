@@ -15,6 +15,7 @@ import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/payment.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:gerkaraoke/pages/user/queue.dart';
+import 'package:get_it/get_it.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:gerkaraoke/components/lyrics_timer.dart';
@@ -54,6 +55,7 @@ class _Model extends ChangeNotifier {
   String songName = '';
   String singer = '';
   String author = '';
+  String composer = '';
   String styleCode = '';
   var lyrics = <Lyric>[];
   var lyricsNew = <Lyric>[];
@@ -130,6 +132,7 @@ class _Model extends ChangeNotifier {
         songName = xmlData['music']['details']['name']?['\$'] ?? '';
         singer = xmlData['music']['details']['singer']?['\$'] ?? '';
         author = xmlData['music']['details']['lyric']?['\$'] ?? '';
+        composer = xmlData['music']['details']['composer']?['\$'] ?? '';
         //styleCode = xmlData['music']['details']['style']?['\$'] ?? '';
         styleCode = data.data.style;
 
@@ -231,11 +234,14 @@ class _Model extends ChangeNotifier {
 
   start() async {
     context.read<AppModel>().currentSongId = data.data.id;
+    context.read<AppModel>().currentSong = data.data;
 
     isPlayLoading = true;
     notifyListeners();
 
     totalDuration = await handler.load(data.data);
+    Future.delayed(10.milliseconds, () => context.read<AppModel>().totalDuration = totalDuration);
+
     subscribe();
 
     handler.play();
@@ -264,6 +270,8 @@ class _Model extends ChangeNotifier {
 
     _subscriptionPosition = handler.player().positionStream.listen((event) {
       if (!_mounted) return;
+
+      GetIt.instance<AppModel>().currentPosition = currentPosition;
 
       currentPosition = event;
       totalDuration = handler.player().duration;
@@ -326,16 +334,19 @@ class _Model extends ChangeNotifier {
         artUri: Uri.parse(data.data.singers.first.bigImgUrl),
       ));
 
-      notifyListeners();
-
       info('$currentPosition $totalDuration $event');
 
       if (event.processingState == ProcessingState.completed) {
         currentPosition = 0.seconds;
         handler.player().stop();
         handler.currentSongId = 0;
+
+        context.read<AppModel>().currentSongId = 0;
+
         next(remove: true);
       }
+
+      notifyListeners();
     });
 
     notifyListeners();
@@ -422,6 +433,7 @@ class _Model extends ChangeNotifier {
     handler.player().seek(0.minutes);
     handler.player().setVolume(1);
     handler.player().setSpeed(1);
+    //handler.player().seek(150.seconds);
     handler.player().play();
   }
 
@@ -445,7 +457,25 @@ class KaraokePage extends StatefulWidget {
   State<KaraokePage> createState() => _KaraokePageState();
 }
 
-class _KaraokePageState extends State<KaraokePage> {
+class _KaraokePageState extends State<KaraokePage> with RouteAware {
+  @override
+  void didChangeDependencies() {
+    AppModel.routeObserver.subscribe(this, ModalRoute.of(context)!);
+    super.didChangeDependencies();
+  }
+
+  @override
+  void didPush() {
+    super.didPushNext();
+    Future.delayed(20.milliseconds, () => GetIt.instance<AppModel>().showNowPlaying = false);
+  }
+
+  @override
+  void didPop() {
+    super.didPop();
+    Future.delayed(20.milliseconds, () => GetIt.instance<AppModel>().showNowPlaying = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -468,6 +498,8 @@ class _KaraokePageState extends State<KaraokePage> {
     final data = context.select((_Model v) => v.data);
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     final started = context.select((_Model v) => v.countdown <= 3);
+    final author = context.select((_Model v) => v.author);
+    final composer = context.select((_Model v) => v.composer);
 
     return Column(
       children: [
@@ -481,6 +513,9 @@ class _KaraokePageState extends State<KaraokePage> {
                         data.data.singers.map((e) => horizontal ? e.name : e.nameScript).join(", "),
                         horizontal ? data.data.nameNew : data.data.name,
                         data.data.viewCount,
+                        showLeading: false,
+                        author: author,
+                        composer: composer,
                       )
                     : _renderLyrics(context),
               ),

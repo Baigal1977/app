@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -8,6 +10,7 @@ import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/services/entities/user/saved.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -18,10 +21,17 @@ class AppModel extends ChangeNotifier {
   int queueIndex = 0;
 
   int _currentSongId = 0;
+  SongDetailResponseData? _currentSong;
+  Duration? _currentPosition;
+  Duration? _totalDuration;
 
   SavedSongListResponse? savedItems;
 
   bool _isLight = true;
+
+  bool _isHome = true;
+
+  bool _showNowPlaying = false;
 
   Axis _direction = Axis.horizontal;
 
@@ -33,6 +43,8 @@ class AppModel extends ChangeNotifier {
 
   String? _token;
   Map? _me;
+
+  static RouteObserver<ModalRoute> routeObserver = RouteObserver<ModalRoute>();
 
   String? get token => _token;
 
@@ -48,6 +60,36 @@ class AppModel extends ChangeNotifier {
   Axis get direction => _direction;
 
   bool get directionHorizontal => _direction == Axis.horizontal;
+
+  bool get isHome => _isHome;
+
+  set isHome(bool e) {
+    _isHome = e;
+    notifyListeners();
+  }
+
+  bool get showNowPlaying => _showNowPlaying;
+
+  set showNowPlaying(bool value) {
+    _showNowPlaying = value;
+    notifyListeners();
+  }
+
+  Duration? get currentPosition => _currentPosition;
+
+  set currentPosition(Duration? value) {
+    _currentPosition = value;
+    notifyListeners();
+  }
+
+  Duration? get totalDuration => _totalDuration;
+
+  set totalDuration(Duration? value) {
+    print('total');
+    print(value);
+    _totalDuration = value;
+    notifyListeners();
+  }
 
   set direction(Axis e) {
     _direction = e;
@@ -77,9 +119,7 @@ class AppModel extends ChangeNotifier {
     SharedPreferences.getInstance().then((value) {
       final queueStr = value.getString('queue');
       if (queueStr != null) {
-        songs = (jsonDecode(queueStr) as List)
-            .map((e) => SongDetailResponseData.fromJson(e))
-            .toList();
+        songs = (jsonDecode(queueStr) as List).map((e) => SongDetailResponseData.fromJson(e)).toList();
         notifyListeners();
       }
 
@@ -100,12 +140,29 @@ class AppModel extends ChangeNotifier {
         notifyListeners();
       });
     });
+
+    final handler = service<AudioPlayerHandler>();
+
+    handler.player().playerStateStream.listen((value) {
+      if (value.processingState == ProcessingState.completed) {
+        _currentPosition = 0.seconds;
+        _currentSongId = 0;
+        notifyListeners();
+      }
+    });
   }
 
   int get currentSongId => _currentSongId;
 
+  SongDetailResponseData? get currentSong => _currentSong;
+
   set currentSongId(int e) {
     _currentSongId = e;
+    notifyListeners();
+  }
+
+  set currentSong(SongDetailResponseData? e) {
+    _currentSong = e;
     notifyListeners();
   }
 

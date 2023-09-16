@@ -107,13 +107,14 @@ class HomeTabSongsView extends StatelessWidget {
     }
 
     final showToTop = context.select((_Model v) => v.showBackToTop);
+    final currentSongId = context.select((AppModel v) => v.currentSongId);
 
     return Stack(
       children: [
         Positioned.fill(child: _renderBody(context)),
         Positioned(
           right: 26,
-          bottom: 26,
+          bottom: 26 + (currentSongId > 0 ? 80 : 0),
           child: AnimatedOpacity(
             opacity: showToTop ? 1.0 : 0.0,
             duration: 100.milliseconds,
