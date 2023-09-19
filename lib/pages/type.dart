@@ -12,18 +12,24 @@ import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:gerkaraoke/services/entities/type.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:just_debounce_it/just_debounce_it.dart';
 import 'package:provider/provider.dart';
+import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   final int id;
 
   bool loading = true;
   bool fetching = false;
+  bool showBackToTop = false;
 
   late SongListResponse items;
 
   final controller = ScrollController();
+
+  final controllerHorizontal = ScrollController();
+  final controllerVertical = ScrollController();
 
   String searchValue = '';
 
@@ -38,6 +44,9 @@ class _Model extends ChangeNotifier {
 
     loadSongs();
     controller.addListener(_listScrollEvent);
+
+    controllerHorizontal.addListener(() => _listScrollEventBackToTop(controllerHorizontal));
+    controllerVertical.addListener(() => _listScrollEventBackToTop(controllerVertical));
   }
 
   void setSearchValue(String e) {
@@ -45,6 +54,20 @@ class _Model extends ChangeNotifier {
     notifyListeners();
 
     Debounce.milliseconds(1000, loadSongs, []);
+  }
+
+  void _listScrollEventBackToTop(ScrollController controller) {
+    if (controller.offset > 100) {
+      if (!showBackToTop) {
+        showBackToTop = true;
+        notifyListeners();
+      }
+    } else {
+      if (showBackToTop) {
+        showBackToTop = false;
+        notifyListeners();
+      }
+    }
   }
 
   void _listScrollEvent() {
@@ -111,7 +134,7 @@ class TypePage extends StatelessWidget {
       body: ChangeNotifierProvider(
         create: (_) => _Model(data.id),
         builder: (context, _) => BackgroundImage(
-          child: _renderBody(context),
+          child: _renderMainBody(context),
         ),
       ),
     );
@@ -119,30 +142,80 @@ class TypePage extends StatelessWidget {
 
   _Model _v(BuildContext context) => context.read<_Model>();
 
+  Widget _renderMainBody(BuildContext context) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (!horizontal) {
+      return _renderBody(context);
+    }
+
+    final showToTop = context.select((_Model v) => v.showBackToTop);
+    final currentSongId = context.select((AppModel v) => v.currentSongId);
+
+    return Stack(
+      children: [
+        Positioned.fill(child: _renderBody(context)),
+        Positioned(
+          right: 26,
+          bottom: 26 + (currentSongId > 0 ? 80 : 0),
+          child: AnimatedOpacity(
+            opacity: showToTop ? 1.0 : 0.0,
+            duration: 100.milliseconds,
+            child: GestureDetector(
+              onTap: () {
+                final c1 = context.read<_Model>().controllerVertical;
+                final c2 = context.read<_Model>().controllerHorizontal;
+
+                if (c1.hasClients) c1.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
+                if (c2.hasClients) c2.animateTo(0.0, duration: 100.milliseconds, curve: Curves.linear);
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  color: const Color(0xff9540ef),
+                  child: const HeroIcon(
+                    HeroIcons.search,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _renderBody(BuildContext context) {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     if (horizontal) {
-      return SingleChildScrollView(
-        padding: EdgeInsets.only(
-          top: MediaQuery.of(context).padding.top,
-          left: 26,
-          right: 26,
-          bottom: MediaQuery.of(context).padding.bottom,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // renderLeading(context),
-            h36(),
-            renderSlogan(),
-            h6(),
-            renderTitle(data.nameNew),
-            h20(),
-            renderSearch(context, (e) => _v(context).setSearchValue(e)),
-            h36(),
-            _renderList(context),
-          ],
+      return Scrollbar(
+        thumbVisibility: true,
+        thickness: 3,
+        controller: context.read<_Model>().controllerHorizontal,
+        child: SingleChildScrollView(
+          controller: context.read<_Model>().controllerHorizontal,
+          padding: EdgeInsets.only(
+            top: MediaQuery.of(context).padding.top,
+            left: 26,
+            right: 26,
+            bottom: MediaQuery.of(context).padding.bottom,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // renderLeading(context),
+              h36(),
+              renderSlogan(),
+              h6(),
+              renderTitle(data.nameNew),
+              h20(),
+              renderSearch(context, (e) => _v(context).setSearchValue(e)),
+              h36(),
+              _renderList(context),
+            ],
+          ),
         ),
       );
     }
@@ -165,12 +238,18 @@ class TypePage extends StatelessWidget {
           ),
           w26(),
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                top: 28 + MediaQuery.of(context).padding.top,
-                bottom: 28 + MediaQuery.of(context).padding.bottom,
+            child: Scrollbar(
+              thumbVisibility: true,
+              thickness: 3,
+              controller: context.read<_Model>().controllerVertical,
+              child: SingleChildScrollView(
+                controller: context.read<_Model>().controllerVertical,
+                padding: EdgeInsets.only(
+                  top: 28 + MediaQuery.of(context).padding.top,
+                  bottom: 28 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: _renderList(context),
               ),
-              child: _renderList(context),
             ),
           ),
         ],

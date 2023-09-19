@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/cards/song.dart';
 import 'package:gerkaraoke/components/new/song_item.dart';
 import 'package:gerkaraoke/components/new/song_item_vertical.dart';
@@ -36,7 +37,9 @@ class QueuePage extends StatelessWidget {
               ),
             ),
           ),
-          body: _renderList(context),
+          body: BackgroundImage(
+            child: _renderList(context),
+          ),
         );
       },
     );
