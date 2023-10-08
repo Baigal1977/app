@@ -4,7 +4,7 @@ import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:simple_animations/anicoto/animation_mixin.dart';
+import 'package:simple_animations/simple_animations.dart';
 import 'package:supercharged/supercharged.dart';
 
 class NewLyricEntry extends StatefulWidget {

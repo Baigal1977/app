@@ -4,9 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
-import 'package:gerkaraoke/components/nav_bar.dart';
 import 'package:gerkaraoke/helpers/log.dart';
-import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -15,7 +13,7 @@ import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:simple_animations/simple_animations.dart';
+import 'package:simple_animations/animation_builder/loop_animation_builder.dart';
 import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
@@ -24,8 +22,7 @@ class _Model extends ChangeNotifier {
   bool agreed = false;
   Map<String, dynamic> errors = {};
 
-  bool get isReady =>
-      name.isNotEmpty && email.isNotEmpty && password.isNotEmpty;
+  bool get isReady => name.isNotEmpty && email.isNotEmpty && password.isNotEmpty;
 
   Future<Response> register() {
     loading = true;
@@ -332,10 +329,7 @@ class RegisterPage extends StatelessWidget {
           MongolText(
             'ᠪᠥᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ',
             overflow: TextOverflow.fade,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontFamily: 'MongolianScript'),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontFamily: 'MongolianScript'),
           ),
         ],
       ),
@@ -343,11 +337,12 @@ class RegisterPage extends StatelessWidget {
 
     if (!ready) return Opacity(opacity: 0.6, child: button);
     if (!loading) return button;
-    return LoopAnimation<double>(
+    return LoopAnimationBuilder<double>(
+      builder: (context, value, child) {
+        return Opacity(opacity: value, child: child);
+      },
       tween: 0.1.tweenTo(0.5),
       duration: 1.seconds,
-      builder: (context, child, value) => Opacity(opacity: value, child: child),
-      child: button,
     );
   }
 
