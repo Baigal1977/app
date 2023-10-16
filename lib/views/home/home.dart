@@ -95,6 +95,8 @@ class HomeTabSectionView extends StatelessWidget {
           _renderSection1(context),
           h26(),
           _renderSection2(context),
+          h26(),
+          _renderSection4(context),
         ],
       ),
     );
@@ -225,6 +227,80 @@ class HomeTabSectionView extends StatelessWidget {
           onTap: () => push(context, SongListPage('Их дуулагдсан', 'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ', items)),
           child: const MongolText(
             'ᠶᠡᠬᠡ ᠳᠠᠭᠤᠯᠠᠭᠰᠠᠨ',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontFamily: 'ClassicalMongolianDashitseden',
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        w20(),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderSection4(BuildContext context) {
+    final items = context.select((_Model v) => v.response.songs.suggested);
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    if (horizontal) {
+      return Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Санал болгох',
+                style: GoogleFonts.mulish(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              GestureDetector(
+                onTap: () => push(context, SongListPage('Санал болгох', 'ᠰᠠᠨᠠᠯ ᠪᠣᠯᠭᠠᠬᠤ', items)),
+                child: Text(
+                  'Бүгдийг үзэх',
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xfff2f4f7),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => push(context, SongListPage('Санал болгох', 'ᠰᠠᠨᠠᠯ ᠪᠣᠯᠭᠠᠬᠤ', items)),
+          child: const MongolText(
+            'ᠰᠠᠨᠠᠯ ᠪᠣᠯᠭᠠᠬᠤ',
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,

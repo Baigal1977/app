@@ -161,11 +161,16 @@ HomeSongs _$HomeSongsFromJson(Map<String, dynamic> json) => HomeSongs(
               ?.map((e) => HomeSong.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      suggested: (json['suggested'] as List<dynamic>?)
+              ?.map((e) => HomeSong.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$HomeSongsToJson(HomeSongs instance) => <String, dynamic>{
       'latest': instance.latest,
       'popular': instance.popular,
+      'suggested': instance.suggested,
     };
 
 HomeSong _$HomeSongFromJson(Map<String, dynamic> json) => HomeSong(

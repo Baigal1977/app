@@ -176,10 +176,12 @@ class HomeSinger {
 class HomeSongs {
   final List<HomeSong> latest;
   final List<HomeSong> popular;
+  final List<HomeSong> suggested;
 
   const HomeSongs({
     this.latest = const [],
     this.popular = const [],
+    this.suggested = const [],
   });
 
   factory HomeSongs.fromJson(Map<String, dynamic> json) => _$HomeSongsFromJson(json);
