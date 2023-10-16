@@ -80,13 +80,15 @@ Widget renderTitle(String label) {
 }
 
 Widget renderSearch(
-  BuildContext context,
-  Function(String) onChanged, {
+  BuildContext context, {
+  Function(String)? onChanged,
+  TextEditingController? controller,
   String hint = 'Дууны нэрээр хайх',
 }) {
   return TextField(
     autofocus: false,
-    onChanged: (e) => onChanged(e),
+    controller: controller,
+    onChanged: (e) => onChanged?.call(e),
     decoration: InputDecoration(
       contentPadding: const EdgeInsets.symmetric(horizontal: pagePaddingVal),
       suffixIcon: const Icon(

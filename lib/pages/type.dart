@@ -211,7 +211,10 @@ class TypePage extends StatelessWidget {
               h6(),
               renderTitle(data.nameNew),
               h20(),
-              renderSearch(context, (e) => _v(context).setSearchValue(e)),
+              renderSearch(
+                context,
+                onChanged: (e) => _v(context).setSearchValue(e),
+              ),
               h36(),
               _renderList(context),
             ],
