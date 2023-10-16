@@ -74,17 +74,17 @@ class HomeTabSectionView extends StatelessWidget {
               //   onTap: () => push(context, const ContactPage()),
               // ),
               const Spacer(),
-              NewNavButton(
-                iconData: HeroIcons.refresh,
-                opacity: 0.2,
-                onTap: () {
-                  if (context.read<AppModel>().direction == Axis.horizontal) {
-                    context.read<AppModel>().direction = Axis.vertical;
-                  } else {
-                    context.read<AppModel>().direction = Axis.horizontal;
-                  }
-                },
-              ),
+              // NewNavButton(
+              //   iconData: HeroIcons.refresh,
+              //   opacity: 0.2,
+              //   onTap: () {
+              //     if (context.read<AppModel>().direction == Axis.horizontal) {
+              //       context.read<AppModel>().direction = Axis.vertical;
+              //     } else {
+              //       context.read<AppModel>().direction = Axis.horizontal;
+              //     }
+              //   },
+              // ),
             ],
           ),
           h26(),
