@@ -7,6 +7,8 @@ import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/contact.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
+import 'package:gerkaraoke/pages/song_list.dart';
+import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -197,7 +199,33 @@ class _HomePageState extends State<HomePage> with RouteAware {
     final actions = <Widget>[];
 
     if (currentTab == AppModel.tabSongs) {
-      actions.add(renderPlaylistAction(context, onTap: () => push(context, const QueuePage())));
+      actions.add(renderPlaylistAction(context, onTap: () {
+        final data = context
+            .read<AppModel>()
+            .songs
+            .map((e) => HomeSong(
+                  id: e.id,
+                  name: e.name,
+                  nameScript: e.nameNew,
+                  singers: e.singers
+                      .map((singer) => HomeSinger(
+                            id: singer.id,
+                            name: singer.name,
+                            nameScript: singer.nameScript,
+                            smallImageUrl: singer.smallImgUrl,
+                            smallImageBlurHash: singer.smallImgBlurHash,
+                            bigImageUrl: singer.bigImgUrl,
+                            bigImageBlurHash: singer.bigImgBlurHash,
+                            songsCount: singer.songsCount,
+                          ))
+                      .toList(),
+                  viewCount: e.viewCount,
+                  playCount: e.viewCount,
+                ))
+            .toList();
+
+        push(context, SongListPage('Сонгосон', 'ᠰᠣᠩᠭᠣᠭᠰᠠᠨ', data));
+      }));
     }
 
     return WillPopScope(
