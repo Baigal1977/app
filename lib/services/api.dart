@@ -12,11 +12,17 @@ import 'package:gerkaraoke/services/api/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayment {
-  static String baseUrl = 'https://www.gerkaraoke.com/api/v1';
+  static String baseUrl = 'https://karaokemn-production.up.railway.app/api/v1';
+
+  /// Active script mode. When 'traditional', GET requests get `script=traditional`
+  /// appended so the catalog hides songs/singers that only have Cyrillic content
+  /// (would otherwise render as Cyrillic-rotated-vertical in Mongol-bichig mode).
+  /// Toggled from AppModel.direction setter.
+  static String? script;
 
   ApiService() {
     if (MyApp.debug) {
-      // baseUrl = 'https://karaoke.sharedwithexpose.com/api/v1';
+      // baseUrl = 'http://10.0.2.2:3001/api/v1'; // Android emulator → host
     }
   }
 
@@ -53,8 +59,15 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayme
       info('GET: ${ApiService.baseUrl}$url');
     }
 
+    // Append script=traditional so the API filters out Cyrillic-only rows
+    // when the user is in Mongol-bichig mode. Detail endpoints honor it too
+    // (artist detail's embedded song list).
+    final finalUrl = ApiService.script == null
+        ? url
+        : (url.contains('?') ? '$url&script=${ApiService.script}' : '$url?script=${ApiService.script}');
+
     return http.get(
-      Uri.parse('${ApiService.baseUrl}$url'),
+      Uri.parse('${ApiService.baseUrl}$finalUrl'),
       headers: defaultHeaders,
     );
   }
@@ -72,8 +85,17 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayme
       info('POST: ${ApiService.baseUrl}$url');
     }
 
+    // Same auto-append as GET: lets the backend route by script (Bichig users
+    // hit the WeChat provider on POST /orders, etc.) without any per-call
+    // wiring.
+    final finalUrl = ApiService.script == null
+        ? url
+        : (url.contains('?')
+            ? '$url&script=${ApiService.script}'
+            : '$url?script=${ApiService.script}');
+
     return http.post(
-      Uri.parse('${ApiService.baseUrl}$url'),
+      Uri.parse('${ApiService.baseUrl}$finalUrl'),
       headers: defaultHeaders,
       body: jsonEncode(body),
     );

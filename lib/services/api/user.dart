@@ -104,10 +104,9 @@ mixin ApiUser {
     return ApiService.post(
       '/register',
       body: {
-        //'name': name,
+        if (name.isNotEmpty) 'name': name,
         'identifier': email,
-        // 'password': password,
-        // 'password_confirmation': password,
+        if (password.isNotEmpty) 'password': password,
       },
     ).then((response) async {
       info(response.statusCode);

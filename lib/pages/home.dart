@@ -2,15 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/home_tab_user.dart';
-import 'package:gerkaraoke/helpers/audio.dart';
-import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/components/queue_bar.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/pages/contact.dart';
-import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/user/queue.dart';
 import 'package:gerkaraoke/views/home/home.dart';
 import 'package:gerkaraoke/views/home/saved.dart';
 import 'package:gerkaraoke/views/home/singers.dart';
@@ -149,56 +146,16 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
   _Model _v(BuildContext context) => context.read<_Model>();
 
-  Widget? _renderFloatingActionButton(BuildContext context) {
-    return FloatingActionButton(
-      onPressed: () => push(context, const QueuePage()),
-      child: const Icon(Icons.music_note),
-    );
-
-    final currentSongId = context.select((AppModel v) => v.currentSongId);
-    if (currentSongId > 0) {
-      return FloatingActionButton(
-        onPressed: () => push(context, KaraokePage(currentSongId)),
-        child: const Icon(Icons.music_note),
-      );
-    }
-
-    final isEmpty = context.select((AppModel v) => v.songs.isEmpty);
-    if (isEmpty) return null;
-
-    return FloatingActionButton(
-      onPressed: () {
-        //push(context, const QueuePage())
-
-        final model = context.read<AppModel>();
-        if (model.songs.isEmpty) return;
-
-        final handler = service<AudioPlayerHandler>();
-        if (!handler.player().playing) {
-          push(context, const QueuePage());
-          return;
-        }
-
-        if (handler.currentSongId <= 0) {
-          push(context, const QueuePage());
-          return;
-        }
-
-        push(context, KaraokePage(handler.currentSongId));
-      },
-      child: const Icon(Icons.music_note),
-    );
-  }
+  // QueueBar (lib/components/queue_bar.dart) renders at the bottom of every
+  // primary screen, so a separate FAB for the queue is redundant.
+  Widget? _renderFloatingActionButton(BuildContext context) => null;
 
   Widget _renderScaffold(BuildContext context) {
-    final currentSongId = context.select((AppModel v) => v.currentSongId);
     final showNav = context.select((AppModel v) => v.tabIdx != AppModel.tabHome);
-    final currentTab = context.select((AppModel v) => v.tabIdx);
     final actions = <Widget>[];
 
-    if (currentTab == AppModel.tabSongs) {
-      actions.add(renderPlaylistAction(context, onTap: () => push(context, const QueuePage())));
-    }
+    // Queue is now reachable from the persistent QueueBar above the bottom
+    // nav — no need for a per-tab playlist action in the app bar.
 
     return WillPopScope(
       onWillPop: () => _onWillPop(context),
@@ -260,7 +217,13 @@ class _HomePageState extends State<HomePage> with RouteAware {
         //   ],
         // ),
         body: BackgroundImage(child: _renderBody(context)),
-        bottomNavigationBar: _renderBottomBar(context),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const QueueBar(),
+            _renderBottomBar(context),
+          ],
+        ),
         //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
       ),
     );

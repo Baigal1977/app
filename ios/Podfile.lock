@@ -74,20 +74,20 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/wakelock/ios"
 
 SPEC CHECKSUMS:
-  audio_service: f509d65da41b9521a61f1c404dd58651f265a567
-  audio_session: 4f3e461722055d21515cf3261b64c973c062f345
-  custom_floating_action_button: d1676bb7a5380db43a9510dfa05c559d265e6c96
+  audio_service: 2023a4a1bdb2fd1443e7b00bdbdb1baa321525db
+  audio_session: 9bdd3bf46960d4322cb8c3cb6138295dcfe84eee
+  custom_floating_action_button: 4ddde5f4ae6dbe52724ac793b5b2ddd8644162d7
   Flutter: f04841e97a9d0b0a8025694d0796dd46242b2854
-  flutter_native_splash: 52501b97d1c0a5f898d687f1646226c1f93c56ef
+  flutter_native_splash: 9e672d3818957718ee006a491730c09deeecace9
   FMDB: 2ce00b547f966261cd18927a3ddb07cb6f3db82a
-  just_audio: baa7252489dbcf47a4c7cc9ca663e9661c99aafa
-  package_info_plus: 6c92f08e1f853dc01228d6f553146438dafcd14e
-  path_provider_foundation: eaf5b3e458fc0e5fbb9940fb09980e853fe058b8
-  shared_preferences_foundation: e2dae3258e06f44cc55f49d42024fd8dd03c590c
-  sqflite: 31f7eba61e3074736dff8807a9b41581e4f7f15a
-  url_launcher_ios: 08a3dfac5fb39e8759aeb0abbd5d9480f30fc8b4
-  wakelock: d0fc7c864128eac40eba1617cb5264d9c940b46f
+  just_audio: 6c031bb61297cf218b4462be616638e81c058e97
+  package_info_plus: ae4a63389b62b5be8544b36bfc5b069617938813
+  path_provider_foundation: 0f28622a447f952060798e710afcae6800d1dfa0
+  shared_preferences_foundation: 84ce365ee5ce19a94de8ece53db7142d35141a5b
+  sqflite: 5b24d06a453c198c13b305ceea4b4286cc07cfe4
+  url_launcher_ios: b7f13d9491e07f5230bf3e056ab68678f896980a
+  wakelock: cc82bb76a8260a57c002d11c0a508b434618379f
 
 PODFILE CHECKSUM: b675739a68f11e32d0fb035bf056bfdba2067eb2
 
-COCOAPODS: 1.12.1
+COCOAPODS: 1.16.2

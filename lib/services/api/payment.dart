@@ -30,10 +30,16 @@ mixin ApiPayment {
     return ApiService.token.then((token) {
       return ApiService.post('/orders', body: {'plan_id': planId}, token: token)
           .then((response) {
+        info(response.statusCode);
         info(response.body);
-        return jsonDecode(response.body) as Map<String, dynamic>;
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          return null;
+        }
+        final decoded = jsonDecode(response.body);
+        return decoded is Map<String, dynamic> ? decoded : null;
       }).catchError((err) {
         trackError(err);
+        return null;
       });
     });
   }
@@ -41,10 +47,16 @@ mixin ApiPayment {
   Future<Map<String, dynamic>?> checkOrder(int id) {
     return ApiService.token.then((token) {
       return ApiService.get('/orders/$id', token: token).then((response) {
+        info(response.statusCode);
         info(response.body);
-        return jsonDecode(response.body) as Map<String, dynamic>;
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          return null;
+        }
+        final decoded = jsonDecode(response.body);
+        return decoded is Map<String, dynamic> ? decoded : null;
       }).catchError((err) {
         trackError(err);
+        return null;
       });
     });
   }

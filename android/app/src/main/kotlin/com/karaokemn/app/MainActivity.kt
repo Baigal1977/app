@@ -1,4 +1,4 @@
-package com.dralien.gerkaraoke
+package com.karaokemn.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,9 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-  package="com.dralien.gerkaraoke">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <!-- Android 14 (API 34) requires a typed FGS permission. audio_service runs
+       playback as a mediaPlayback foreground service. Without this the OS
+       throws SecurityException the moment playback starts. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <!-- Android 13 (API 33) requires runtime opt-in to show notifications,
+       including the persistent media notification audio_service posts. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
   <application
     android:label="HappyKara"
@@ -27,9 +33,13 @@
       </intent-filter>
     </activity>
 
+    <!-- foregroundServiceType is mandatory on API 34+ — without it the system
+         throws SecurityException the moment audio_service starts the FGS,
+         and the app crashes on the first tap of Play. -->
     <service
       android:name="com.ryanheise.audioservice.AudioService"
       android:exported="true"
+      android:foregroundServiceType="mediaPlayback"
     >
       <intent-filter>
         <action android:name="android.media.browse.MediaBrowserService"/>

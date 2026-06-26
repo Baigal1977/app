@@ -1,13 +1,14 @@
 buildscript {
-    ext.kotlin_version = '1.6.10'
+    ext.kotlin_version = '1.9.10'
     repositories {
         google()
         mavenCentral()
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:7.1.2'
+        classpath 'com.android.tools.build:gradle:8.1.4'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath 'com.google.gms:google-services:4.4.0'
     }
 }
 
@@ -22,6 +23,71 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+subprojects {
+    beforeEvaluate { project ->
+        def manifest = project.file("src/main/AndroidManifest.xml")
+        if (manifest.exists()) {
+            def parsed = new XmlSlurper().parse(manifest)
+            def pkg = parsed.@package.text()
+            if (pkg) {
+                project.ext.set("ANDROID_NAMESPACE_FROM_MANIFEST", pkg)
+            }
+        }
+    }
+
+    plugins.withId("com.android.library") {
+        android {
+            if (namespace == null && project.hasProperty("ANDROID_NAMESPACE_FROM_MANIFEST")) {
+                namespace = project.ext.get("ANDROID_NAMESPACE_FROM_MANIFEST")
+            }
+        }
+    }
+    plugins.withId("com.android.application") {
+        android {
+            if (namespace == null && project.hasProperty("ANDROID_NAMESPACE_FROM_MANIFEST")) {
+                namespace = project.ext.get("ANDROID_NAMESPACE_FROM_MANIFEST")
+            }
+        }
+    }
+
+    afterEvaluate { project ->
+        if (project.hasProperty('android')) {
+            project.android {
+                // Force every transitive Flutter plugin to compileSdk 34.
+                // Several plugins (audio_session, just_audio, etc.) still ship
+                // with compileSdk 31, whose core-for-system-modules.jar fails
+                // `jlink` under JDK 21+ ("Could not resolve all files for
+                // configuration androidJdkImage").
+                compileSdkVersion 34
+
+                compileOptions {
+                    // Java 17 across the board: AGP 8.x JDK emits "source
+                    // value 8 is obsolete" warnings on the older targets,
+                    // which combined with -Werror fails the release build.
+                    sourceCompatibility JavaVersion.VERSION_17
+                    targetCompatibility JavaVersion.VERSION_17
+                }
+            }
+        }
+        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+            kotlinOptions {
+                jvmTarget = "17"
+            }
+        }
+        // Plugin gradle files (audio_session, just_audio, etc.) opt into
+        // `-Werror` AND have un-patched deprecation warnings against newer
+        // Android APIs (setSpeakerphoneOn, startBluetoothSco, …). We don't
+        // own those plugins, so silence the noise: strip -Werror entirely
+        // and suppress the lint categories that recur.
+        project.tasks.withType(JavaCompile).configureEach {
+            options.compilerArgs.removeAll { it == "-Werror" }
+            options.compilerArgs.add("-Xlint:-options")
+            options.compilerArgs.add("-Xlint:-deprecation")
+            options.compilerArgs.add("-nowarn")
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(':app')
 }

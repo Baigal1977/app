@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/auth/login.dart';
+import 'package:gerkaraoke/pages/user/plan.dart';
+import 'package:provider/provider.dart';
+
+/// True when the current user has an unexpired subscription window. Used at
+/// the 30-second preview boundary inside the karaoke player to decide whether
+/// to keep playing or pause + redirect to the plan page.
+bool canPlay(BuildContext context) {
+  final user = context.read<AppModel>().me;
+  if (user == null) return false;
+
+  final validUntil = user['valid_until'];
+  if (validUntil == null) return false;
+
+  final dt = DateTime.tryParse(validUntil.toString());
+  if (dt == null) return false;
+
+  return dt.isAfter(DateTime.now());
+}
+
+/// Entry-time gate: any logged-in user can start a song and listen for ~30
+/// seconds (handled mid-playback in karaoke.dart). Logged-out users get
+/// redirected to login so we have a `me` to read `valid_until` from later.
+void ensureCanPlay(BuildContext context, VoidCallback action) {
+  final user = context.read<AppModel>().me;
+  if (user != null) {
+    action();
+    return;
+  }
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text(
+        'Тоглуулахын тулд эхлээд нэвтэрнэ үү.',
+        style: TextStyle(fontFamily: 'Mulish'),
+      ),
+      duration: Duration(seconds: 2),
+    ),
+  );
+  push(context, const LoginPage());
+}

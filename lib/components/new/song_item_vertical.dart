@@ -34,10 +34,16 @@ class NewSongItemVertical extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(58),
-                  child: Image.network(
-                    data.singers.first.smallImageUrl,
-                    fit: BoxFit.cover,
-                  ),
+                  child: data.singers.isEmpty
+                      ? const Icon(Icons.person, color: Color(0x66ffffff))
+                      : Image.network(
+                          data.singers.first.smallImageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.person,
+                            color: Color(0x66ffffff),
+                          ),
+                        ),
                 ),
               ),
               h20(),
@@ -61,7 +67,9 @@ class NewSongItemVertical extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     MongolText(
-                      data.singers.map((singer) => singer.nameScript).join(", "),
+                      data.singers.isEmpty
+                          ? '—'
+                          : data.singers.map((singer) => singer.nameScript).join(", "),
                       style: const TextStyle(
                         color: Color(0xccf2f4f7),
                         fontFamily: 'ClassicalMongolianDashitseden',

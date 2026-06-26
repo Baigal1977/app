@@ -36,10 +36,16 @@ class NewSongItem extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(30),
-                child: CachedNetworkImage(
-                  imageUrl: item.singers.first.smallImageUrl,
-                  fit: BoxFit.cover,
-                ),
+                child: item.singers.isEmpty
+                    ? const Icon(Icons.person, color: Color(0x66ffffff))
+                    : CachedNetworkImage(
+                        imageUrl: item.singers.first.smallImageUrl,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) => const Icon(
+                          Icons.person,
+                          color: Color(0x66ffffff),
+                        ),
+                      ),
               ),
             ),
             w12(),
@@ -49,7 +55,9 @@ class NewSongItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.singers.map((e) => e.name).join(", "),
+                    item.singers.isEmpty
+                        ? '—'
+                        : item.singers.map((e) => e.name).join(", "),
                     style: GoogleFonts.mulish(
                       color: const Color(0xfff2f4f7),
                       fontWeight: FontWeight.w800,

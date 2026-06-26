@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/log.dart';
+import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/pages/payment_qr.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:heroicons/heroicons.dart';
@@ -18,6 +20,10 @@ class _Model extends ChangeNotifier {
   bool loading = false;
   int index = 0;
 
+  int? selectedPlanId;
+  bool creatingOrder = false;
+  Map<String, dynamic>? order;
+
   setIndex(int e) {
     index = e;
     notifyListeners();
@@ -26,6 +32,28 @@ class _Model extends ChangeNotifier {
   setPromo(String e) {
     promo = e;
     notifyListeners();
+  }
+
+  void setSelectedPlanId(int e) {
+    selectedPlanId = e;
+    notifyListeners();
+  }
+
+  Future<Map<String, dynamic>?> createOrder() {
+    final planId = selectedPlanId;
+    if (planId == null || creatingOrder) return Future.value(null);
+
+    creatingOrder = true;
+    notifyListeners();
+
+    final api = service<ApiService>();
+    return api.createOrder(planId).whenComplete(() {
+      creatingOrder = false;
+      notifyListeners();
+    }).then((value) {
+      order = value;
+      return value;
+    });
   }
 
   Future<Response> send() {
@@ -85,6 +113,7 @@ class PlanPage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
+    final idx = context.select((_Model v) => v.index);
     return Container(
       padding: pagePadding(context),
       child: Column(
@@ -93,6 +122,18 @@ class PlanPage extends StatelessWidget {
         children: [
           SizedBox(
             height: MediaQuery.of(context).padding.top + 24,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16, left: 4),
+            child: Text(
+              idx == 0 ? 'Төрөл сонгох' : 'Түүх',
+              style: const TextStyle(
+                fontFamily: 'Mulish',
+                color: Color(0xfff2f2f2),
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
           _renderTab(context),
           Expanded(child: _renderTabBody(context)),
@@ -286,8 +327,49 @@ class PlanPage extends StatelessWidget {
     final idx = context.select((_Model v) => v.index);
     return AnimatedSwitcher(
       duration: 300.milliseconds,
+      layoutBuilder: (currentChild, previousChildren) {
+        return Stack(
+          alignment: Alignment.topLeft,
+          children: <Widget>[
+            ...previousChildren,
+            if (currentChild != null) currentChild,
+          ],
+        );
+      },
       child: idx == 0 ? _renderTabOne(context) : _renderTabTwo(context),
     );
+  }
+
+  String _planName(Map plan) {
+    String? pick(dynamic v) {
+      if (v == null) return null;
+      final s = v.toString().trim();
+      if (s.isEmpty || s == '-') return null;
+      return s;
+    }
+
+    return pick(plan['name_new']) ??
+        pick(plan['name']) ??
+        pick(plan['title']) ??
+        pick(plan['description']) ??
+        '-';
+  }
+
+  /// Mockup-shape subtitle: "1 сарын хязгааргүй эрх". Derived from the
+  /// `duration` field exposed by `/plans` (`Plan.durationMonths` on the API
+  /// side) so it stays correct when an admin renames a plan. Falls back to the
+  /// raw name if duration is missing or zero.
+  String _planSubtitle(Map plan) {
+    final duration = plan['duration'];
+    int? months;
+    if (duration is int) months = duration;
+    if (duration is num) months = duration.toInt();
+    if (duration is String) months = int.tryParse(duration);
+
+    if (months != null && months > 0) {
+      return '$months сарын хязгааргүй эрх';
+    }
+    return _planName(plan);
   }
 
   Widget _renderTabOne(BuildContext context) {
@@ -309,96 +391,194 @@ class PlanPage extends StatelessWidget {
 
           final children = <Widget>[];
           final items = (data.data as List<Map<String, dynamic>>);
+          final selectedPlanId = context.select((_Model v) => v.selectedPlanId);
           for (var value in items) {
+            final planId = value['id'] as int?;
+            final isSelected =
+                planId != null && planId == selectedPlanId;
             children.addAll([
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                  horizontal: 28,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: const Color(0xff9543f6),
-                    width: 1,
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: planId == null
+                    ? null
+                    : () => context.read<_Model>().setSelectedPlanId(planId),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 28,
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if ((promoDiscount ?? 0) > 0)
-                            Row(
-                              children: [
-                                Text(
-                                  '${value['amount'] * 40 / 100}₮',
-                                  style: const TextStyle(
-                                    fontFamily: 'Mulish',
-                                    color: Color(0x8ef2f2f2),
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    fontStyle: FontStyle.normal,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? const Color(0xff9543f6).withOpacity(0.18)
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: const Color(0xff9543f6),
+                      width: isSelected ? 2 : 1,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if ((promoDiscount ?? 0) > 0)
+                              Row(
+                                children: [
+                                  Text(
+                                    '${value['amount'] * 40 / 100}₮',
+                                    style: const TextStyle(
+                                      fontFamily: 'Mulish',
+                                      color: Color(0x8ef2f2f2),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      fontStyle: FontStyle.normal,
+                                    ),
                                   ),
-                                ),
-                                w12(),
-                                Text(
-                                  '${value['amount'] ?? 0}₮',
-                                  style: const TextStyle(
-                                    fontFamily: 'Mulish',
-                                    color: Color(0xfff2f2f2),
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w900,
-                                    fontStyle: FontStyle.normal,
+                                  w12(),
+                                  Text(
+                                    '${value['amount'] ?? 0}₮',
+                                    style: const TextStyle(
+                                      fontFamily: 'Mulish',
+                                      color: Color(0xfff2f2f2),
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w900,
+                                      fontStyle: FontStyle.normal,
+                                    ),
                                   ),
+                                ],
+                              ),
+                            if ((promoDiscount ?? 0) == 0)
+                              Text(
+                                '${value['amount'] ?? 0}₮',
+                                style: const TextStyle(
+                                  fontFamily: 'Mulish',
+                                  color: Color(0xfff2f2f2),
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                  fontStyle: FontStyle.normal,
                                 ),
-                              ],
-                            ),
-                          if ((promoDiscount ?? 0) == 0)
+                              ),
                             Text(
-                              '${value['amount'] ?? 0}₮',
+                              _planSubtitle(value),
                               style: const TextStyle(
                                 fontFamily: 'Mulish',
                                 color: Color(0xfff2f2f2),
-                                fontSize: 24,
-                                fontWeight: FontWeight.w900,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
                                 fontStyle: FontStyle.normal,
                               ),
                             ),
-                          Text(
-                            '${value['name_new'] ?? '-'}',
-                            style: const TextStyle(
-                              fontFamily: 'Mulish',
-                              color: Color(0xfff2f2f2),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              fontStyle: FontStyle.normal,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    SvgPicture.asset('assets/icons/Group 48095927.svg'),
-                  ],
+                      isSelected
+                          ? const HeroIcon(
+                              HeroIcons.checkCircle,
+                              solid: true,
+                              color: Color(0xff9543f6),
+                              size: 28,
+                            )
+                          : SvgPicture.asset('assets/icons/Group 48095927.svg'),
+                    ],
+                  ),
                 ),
               ),
               h24(),
             ]);
           }
 
-          return Column(
-            children: [
-              h24(),
-              ...children,
-            ],
+          return SingleChildScrollView(
+            padding: EdgeInsets.only(
+              bottom: 24 + MediaQuery.of(context).padding.bottom,
+            ),
+            child: Column(
+              children: [
+                h24(),
+                ...children,
+                _renderPayButton(context),
+              ],
+            ),
           );
         },
       ),
     );
+  }
+
+  Widget _renderPayButton(BuildContext context) {
+    final selectedPlanId = context.select((_Model v) => v.selectedPlanId);
+    final creating = context.select((_Model v) => v.creatingOrder);
+    final disabled = selectedPlanId == null || creating;
+
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: disabled ? null : () => _onPay(context),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xff9543f6),
+          disabledBackgroundColor: const Color(0xff9543f6).withOpacity(0.3),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+        ),
+        child: creating
+            ? const SizedBox(
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : const Text(
+                'QPay-аар төлөх',
+                style: TextStyle(
+                  fontFamily: 'Mulish',
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+      ),
+    );
+  }
+
+  void _onPay(BuildContext context) {
+    final model = context.read<_Model>();
+    model.createOrder().then((order) {
+      if (!context.mounted) return;
+      if (order == null || order['data'] == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Төлбөр үүсгэхэд алдаа гарлаа. Дахин оролдоно уу.',
+              style: TextStyle(fontFamily: 'Mulish'),
+            ),
+            backgroundColor: Color(0xffb91c1c),
+          ),
+        );
+        return;
+      }
+      push(context, PaymentQrPage(order: order));
+    });
+  }
+
+  String _formatRange(String? start, String? end) {
+    String fmt(String iso) {
+      final dt = DateTime.tryParse(iso);
+      if (dt == null) return iso.substring(0, 10);
+      String pad(int n) => n.toString().padLeft(2, '0');
+      return '${dt.year}/${pad(dt.month)}/${pad(dt.day)}';
+    }
+
+    if (start == null) return '';
+    if (end == null) return fmt(start);
+    return '${fmt(start)} - ${fmt(end)}';
   }
 
   Widget _renderTabTwo(BuildContext context) {
@@ -442,7 +622,9 @@ class PlanPage extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${value['plan']['name_new'] ?? '-'}',
+                          value['plan'] is Map
+                              ? _planSubtitle(value['plan'] as Map)
+                              : '-',
                           style: const TextStyle(
                             fontFamily: 'Mulish',
                             color: Color(0xfff2f2f2),
@@ -456,13 +638,13 @@ class PlanPage extends StatelessWidget {
                   ),
                   if (value['created_at'] != null)
                     Text(
-                      (value['created_at'])
-                          .substring(0, 19)
-                          .toString()
-                          .replaceAll('T', ' '),
+                      _formatRange(
+                        value['created_at'] as String?,
+                        value['valid_until'] as String?,
+                      ),
                       style: const TextStyle(
                         fontFamily: 'Mulish',
-                        color: Color(0xfff2f2f2),
+                        color: Color(0xccf2f2f2),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         fontStyle: FontStyle.normal,

@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/lyrics.dart';
@@ -12,8 +11,8 @@ import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/payment.dart';
 import 'package:gerkaraoke/pages/user.dart';
+import 'package:gerkaraoke/pages/user/plan.dart';
 import 'package:gerkaraoke/pages/user/queue.dart';
 import 'package:get_it/get_it.dart';
 import 'package:heroicons/heroicons.dart';
@@ -124,7 +123,16 @@ class _Model extends ChangeNotifier {
     return await http.get(Uri.parse(xml)).then((value) {
       try {
         final transformer = Xml2Json();
-        transformer.parse(utf8.decode(value.bodyBytes));
+        // Strip UTF-8 BOM (﻿) and U+180E MONGOLIAN VOWEL SEPARATOR before
+        // parsing. Xml2Json's underlying parser rejects both:
+        //   - BOM at start → "parse error - invalid XML"
+        //   - U+180E mid-text → same error (deprecated Unicode char that some
+        //     XML parsers refuse). Laravel-served Traditional Mongol XMLs use
+        //     it heavily.
+        var raw = utf8.decode(value.bodyBytes);
+        if (raw.startsWith('﻿')) raw = raw.substring(1);
+        raw = raw.replaceAll('᠎', '');
+        transformer.parse(raw);
 
         final jsonString = transformer.toBadgerfish();
         final xmlData = jsonDecode(jsonString) as Map;
@@ -278,19 +286,17 @@ class _Model extends ChangeNotifier {
 
       updateCountdown();
 
-      final isPaymentEnabled = MyApp.homeResponse?.payment.enabled ?? false;
-      final isLoginEnabled = MyApp.homeResponse?.login.enabled ?? false;
-      if (isPaymentEnabled && isLoginEnabled && event > 30.seconds && !checkingPayment) {
-        //checkPayment();
+      // 30-second free preview. After the cutoff, unpaid users get paused
+      // and routed to the plan page so they can subscribe. Paid users
+      // (valid_until in the future) continue uninterrupted.
+      if (event > 30.seconds && !checkingPayment) {
+        checkPayment();
       }
 
-      // if (!isPlayPosted && event > const Duration(minutes: 1, seconds: 30)) {
-      //   isPlayPosted = true;
-      //   final api = service<ApiService>();
-      //   api.playSong(id);
-      // }
-
-      if (!isPlayPosted && event > 40.seconds) {
+      // Fire /play once we've crossed 30s of contiguous playback. Backend
+      // dedupes per (songId, identity) within a 5-minute window so retries
+      // and re-mounts after a quick skip are safe.
+      if (!isPlayPosted && event > 30.seconds) {
         isPlayPosted = true;
         final api = service<ApiService>();
         api.playSong(id);
@@ -394,24 +400,14 @@ class _Model extends ChangeNotifier {
   Future<void> gotoPayment() {
     return pause().whenComplete(() {
       checkingPayment = false;
-      push(context, const PaymentPage());
+      push(context, const PlanPage());
     });
   }
 
   Future<void> checkPayment() {
     checkingPayment = true;
 
-    final voidFuture = Future.value();
-    final isPaymentEnabled = MyApp.homeResponse?.payment.enabled ?? false;
-    final isLoginEnabled = MyApp.homeResponse?.login.enabled ?? false;
-    if (!isPaymentEnabled) return voidFuture;
-    if (!isLoginEnabled) return voidFuture;
-
     final user = context.read<AppModel>().me;
-
-    info('user');
-    info(user);
-
     if (user == null) {
       return pause().whenComplete(() {
         checkingPayment = false;
@@ -419,12 +415,15 @@ class _Model extends ChangeNotifier {
       });
     }
 
-    if (user['valid_until'] == null) {
-      return gotoPayment();
+    final validUntilRaw = user['valid_until'];
+    if (validUntilRaw != null) {
+      final validUntil = DateTime.tryParse(validUntilRaw.toString());
+      if (validUntil != null && validUntil.isAfter(DateTime.now())) {
+        // Paid → release the gate and stay playing.
+        checkingPayment = false;
+        return Future.value();
+      }
     }
-
-    final validUntil = DateTime.parse(user['valid_until']);
-    if (validUntil.isAfter(DateTime.now())) return voidFuture;
 
     return gotoPayment();
   }
@@ -553,8 +552,11 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
       top: MediaQuery.of(context).padding.top + 12,
       left: 12,
       right: 12,
+      // Queue control moved to the bottom player controls row
+      // (_renderQueueButton) so the top corner near the notch is reserved
+      // for the Home navigation only — easier to reach one-handed.
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           FloatingActionButton.small(
@@ -566,13 +568,6 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
             child: const HeroIcon(
               HeroIcons.home,
               solid: true,
-              color: Color(0xff5664e2),
-            ),
-          ),
-          FloatingActionButton.small(
-            onPressed: () => push(context, const QueuePage()),
-            child: const Icon(
-              Icons.queue_music,
               color: Color(0xff5664e2),
             ),
           ),
@@ -922,22 +917,25 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
     final total = context.select((_Model v) => v.totalDuration);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 44),
+      padding: const EdgeInsets.symmetric(horizontal: 36),
       child: Column(
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
+              final ratio = (total == null || total.inSeconds == 0)
+                  ? 0.0
+                  : (position.inSeconds / total.inSeconds).clamp(0.0, 1.0);
               return SizedBox(
                 width: constraints.maxWidth,
-                height: 2,
+                height: 4,
                 child: Stack(
                   children: [
                     Positioned.fill(
                       child: Container(
-                        height: 2,
+                        height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xffd9d9d9),
-                          borderRadius: BorderRadius.circular(26),
+                          color: Colors.white.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                     ),
@@ -946,11 +944,19 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
                       top: 0,
                       bottom: 0,
                       child: Container(
-                        width: total == null ? 0 : constraints.maxWidth * position.inSeconds / total.inSeconds,
-                        height: 2,
+                        width: constraints.maxWidth * ratio,
+                        height: 4,
                         decoration: BoxDecoration(
                           color: const Color(0xffa63de5),
-                          borderRadius: BorderRadius.circular(26),
+                          borderRadius: BorderRadius.circular(4),
+                          boxShadow: [
+                            BoxShadow(
+                              color:
+                                  const Color(0xffa63de5).withOpacity(0.35),
+                              blurRadius: 6,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -970,8 +976,11 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
                   position.inSeconds.remainder(60),
                 ]),
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Color(0xccffffff),
                   fontFamily: 'Mulish',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
                 ),
               ),
               Text(
@@ -980,8 +989,11 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
                   total?.inSeconds.remainder(60) ?? 0,
                 ]),
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Color(0xccffffff),
                   fontFamily: 'Mulish',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
                 ),
               ),
             ],
@@ -991,12 +1003,60 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              _renderQueueButton(context),
               _renderPrevButton(context),
               _renderPlayButton(context),
               _renderNextButton(context),
+              const SizedBox(width: 44),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _renderQueueButton(BuildContext context) {
+    final count = context.select((AppModel v) => v.songs.length);
+    return GestureDetector(
+      onTap: () => push(context, const QueuePage()),
+      behavior: HitTestBehavior.translucent,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            const Icon(
+              Icons.queue_music,
+              color: Colors.white,
+              size: 26,
+            ),
+            if (count > 0)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: const Color(0xff9543f6),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    count > 99 ? '99+' : '$count',
+                    style: const TextStyle(
+                      fontFamily: 'Mulish',
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      height: 1.0,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1028,25 +1088,30 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
         opacity: isPlayLoading ? 0.5 : 1.0,
         duration: 300.milliseconds,
         child: Container(
-          width: 58,
-          height: 58,
+          width: 66,
+          height: 66,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(58),
+            borderRadius: BorderRadius.circular(66),
             gradient: const LinearGradient(
               colors: [Color(0xff9643f6), Color(0xff850b87)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(
-                playing ? Icons.pause : Icons.play_arrow,
-                size: 32,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xff9643f6).withOpacity(0.4),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
               ),
             ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(left: playing ? 0 : 4),
+            child: Icon(
+              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              size: 36,
+              color: Colors.white,
+            ),
           ),
         ),
       ),
@@ -1059,14 +1124,17 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
     return GestureDetector(
       onTap: () {
         if (!playing) return;
-
         _v(context).replay();
       },
       behavior: HitTestBehavior.translucent,
-      child: SizedBox(
-        width: 16,
-        height: 16,
-        child: SvgPicture.asset('assets/icons/previous.svg'),
+      child: const SizedBox(
+        width: 44,
+        height: 44,
+        child: Icon(
+          Icons.skip_previous_rounded,
+          color: Colors.white,
+          size: 36,
+        ),
       ),
     );
   }
@@ -1103,10 +1171,14 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
         replace(context, KaraokePage(nextSong.id, autoPlay: true));
       },
       behavior: HitTestBehavior.translucent,
-      child: SizedBox(
-        width: 16,
-        height: 16,
-        child: SvgPicture.asset('assets/icons/next.svg'),
+      child: const SizedBox(
+        width: 44,
+        height: 44,
+        child: Icon(
+          Icons.skip_next_rounded,
+          color: Colors.white,
+          size: 36,
+        ),
       ),
     );
   }

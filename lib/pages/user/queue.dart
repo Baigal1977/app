@@ -1,16 +1,16 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/background.dart';
-import 'package:gerkaraoke/components/cards/song.dart';
-import 'package:gerkaraoke/components/new/song_item.dart';
 import 'package:gerkaraoke/components/new/song_item_vertical.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
-import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
-import 'package:gerkaraoke/views/empty/empty_state.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:provider/provider.dart';
 
 class QueuePage extends StatelessWidget {
@@ -50,23 +50,28 @@ class QueuePage extends StatelessWidget {
     final data = context.select((AppModel v) => v.songs);
 
     if (horizontal) {
-      return SingleChildScrollView(
-        padding: EdgeInsets.only(
-          top: MediaQuery.of(context).padding.top + 100,
-          bottom: MediaQuery.of(context).padding.bottom,
-          left: 26,
-          right: 26,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            renderSlogan(),
-            renderTitle('Сонгосон'),
-            h26(),
-            ...data.map((e) => NewSongItem(toParam(e))).toList()
-          ],
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(
+              top: MediaQuery.of(context).padding.top + 100,
+              left: 26,
+              right: 26,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                renderSlogan(),
+                renderTitle('Сонгосон'),
+              ],
+            ),
+          ),
+          h26(),
+          Expanded(
+            child: _renderReorderable(context, data),
+          ),
+        ],
       );
     }
 
@@ -81,7 +86,9 @@ class QueuePage extends StatelessWidget {
               ),
               child: Wrap(
                 runSpacing: 20,
-                children: data.map((e) => NewSongItemVertical(toParam(e))).toList(),
+                children: data
+                    .map((e) => NewSongItemVertical(_toListShape(e)))
+                    .toList(),
               ),
             ),
           ),
@@ -90,49 +97,210 @@ class QueuePage extends StatelessWidget {
     );
   }
 
-  SongListResponseData toParam(SongDetailResponseData e) {
+  Widget _renderReorderable(
+    BuildContext context,
+    List<SongDetailResponseData> data,
+  ) {
+    if (data.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 26),
+        child: Text(
+          'Жагсаалт хоосон байна.',
+          style: TextStyle(
+            color: Color(0xaaffffff),
+            fontFamily: 'Mulish',
+            fontSize: 14,
+          ),
+        ),
+      );
+    }
+
+    return ReorderableListView.builder(
+      padding: EdgeInsets.only(
+        left: 12,
+        right: 12,
+        bottom: MediaQuery.of(context).padding.bottom + 24,
+      ),
+      buildDefaultDragHandles: false,
+      itemCount: data.length,
+      onReorder: (oldIndex, newIndex) =>
+          context.read<AppModel>().reorder(oldIndex, newIndex),
+      proxyDecorator: (child, _, animation) {
+        return Material(
+          color: Colors.transparent,
+          elevation: 8,
+          shadowColor: Colors.black54,
+          borderRadius: BorderRadius.circular(20),
+          child: child,
+        );
+      },
+      itemBuilder: (context, index) {
+        final song = data[index];
+        return _QueueItem(
+          key: ValueKey(song.id),
+          song: song,
+          index: index,
+        );
+      },
+    );
+  }
+
+  SongListResponseData _toListShape(SongDetailResponseData e) {
     return SongListResponseData(
       id: e.id,
       name: e.nameNew,
       nameScript: e.name,
       singers: e.singers
-          .map((singerParam) => SongListSingerResponseData(
-                id: singerParam.id,
-                name: singerParam.name,
-                nameScript: singerParam.nameScript,
-                smallImageUrl: singerParam.smallImgUrl,
-                songsCount: singerParam.songsCount,
+          .map((s) => SongListSingerResponseData(
+                id: s.id,
+                name: s.name,
+                nameScript: s.nameScript,
+                smallImageUrl: s.smallImgUrl,
+                songsCount: s.songsCount,
               ))
           .toList(),
       viewCount: e.viewCount,
     );
   }
+}
 
-  AppModel _v(BuildContext context) => context.read<AppModel>();
+class _QueueItem extends StatelessWidget {
+  const _QueueItem({
+    required Key key,
+    required this.song,
+    required this.index,
+  }) : super(key: key);
 
-  Widget _renderGrid(BuildContext context, List<SongDetailResponseData> data) {
-    return Scrollbar(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return GridView.builder(
-            padding: EdgeInsets.only(
-              top: MediaQuery.of(context).padding.top + 26,
+  final SongDetailResponseData song;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final singerName = song.singers.isNotEmpty
+        ? song.singers.map((e) => e.name).join(', ')
+        : '—';
+    final coverUrl = song.singers.isNotEmpty
+        ? song.singers.first.smallImgUrl
+        : '';
+
+    return Dismissible(
+      key: ValueKey('dismiss-${song.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        alignment: Alignment.centerRight,
+        decoration: BoxDecoration(
+          color: const Color(0xffb91c1c),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.delete_outline_rounded, color: Colors.white),
+            SizedBox(width: 8),
+            Text(
+              'Хасах',
+              style: TextStyle(
+                color: Colors.white,
+                fontFamily: 'Mulish',
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
             ),
-            scrollDirection: Axis.horizontal,
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: constraints.maxHeight / 2,
-              mainAxisExtent: constraints.maxWidth / 5,
-              childAspectRatio: 1,
+          ],
+        ),
+      ),
+      onDismissed: (_) {
+        context.read<AppModel>().removeById(song.id);
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.04),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withOpacity(0.06)),
+        ),
+        child: Row(
+          children: [
+            ReorderableDragStartListener(
+              index: index,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Icon(
+                  Icons.drag_indicator,
+                  color: Color(0x88ffffff),
+                  size: 22,
+                ),
+              ),
             ),
-            itemCount: data.length,
-            itemBuilder: (context, index) => SongListItemView(
-              index: index + 1,
-              id: data[index].id,
-              imageUrl: data[index].singers.first.smallImgUrl,
-              name: data[index].name,
+            const SizedBox(width: 6),
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.15),
+                  width: 1.5,
+                ),
+              ),
+              child: ClipOval(
+                child: coverUrl.isEmpty
+                    ? const Icon(Icons.person, color: Color(0x66ffffff))
+                    : CachedNetworkImage(
+                        imageUrl: coverUrl,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) => const Icon(
+                          Icons.person,
+                          color: Color(0x66ffffff),
+                        ),
+                      ),
+              ),
             ),
-          );
-        },
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    singerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.mulish(
+                      color: const Color(0xfff2f4f7),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  Text(
+                    song.nameNew.isNotEmpty ? song.nameNew : song.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.mulish(
+                      color: const Color(0xccf2f4f7),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: () => ensureCanPlay(
+                context,
+                () => push(context, KaraokePage(song.id)),
+              ),
+              icon: const HeroIcon(
+                HeroIcons.play,
+                color: Colors.white,
+                size: 22,
+              ),
+              tooltip: 'Тоглуулах',
+            ),
+          ],
+        ),
       ),
     );
   }

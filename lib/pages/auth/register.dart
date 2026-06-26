@@ -18,21 +18,72 @@ import 'package:provider/provider.dart';
 import 'package:simple_animations/simple_animations.dart';
 import 'package:supercharged/supercharged.dart';
 
+final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+const int _minNameLength = 2;
+const int _minPasswordLength = 8;
+
 class _Model extends ChangeNotifier {
-  String name = '', email = '', password = '';
+  String name = '', email = '', password = '', passwordConfirm = '';
   bool loading = false;
   bool agreed = false;
+  bool nameTouched = false;
+  bool emailTouched = false;
+  bool passwordTouched = false;
+  bool passwordConfirmTouched = false;
   Map<String, dynamic> errors = {};
 
+  bool get nameValid => name.trim().length >= _minNameLength;
+  bool get emailValid => _emailRegex.hasMatch(email.trim());
+  bool get passwordValid => password.length >= _minPasswordLength;
+  bool get passwordsMatch =>
+      passwordConfirm.isNotEmpty && password == passwordConfirm;
+
+  String? _serverError(String key) {
+    final value = errors[key];
+    if (value is List && value.isNotEmpty) return value.first.toString();
+    if (value is String) return value;
+    return null;
+  }
+
+  String? get nameError {
+    if (!nameTouched) return null;
+    if (name.trim().isEmpty) return 'Нэрээ оруулна уу';
+    if (!nameValid) return 'Нэр хамгийн багадаа $_minNameLength тэмдэгт';
+    return _serverError('name');
+  }
+
+  String? get emailError {
+    if (!emailTouched) return null;
+    if (email.trim().isEmpty) return 'Имэйл хаягаа оруулна уу';
+    if (!emailValid) return 'Имэйл хаяг буруу байна';
+    return _serverError('identifier');
+  }
+
+  String? get passwordError {
+    if (!passwordTouched) return null;
+    if (password.isEmpty) return 'Нууц үгээ оруулна уу';
+    if (!passwordValid) {
+      return 'Нууц үг хамгийн багадаа $_minPasswordLength тэмдэгт';
+    }
+    return _serverError('password');
+  }
+
+  String? get passwordConfirmError {
+    if (!passwordConfirmTouched) return null;
+    if (passwordConfirm.isEmpty) return 'Нууц үгээ давтан оруулна уу';
+    if (!passwordsMatch) return 'Нууц үг таарахгүй байна';
+    return null;
+  }
+
   bool get isReady =>
-      name.isNotEmpty && email.isNotEmpty && password.isNotEmpty;
+      nameValid && emailValid && passwordValid && passwordsMatch && agreed;
 
   Future<Response> register() {
     loading = true;
     notifyListeners();
 
     final api = service<ApiService>();
-    return api.register(name, email, password).then((result) {
+    return api.register(name.trim(), email.trim(), password).then((result) {
       info(result.statusCode);
       info(result.body);
       return result;
@@ -88,18 +139,70 @@ class _Model extends ChangeNotifier {
     });
   }
 
+  void _clearServerError(String key) {
+    if (errors.containsKey(key)) {
+      errors = Map.of(errors)..remove(key);
+    }
+  }
+
   void setName(String e) {
     name = e;
+    _clearServerError('name');
     notifyListeners();
   }
 
   void setEmail(String e) {
     email = e;
+    _clearServerError('identifier');
     notifyListeners();
   }
 
   void setPassword(String e) {
     password = e;
+    _clearServerError('password');
+    notifyListeners();
+  }
+
+  void setPasswordConfirm(String e) {
+    passwordConfirm = e;
+    notifyListeners();
+  }
+
+  void markNameTouched() {
+    if (nameTouched) return;
+    nameTouched = true;
+    notifyListeners();
+  }
+
+  void markEmailTouched() {
+    if (emailTouched) return;
+    emailTouched = true;
+    notifyListeners();
+  }
+
+  void markPasswordTouched() {
+    if (passwordTouched) return;
+    passwordTouched = true;
+    notifyListeners();
+  }
+
+  void markPasswordConfirmTouched() {
+    if (passwordConfirmTouched) return;
+    passwordConfirmTouched = true;
+    notifyListeners();
+  }
+
+  void markAllTouched() {
+    if (nameTouched &&
+        emailTouched &&
+        passwordTouched &&
+        passwordConfirmTouched) {
+      return;
+    }
+    nameTouched = true;
+    emailTouched = true;
+    passwordTouched = true;
+    passwordConfirmTouched = true;
     notifyListeners();
   }
 
@@ -192,31 +295,105 @@ class RegisterPage extends StatelessWidget {
                       ),
                       h36(),
                       TextField(
-                        onChanged: (e) => _v(context).setEmail(e),
+                        onChanged: (e) => _v(context).setName(e),
+                        textInputAction: TextInputAction.next,
+                        onSubmitted: (_) => _v(context).markNameTouched(),
                         decoration: getInputDecoration(
-                          '+86 139 1099 8888, user@mail, ...',
-                          HeroIcons.phone,
+                          'Нэр',
+                          HeroIcons.user,
+                          errorText: context.select((_Model v) => v.nameError),
+                        ),
+                        style: const TextStyle(
+                          fontFamily: 'Mulish',
+                          color: Colors.white,
+                          fontSize: 16,
                         ),
                       ),
                       h12(),
-                      Row(
-                        children: [
-                          const Text(
-                            "Үйлчилгээний нөхцөл",
-                            style: TextStyle(
-                              fontFamily: 'Mulish',
-                              color: Color(0xfff2f4f7),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              fontStyle: FontStyle.normal,
-                            ),
+                      TextField(
+                        onChanged: (e) => _v(context).setEmail(e),
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        textInputAction: TextInputAction.next,
+                        onSubmitted: (_) => _v(context).markEmailTouched(),
+                        decoration: getInputDecoration(
+                          'user@example.com',
+                          HeroIcons.mail,
+                          errorText: context.select((_Model v) => v.emailError),
+                        ),
+                        style: const TextStyle(
+                          fontFamily: 'Mulish',
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
+                      ),
+                      h12(),
+                      TextField(
+                        onChanged: (e) => _v(context).setPassword(e),
+                        obscureText: true,
+                        textInputAction: TextInputAction.next,
+                        onSubmitted: (_) => _v(context).markPasswordTouched(),
+                        decoration: getInputDecoration(
+                          'Нууц үг',
+                          HeroIcons.lockClosed,
+                          errorText:
+                              context.select((_Model v) => v.passwordError),
+                        ),
+                        style: const TextStyle(
+                          fontFamily: 'Mulish',
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
+                      ),
+                      h12(),
+                      TextField(
+                        onChanged: (e) => _v(context).setPasswordConfirm(e),
+                        obscureText: true,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) =>
+                            _v(context).markPasswordConfirmTouched(),
+                        decoration: getInputDecoration(
+                          'Нууц үг давтах',
+                          HeroIcons.lockClosed,
+                          errorText: context
+                              .select((_Model v) => v.passwordConfirmError),
+                        ),
+                        style: const TextStyle(
+                          fontFamily: 'Mulish',
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
+                      ),
+                      h12(),
+                      InkWell(
+                        onTap: () {
+                          final m = _v(context);
+                          m.setAgreed(!m.agreed);
+                        },
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Checkbox(
+                                value: context.select((_Model v) => v.agreed),
+                                onChanged: (e) => _v(context).setAgreed(e ?? false),
+                                activeColor: const Color(0xffa63de5),
+                              ),
+                              const Expanded(
+                                child: Text(
+                                  "Үйлчилгээний нөхцөлийг зөвшөөрч байна",
+                                  style: TextStyle(
+                                    fontFamily: 'Mulish',
+                                    color: Color(0xfff2f4f7),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          Checkbox(
-                            value: context.select((_Model v) => v.agreed),
-                            onChanged: (e) => _v(context).setAgreed(e ?? false),
-                            activeColor: const Color(0xffa63de5),
-                          ),
-                        ],
+                        ),
                       ),
                       const Spacer(),
                       Row(
@@ -267,10 +444,73 @@ class RegisterPage extends StatelessWidget {
                     ),
                     h36(),
                     TextField(
-                      onChanged: (e) => _v(context).setEmail(e),
+                      onChanged: (e) => _v(context).setName(e),
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _v(context).markNameTouched(),
                       decoration: getInputDecoration(
-                        'user@mail',
+                        'Нэр',
+                        HeroIcons.user,
+                        errorText: context.select((_Model v) => v.nameError),
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'Mulish',
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
+                    h12(),
+                    TextField(
+                      onChanged: (e) => _v(context).setEmail(e),
+                      keyboardType: TextInputType.emailAddress,
+                      autocorrect: false,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _v(context).markEmailTouched(),
+                      decoration: getInputDecoration(
+                        'user@example.com',
                         HeroIcons.mail,
+                        errorText: context.select((_Model v) => v.emailError),
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'Mulish',
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
+                    h12(),
+                    TextField(
+                      onChanged: (e) => _v(context).setPassword(e),
+                      obscureText: true,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _v(context).markPasswordTouched(),
+                      decoration: getInputDecoration(
+                        'Нууц үг',
+                        HeroIcons.lockClosed,
+                        errorText:
+                            context.select((_Model v) => v.passwordError),
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'Mulish',
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
+                    h12(),
+                    TextField(
+                      onChanged: (e) => _v(context).setPasswordConfirm(e),
+                      obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) =>
+                          _v(context).markPasswordConfirmTouched(),
+                      decoration: getInputDecoration(
+                        'Нууц үг давтах',
+                        HeroIcons.lockClosed,
+                        errorText:
+                            context.select((_Model v) => v.passwordConfirmError),
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'Mulish',
+                        color: Colors.white,
+                        fontSize: 16,
                       ),
                     ),
                     h12(),
@@ -352,14 +592,22 @@ class RegisterPage extends StatelessWidget {
   }
 
   void _register(BuildContext context) {
-    _v(context).register().then((value) {
+    final model = _v(context);
+    model.markAllTouched();
+    if (!model.isReady) return;
+    model.register().then((value) {
       if (value.statusCode == 200) {
         onSuccess?.call();
         Navigator.of(context).pop();
         return;
       }
 
-      _v(context).setErrors(jsonDecode(value.body));
+      try {
+        final decoded = jsonDecode(value.body);
+        if (decoded is Map<String, dynamic>) {
+          _v(context).setErrors(decoded);
+        }
+      } catch (_) {}
 
       final horizontal = context.read<AppModel>().directionHorizontal;
       late Widget dialog;
@@ -452,7 +700,13 @@ class RegisterPage extends StatelessWidget {
     });
   }
 
-  InputDecoration getInputDecoration(String hint, HeroIcons iconData) {
+  InputDecoration getInputDecoration(
+    String hint,
+    HeroIcons iconData, {
+    String? errorText,
+  }) {
+    final hasError = errorText != null && errorText.isNotEmpty;
+    final errorColor = const Color(0xffff6b6b);
     return InputDecoration(
       isCollapsed: true,
       contentPadding: const EdgeInsets.symmetric(
@@ -460,6 +714,17 @@ class RegisterPage extends StatelessWidget {
         horizontal: 20,
       ).copyWith(bottom: 14),
       hintText: hint,
+      hintStyle: TextStyle(
+        fontFamily: 'Mulish',
+        color: Colors.white.withOpacity(0.4),
+        fontSize: 16,
+      ),
+      errorText: errorText,
+      errorStyle: TextStyle(
+        fontFamily: 'Mulish',
+        color: errorColor,
+        fontSize: 12,
+      ),
       suffix: Transform.translate(
         offset: const Offset(0, 4),
         child: HeroIcon(iconData, size: 20),
@@ -469,23 +734,31 @@ class RegisterPage extends StatelessWidget {
       filled: true,
       border: OutlineInputBorder(
         borderSide: BorderSide(
-          color: Colors.white.withOpacity(0.15),
+          color: hasError ? errorColor : Colors.white.withOpacity(0.15),
           width: 1,
         ),
         borderRadius: BorderRadius.circular(24),
       ),
       enabledBorder: OutlineInputBorder(
         borderSide: BorderSide(
-          color: Colors.white.withOpacity(0.15),
+          color: hasError ? errorColor : Colors.white.withOpacity(0.15),
           width: 1,
         ),
         borderRadius: BorderRadius.circular(24),
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: BorderSide(
-          color: Colors.white.withOpacity(0.3),
+          color: hasError ? errorColor : Colors.white.withOpacity(0.3),
           width: 1,
         ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: errorColor, width: 1),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: errorColor, width: 1),
         borderRadius: BorderRadius.circular(24),
       ),
     );
@@ -493,11 +766,12 @@ class RegisterPage extends StatelessWidget {
 
   Widget _renderNext(BuildContext context) {
     final loading = context.select((_Model v) => v.loading);
-    final agreed = context.select((_Model v) => v.agreed);
+    final ready = context.select((_Model v) => v.isReady);
+    final disabled = loading || !ready;
     return GestureDetector(
-      onTap: (loading | !agreed) ? null : () => _register(context),
+      onTap: disabled ? null : () => _register(context),
       child: AnimatedOpacity(
-        opacity: (loading | !agreed) ? 0.3 : 1.0,
+        opacity: disabled ? 0.3 : 1.0,
         duration: 100.milliseconds,
         child: Container(
           width: 80,

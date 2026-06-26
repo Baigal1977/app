@@ -21,19 +21,43 @@ import 'package:simple_animations/simple_animations.dart';
 import 'package:supercharged/supercharged.dart';
 import 'package:provider/provider.dart';
 
+final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+const int _minPasswordLength = 8;
+
 class _Model extends ChangeNotifier {
-  String username = '', password = '';
+  String email = '', password = '';
 
   bool loading = false;
+  bool emailTouched = false;
+  bool passwordTouched = false;
 
-  bool get isReady => username.isNotEmpty && password.isNotEmpty;
+  bool get emailValid => _emailRegex.hasMatch(email.trim());
+  bool get passwordValid => password.length >= _minPasswordLength;
+
+  String? get emailError {
+    if (!emailTouched) return null;
+    if (email.trim().isEmpty) return 'Имэйл хаягаа оруулна уу';
+    if (!emailValid) return 'Имэйл хаяг буруу байна';
+    return null;
+  }
+
+  String? get passwordError {
+    if (!passwordTouched) return null;
+    if (password.isEmpty) return 'Нууц үгээ оруулна уу';
+    if (!passwordValid) {
+      return 'Нууц үг хамгийн багадаа $_minPasswordLength тэмдэгт';
+    }
+    return null;
+  }
+
+  bool get isReady => emailValid && passwordValid;
 
   Future<Response> login() {
     loading = true;
     notifyListeners();
 
     final api = service<ApiService>();
-    return api.login(username, password).whenComplete(() {
+    return api.login(email.trim(), password).whenComplete(() {
       loading = false;
       notifyListeners();
 
@@ -51,13 +75,32 @@ class _Model extends ChangeNotifier {
     });
   }
 
-  void setUsername(String e) {
-    username = e;
+  void setEmail(String e) {
+    email = e;
     notifyListeners();
   }
 
   void setPassword(String e) {
     password = e;
+    notifyListeners();
+  }
+
+  void markEmailTouched() {
+    if (emailTouched) return;
+    emailTouched = true;
+    notifyListeners();
+  }
+
+  void markPasswordTouched() {
+    if (passwordTouched) return;
+    passwordTouched = true;
+    notifyListeners();
+  }
+
+  void markAllTouched() {
+    if (emailTouched && passwordTouched) return;
+    emailTouched = true;
+    passwordTouched = true;
     notifyListeners();
   }
 }
@@ -132,17 +175,38 @@ class LoginPage extends StatelessWidget {
             ),
             h36(),
             TextField(
-              onChanged: (e) => _v(context).setUsername(e),
+              onChanged: (e) => _v(context).setEmail(e),
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) => _v(context).markEmailTouched(),
               decoration: getInputDecoration(
-                '+86 139 1099 8888',
-                HeroIcons.phone,
+                'user@example.com',
+                HeroIcons.mail,
+                errorText: context.select((_Model v) => v.emailError),
+              ),
+              style: const TextStyle(
+                fontFamily: 'Mulish',
+                color: Colors.white,
+                fontSize: 16,
               ),
             ),
             h24(),
             TextField(
               onChanged: (e) => _v(context).setPassword(e),
               obscureText: true,
-              decoration: getInputDecoration('******', HeroIcons.eye),
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _v(context).markPasswordTouched(),
+              decoration: getInputDecoration(
+                '******',
+                HeroIcons.eye,
+                errorText: context.select((_Model v) => v.passwordError),
+              ),
+              style: const TextStyle(
+                fontFamily: 'Mulish',
+                color: Colors.white,
+                fontSize: 16,
+              ),
             ),
             h24(),
             Row(
@@ -186,17 +250,38 @@ class LoginPage extends StatelessWidget {
           ),
           h36(),
           TextField(
-            onChanged: (e) => _v(context).setUsername(e),
+            onChanged: (e) => _v(context).setEmail(e),
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            textInputAction: TextInputAction.next,
+            onSubmitted: (_) => _v(context).markEmailTouched(),
             decoration: getInputDecoration(
-              '+86 139 1099 8888',
-              HeroIcons.phone,
+              'user@example.com',
+              HeroIcons.mail,
+              errorText: context.select((_Model v) => v.emailError),
+            ),
+            style: const TextStyle(
+              fontFamily: 'Mulish',
+              color: Colors.white,
+              fontSize: 16,
             ),
           ),
           h24(),
           TextField(
             onChanged: (e) => _v(context).setPassword(e),
             obscureText: true,
-            decoration: getInputDecoration('******', HeroIcons.eye),
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _v(context).markPasswordTouched(),
+            decoration: getInputDecoration(
+              '******',
+              HeroIcons.eye,
+              errorText: context.select((_Model v) => v.passwordError),
+            ),
+            style: const TextStyle(
+              fontFamily: 'Mulish',
+              color: Colors.white,
+              fontSize: 16,
+            ),
           ),
           h24(),
           Row(
@@ -284,7 +369,10 @@ class LoginPage extends StatelessWidget {
   }
 
   void _login(BuildContext context) {
-    _v(context).login().then((value) {
+    final model = _v(context);
+    model.markAllTouched();
+    if (!model.isReady) return;
+    model.login().then((value) {
       if (value.statusCode == 200) {
         onSuccess?.call();
         Navigator.of(context).pop();
@@ -382,7 +470,13 @@ class LoginPage extends StatelessWidget {
     });
   }
 
-  InputDecoration getInputDecoration(String hint, HeroIcons iconData) {
+  InputDecoration getInputDecoration(
+    String hint,
+    HeroIcons iconData, {
+    String? errorText,
+  }) {
+    final hasError = errorText != null && errorText.isNotEmpty;
+    const errorColor = Color(0xffff6b6b);
     return InputDecoration(
       isCollapsed: true,
       contentPadding: const EdgeInsets.symmetric(
@@ -390,6 +484,17 @@ class LoginPage extends StatelessWidget {
         horizontal: 20,
       ).copyWith(bottom: 14),
       hintText: hint,
+      hintStyle: TextStyle(
+        fontFamily: 'Mulish',
+        color: Colors.white.withOpacity(0.4),
+        fontSize: 16,
+      ),
+      errorText: errorText,
+      errorStyle: const TextStyle(
+        fontFamily: 'Mulish',
+        color: errorColor,
+        fontSize: 12,
+      ),
       suffix: Transform.translate(
         offset: const Offset(0, 4),
         child: HeroIcon(iconData, size: 20),
@@ -399,23 +504,31 @@ class LoginPage extends StatelessWidget {
       filled: true,
       border: OutlineInputBorder(
         borderSide: BorderSide(
-          color: Colors.white.withOpacity(0.15),
+          color: hasError ? errorColor : Colors.white.withOpacity(0.15),
           width: 1,
         ),
         borderRadius: BorderRadius.circular(24),
       ),
       enabledBorder: OutlineInputBorder(
         borderSide: BorderSide(
-          color: Colors.white.withOpacity(0.15),
+          color: hasError ? errorColor : Colors.white.withOpacity(0.15),
           width: 1,
         ),
         borderRadius: BorderRadius.circular(24),
       ),
       focusedBorder: OutlineInputBorder(
         borderSide: BorderSide(
-          color: Colors.white.withOpacity(0.3),
+          color: hasError ? errorColor : Colors.white.withOpacity(0.3),
           width: 1,
         ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: errorColor, width: 1),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderSide: const BorderSide(color: errorColor, width: 1),
         borderRadius: BorderRadius.circular(24),
       ),
     );
@@ -423,10 +536,12 @@ class LoginPage extends StatelessWidget {
 
   Widget _renderNext(BuildContext context) {
     final loading = context.select((_Model v) => v.loading);
+    final ready = context.select((_Model v) => v.isReady);
+    final disabled = loading || !ready;
     return GestureDetector(
-      onTap: loading ? null : () => _login(context),
+      onTap: disabled ? null : () => _login(context),
       child: AnimatedOpacity(
-        opacity: loading ? 0.1 : 1.0,
+        opacity: disabled ? 0.3 : 1.0,
         duration: 100.milliseconds,
         child: Container(
           width: 80,

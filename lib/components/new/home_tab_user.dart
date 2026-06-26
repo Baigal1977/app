@@ -209,7 +209,7 @@ class HomeTabUserView extends StatelessWidget {
 
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     if (horizontal) {
-      return Padding(
+      return SingleChildScrollView(
         padding: pagePadding(context).copyWith(
           top: MediaQuery.of(context).padding.top,
           bottom: MediaQuery.of(context).padding.bottom,

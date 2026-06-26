@@ -93,6 +93,8 @@ class AppModel extends ChangeNotifier {
 
   set direction(Axis e) {
     _direction = e;
+    // Vertical = Mongol-bichig mode → ask API to hide Cyrillic-only rows.
+    ApiService.script = e == Axis.vertical ? 'traditional' : null;
     notifyListeners();
   }
 
@@ -198,6 +200,26 @@ class AppModel extends ChangeNotifier {
 
   void removeById(int id) {
     songs.removeWhere((e) => e.id == id);
+    notifyListeners();
+
+    SharedPreferences.getInstance().then((value) {
+      value.setString('queue', jsonEncode(songs));
+    });
+  }
+
+  /// Move the song at [oldIndex] to [newIndex] in the queue.
+  /// Flutter's [ReorderableListView] gives a post-removal `newIndex` —
+  /// adjust by `-1` when dragging downwards before inserting.
+  void reorder(int oldIndex, int newIndex) {
+    if (oldIndex < 0 || oldIndex >= songs.length) return;
+    var target = newIndex;
+    if (target > oldIndex) target -= 1;
+    if (target < 0) target = 0;
+    if (target >= songs.length) target = songs.length - 1;
+    if (target == oldIndex) return;
+
+    final item = songs.removeAt(oldIndex);
+    songs.insert(target, item);
     notifyListeners();
 
     SharedPreferences.getInstance().then((value) {

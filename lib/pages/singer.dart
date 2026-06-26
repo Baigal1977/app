@@ -3,8 +3,6 @@ import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/header.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:heroicons/heroicons.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
@@ -64,49 +62,7 @@ class SingerPage extends StatelessWidget {
       singerData.data.images.big,
       horizontal ? singerData.data.nameNew : singerData.data.name,
       singerData.data.songsCount,
-    );
-  }
-
-  Widget _renderItem(
-    BuildContext context,
-    SingerDetailResponseDataSongs data,
-    int index,
-  ) {
-    return InkWell(
-      onTap: () => push(context, SongPage(data.id, ref: id)),
-      child: Padding(
-        padding: pagePadding(context),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              '${index + 1}',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            h12(),
-            Expanded(
-              child: MongolText(
-                data.nameScript,
-                overflow: TextOverflow.fade,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontFamily: 'MongolianScript',
-                      fontSize: 16,
-                    ),
-              ),
-            ),
-            h12(),
-            const HeroIcon(
-              HeroIcons.play,
-              color: Color(0xff5cc3d5),
-            ),
-            h36(),
-          ],
-        ),
-      ),
+      aspectRatio: 0.85,
     );
   }
 
@@ -116,13 +72,13 @@ class SingerPage extends StatelessWidget {
 
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     if (horizontal) {
-      return SingleChildScrollView(
-        child: Column(
-          children: [
-            _renderHeader(context),
-            _renderSongList(context),
-          ],
-        ),
+      return Column(
+        children: [
+          _renderHeader(context),
+          Expanded(
+            child: _renderSongList(context),
+          ),
+        ],
       );
     }
 
@@ -147,56 +103,73 @@ class SingerPage extends StatelessWidget {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
 
     if (horizontal) {
-      return Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: data.asMap().entries.map((e) => _renderSongListItem(context, e.value, e.key)).toList(),
-        ),
+      // `horizontal` is captured here so `_renderSongListItem` doesn't need to
+      // call `context.select` inside the sliver — that's forbidden and crashes
+      // with "Tried to use context.select inside a SliverList".
+      return ListView.separated(
+        padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+        itemCount: data.length,
+        separatorBuilder: (_, __) =>
+            const Divider(color: Color(0x1affffff), height: 1),
+        itemBuilder: (context, idx) =>
+            _renderSongListItem(context, data[idx], idx, horizontal: true),
       );
     }
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: data.asMap().entries.map((e) => _renderSongListItem(context, e.value, e.key)).toList(),
+      children: data
+          .asMap()
+          .entries
+          .map((e) => _renderSongListItem(context, e.value, e.key,
+              horizontal: false))
+          .toList(),
     );
   }
 
   Widget _renderSongListItem(
     BuildContext context,
     SingerDetailResponseDataSongs value,
-    int key,
-  ) {
-    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    int key, {
+    required bool horizontal,
+  }) {
     if (horizontal) {
-      return GestureDetector(
-        onTap: () => push(context, SongPage(value.id)),
-        behavior: HitTestBehavior.translucent,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+      final title = value.name.isNotEmpty ? value.name : value.nameScript;
+      return InkWell(
+        onTap: () => push(context, SongPage(value.id, ref: id)),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                '${key + 1}.',
-                style: GoogleFonts.mulish(
-                  color: const Color(0xfff2f4f7),
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              w12(),
-              Expanded(
+              SizedBox(
+                width: 28,
                 child: Text(
-                  value.name,
+                  '${key + 1}.',
                   style: GoogleFonts.mulish(
-                    color: const Color(0xccf2f4f7),
-                    fontSize: 12,
+                    color: const Color(0xfff2f4f7),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              w12(),
-              const HeroIcon(HeroIcons.play),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xfff2f4f7),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              _renderPlayCircle(),
             ],
           ),
         ),
@@ -204,10 +177,10 @@ class SingerPage extends StatelessWidget {
     }
 
     return GestureDetector(
-      onTap: () => push(context, SongPage(value.id)),
+      onTap: () => push(context, SongPage(value.id, ref: id)),
       behavior: HitTestBehavior.translucent,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -232,7 +205,33 @@ class SingerPage extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            h12(),
+            _renderPlayCircle(),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _renderPlayCircle() {
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.12),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: Colors.white.withOpacity(0.25),
+          width: 1,
+        ),
+      ),
+      alignment: Alignment.center,
+      child: const Padding(
+        padding: EdgeInsets.only(left: 2),
+        child: Icon(
+          Icons.play_arrow_rounded,
+          color: Colors.white,
+          size: 22,
         ),
       ),
     );

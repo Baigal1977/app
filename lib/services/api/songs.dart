@@ -25,7 +25,15 @@ mixin ApiSongs {
     });
   }
 
+  /// Fire after ≥30s of contiguous playback. Backend dedupes within a
+  /// 5-minute window per (songId, identity), so retries / re-mounts are safe.
   playSong(int id) {
     ApiService.post('/song/$id/play');
+  }
+
+  /// Fire when the song detail screen mounts. Backend dedupes within the
+  /// same 5-minute window per (songId, identity).
+  viewSong(int id) {
+    ApiService.post('/song/$id/view');
   }
 }

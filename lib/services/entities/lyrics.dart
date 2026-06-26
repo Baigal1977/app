@@ -2,8 +2,11 @@ class LyricEntry {
   LyricEntry(this.duration, this.text);
 
   LyricEntry.fromJson(Map<String, dynamic> data) {
-    duration = int.parse(data['@duration']);
-    text = data['\$'];
+    // Some legacy karaoke XMLs have corrupted duration attrs (e.g. 'õº' from
+    // a long-ago encoding bug). Fall back to 0 instead of throwing so the
+    // whole song's lyrics still load.
+    duration = int.tryParse(data['@duration']?.toString() ?? '') ?? 0;
+    text = data['\$']?.toString() ?? '';
   }
 
   late int duration;

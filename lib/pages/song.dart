@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -46,6 +47,12 @@ class _Model extends ChangeNotifier {
           }
 
           data = value;
+          // Fire-and-forget view ping. Backend dedupes per (songId, identity)
+          // within a 5-minute window so quick back-and-forth navigation
+          // doesn't inflate viewCount.
+          if (value.data.id > 0) {
+            api.viewSong(id);
+          }
         })
         .then((value) => api.saved())
         .then((value) {
@@ -153,12 +160,12 @@ class SongPage extends StatelessWidget with RouteAware {
           child: horizontal
               ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _renderAddToPlaylist(context),
-                    h26(),
+                    const SizedBox(height: 20),
                     _renderPlay(context),
-                    h26(),
+                    const SizedBox(height: 20),
                     _renderSave(context),
                   ],
                 )
@@ -225,15 +232,39 @@ class SongPage extends StatelessWidget with RouteAware {
   }
 
   void _playSong(BuildContext context, SongDetailResponse data) {
-    push(context, KaraokePage(data.data.id));
+    ensureCanPlay(context, () => push(context, KaraokePage(data.data.id)));
   }
 
+  /// Outlined circle for secondary actions (Сануулах / Хадгалах).
+  /// Matches the "ghost" style in the mockup — thin border + transparent fill.
+  Widget _renderActionCircle({
+    required IconData icon,
+    required bool active,
+    double size = 48,
+  }) {
+    final color = active ? const Color(0xff9540ef) : const Color(0xfff2f4f7);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: active
+            ? const Color(0xff9540ef).withOpacity(0.12)
+            : Colors.white.withOpacity(0.06),
+        border: Border.all(color: color.withOpacity(0.6), width: 1.5),
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, color: color, size: size * 0.5),
+    );
+  }
+
+  /// Filled purple gradient circle for the primary CTA (Тоглуулах).
   Widget _renderPlayIcon() {
     return Container(
-      width: 50,
-      height: 50,
+      width: 64,
+      height: 64,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(50),
+        borderRadius: BorderRadius.circular(64),
         gradient: const LinearGradient(
           colors: [
             Color(0xff9643f6),
@@ -242,13 +273,65 @@ class SongPage extends StatelessWidget with RouteAware {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(Icons.play_arrow, size: 32),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xff9643f6).withOpacity(0.45),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
         ],
+      ),
+      child: const Padding(
+        padding: EdgeInsets.only(left: 4),
+        child: Icon(Icons.play_arrow_rounded, size: 36, color: Colors.white),
+      ),
+    );
+  }
+
+  /// Shared row shell used by all three actions in horizontal (Cyrillic) mode
+  /// so the icons stack at the same X-coordinate and labels line up to the
+  /// right of them. `iconSlotWidth` is the column reserved for the leading
+  /// circle — wide enough to fit the bigger play button without shifting the
+  /// other rows over.
+  Widget _renderActionRow({
+    required Widget icon,
+    required String label,
+    required VoidCallback onTap,
+    bool primary = false,
+    bool active = false,
+    bool disabled = false,
+  }) {
+    final color = active
+        ? const Color(0xff9540ef)
+        : const Color(0xfff2f4f7);
+    return Opacity(
+      opacity: disabled ? 0.5 : 1.0,
+      child: InkWell(
+        onTap: disabled ? null : onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(width: 80, child: Center(child: icon)),
+              const SizedBox(width: 16),
+              SizedBox(
+                width: 140,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.left,
+                  style: GoogleFonts.mulish(
+                    color: color,
+                    fontSize: primary ? 22 : 18,
+                    fontWeight:
+                        primary ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -258,23 +341,11 @@ class SongPage extends StatelessWidget with RouteAware {
 
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     if (horizontal) {
-      return GestureDetector(
+      return _renderActionRow(
+        icon: _renderPlayIcon(),
+        label: 'Тоглуулах',
+        primary: true,
         onTap: () => _playSong(context, data),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _renderPlayIcon(),
-            w20(),
-            Text(
-              'Тоглуулах',
-              style: GoogleFonts.mulish(
-                color: const Color(0xfff2f4f7),
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
       );
     }
 
@@ -304,7 +375,13 @@ class SongPage extends StatelessWidget with RouteAware {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     final inQueue = context.select((_Model v) => v.inQueue);
     if (horizontal) {
-      return GestureDetector(
+      return _renderActionRow(
+        icon: _renderActionCircle(
+          icon: inQueue ? Icons.remove_rounded : Icons.add_rounded,
+          active: inQueue,
+        ),
+        label: 'Сануулах',
+        active: inQueue,
         onTap: () {
           if (context.read<_Model>().inQueue) {
             _deQueueSong(context, data);
@@ -312,32 +389,6 @@ class SongPage extends StatelessWidget with RouteAware {
             _queueSong(context, data);
           }
         },
-        behavior: HitTestBehavior.translucent,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            HeroIcon(
-              inQueue ? HeroIcons.minusCircle : HeroIcons.plusCircle,
-              size: 24,
-              color: inQueue ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
-            ),
-            w20(),
-            // Text(
-            //   inQueue ? 'Жагсаалтаас хасах' : 'Сануулах',
-            //   style: GoogleFonts.mulish(
-            //     color: const Color(0xfff2f4f7),
-            //     fontSize: 16,
-            //   ),
-            // ),
-            Text(
-              'Сануулах',
-              style: GoogleFonts.mulish(
-                color: inQueue ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
-                fontSize: 16,
-              ),
-            ),
-          ],
-        ),
       );
     }
 
@@ -386,41 +437,20 @@ class SongPage extends StatelessWidget with RouteAware {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
     final saved = context.select((_Model v) => v.isSaved);
     if (horizontal) {
-      return GestureDetector(
+      return _renderActionRow(
+        icon: _renderActionCircle(
+          icon: saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          active: saved,
+        ),
+        label: 'Хадгалах',
+        active: saved,
+        disabled: isSaving,
         onTap: () {
           if (isSaving) return;
-
-          context.read<_Model>().isSaved ? _removeSong(context) : _saveSong(context);
+          context.read<_Model>().isSaved
+              ? _removeSong(context)
+              : _saveSong(context);
         },
-        behavior: HitTestBehavior.translucent,
-        child: Opacity(
-          opacity: context.select((_Model v) => v.saving) ? 0.5 : 1.0,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              HeroIcon(
-                saved ? HeroIcons.minusCircle : HeroIcons.heart,
-                size: 24,
-                color: saved ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
-              ),
-              w20(),
-              // Text(
-              //   saved ? 'Хасах' : 'Хадгалах',
-              //   style: GoogleFonts.mulish(
-              //     color: const Color(0xfff2f4f7),
-              //     fontSize: 16,
-              //   ),
-              // ),
-              Text(
-                'Хадгалах',
-                style: GoogleFonts.mulish(
-                  color: saved ? const Color(0xff9540ef) : const Color(0xfff2f4f7),
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ),
-        ),
       );
     }
 

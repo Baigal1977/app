@@ -107,41 +107,49 @@ class _NewSongHeaderVerticalState extends State<NewSongHeaderVertical> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 34,
+                    fontSize: 32,
                     fontFamily: 'Mulish',
                     fontWeight: FontWeight.w800,
+                    height: 1.2,
                   ),
                 ),
-                h12(),
+                const SizedBox(height: 6),
                 Text(
                   widget.singerName,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
+                    color: Color(0xccffffff),
+                    fontSize: 18,
                     fontFamily: 'Mulish',
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                h12(),
-                Text(
-                  'Үг: ${widget.author}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontFamily: 'Mulish',
+                const SizedBox(height: 20),
+                if (widget.author.isNotEmpty)
+                  Text(
+                    'Үг : ${widget.author}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xffc084fc),
+                      fontSize: 13,
+                      fontFamily: 'Mulish',
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                    ),
                   ),
-                ),
-                h12(),
-                Text(
-                  'Ая: ${widget.composer}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontFamily: 'Mulish',
+                if (widget.author.isNotEmpty) const SizedBox(height: 4),
+                if (widget.composer.isNotEmpty)
+                  Text(
+                    'Ая : ${widget.composer}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xffc084fc),
+                      fontSize: 13,
+                      fontFamily: 'Mulish',
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
