@@ -33,6 +33,7 @@ dependencies:
   mongol: ^5.0.0
   ms_material_color: ^1.0.0
   package_info_plus: ^3.1.2
+  path_provider: ^2.0.0
   provider: ^6.0.2
   shared_preferences: ^2.0.15
   simple_animations: ^4.0.1

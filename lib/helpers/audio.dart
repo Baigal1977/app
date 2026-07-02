@@ -10,11 +10,16 @@ class AudioPlayerHandler extends BaseAudioHandler {
 
   AudioPlayerHandler() {}
 
-  Future<Duration?> load(SongDetailResponseData data) {
-    if (data.mp3Url == null) return Future.value(0.seconds);
+  /// Load a song. When [localPath] is given (an offline download) it plays the
+  /// local file instead of streaming — so downloaded songs work with no network.
+  Future<Duration?> load(SongDetailResponseData data, {String? localPath}) {
+    if (localPath == null && data.mp3Url == null) return Future.value(0.seconds);
 
     currentSongId = data.id;
-    return _player.setUrl(data.mp3Url!).then((duration) {
+    final setFuture = localPath != null
+        ? _player.setFilePath(localPath)
+        : _player.setUrl(data.mp3Url!);
+    return setFuture.then((duration) {
       playbackState.add(playbackState.value.copyWith(
         processingState: AudioProcessingState.ready,
       ));
@@ -51,6 +56,16 @@ class AudioPlayerHandler extends BaseAudioHandler {
 
       return duration;
     });
+  }
+
+  /// Switch the playing track (karaoke ↔ vocal) while preserving the current
+  /// position and play/pause state. Used by the player's mode toggle.
+  Future<void> switchSource(String url) async {
+    final pos = _player.position;
+    final wasPlaying = _player.playing;
+    await _player.setUrl(url);
+    await _player.seek(pos);
+    if (wasPlaying) _player.play();
   }
 
   AudioPlayer player() => _player;

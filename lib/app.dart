@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/pages/lifecycle.dart';
 import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:get_it/get_it.dart';
+import 'package:gerkaraoke/helpers/downloads.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/services/api.dart';
@@ -31,6 +32,7 @@ class MyApp extends StatelessWidget {
     final getIt = GetIt.instance;
     getIt.registerLazySingleton(() => Logger());
     getIt.registerLazySingleton(() => ApiService());
+    getIt.registerLazySingleton(() => DownloadsService());
 
     // final audioHandler = await initKaraoke();
     // getIt.registerSingleton(audioHandler);

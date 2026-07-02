@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gerkaraoke/components/script_mode_toggle.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/auth/login.dart';
 import 'package:gerkaraoke/pages/auth/register.dart';
 import 'package:gerkaraoke/pages/contact.dart';
+import 'package:gerkaraoke/pages/user/downloads.dart';
 import 'package:gerkaraoke/pages/user/plan.dart';
 import 'package:gerkaraoke/pages/user/promo.dart';
 import 'package:gerkaraoke/pages/user/qa.dart';
@@ -246,6 +248,20 @@ class HomeTabUserView extends StatelessWidget {
               ),
             ),
             h48(),
+            Text(
+              'Хэл / бичиг',
+              style: GoogleFonts.mulish(
+                color: const Color(0xccf2f4f7),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            h12(),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: ScriptModeToggle(),
+            ),
+            h24(),
             _renderCard(
               context,
               'sort 1.svg',
@@ -265,6 +281,13 @@ class HomeTabUserView extends StatelessWidget {
               'qa 1.svg',
               'Түгээмэл асуулт',
               () => push(context, const QAPage()),
+            ),
+            h24(),
+            _renderCard(
+              context,
+              'sort 1.svg',
+              'Татсан дуу',
+              () => push(context, const DownloadsPage()),
             ),
             h24(),
             _renderCard(
@@ -324,6 +347,11 @@ class HomeTabUserView extends StatelessWidget {
                   ],
                 ),
                 h48(),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: ScriptModeToggle(),
+                ),
+                h24(),
                 Wrap(
                   runSpacing: 24,
                   spacing: 24,
@@ -345,6 +373,12 @@ class HomeTabUserView extends StatelessWidget {
                       'qa 1.svg',
                       'ᠲᠦᢉᠡᠮᠡᠯ ᠠᠰᠠᠭᠤᠯᠲᠠ ᠬᠠᠷᠢᠭᠤᠯᠲᠠ',
                       () => push(context, const QAPage()),
+                    ),
+                    _renderCardNew(
+                      context,
+                      'sort 1.svg',
+                      'ᠲᠠᠲᠠᢉᠰᠠᠨ ᠳᠠᠭᠤᠤ',
+                      () => push(context, const DownloadsPage()),
                     ),
                     _renderCardNew(
                       context,

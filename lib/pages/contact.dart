@@ -1,11 +1,24 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ContactPage extends StatelessWidget {
   const ContactPage({Key? key}) : super(key: key);
+
+  /// Open a tel:/mailto:/https link in the appropriate external app.
+  Future<void> _launch(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Swallow — a missing handler (e.g. no mail app) shouldn't crash.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +71,8 @@ class ContactPage extends StatelessWidget {
                               ),
                               TextSpan(
                                 text: "80080808, 80509050",
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () => _launch('tel:80080808'),
                                 style: GoogleFonts.mulish(
                                   color: const Color(0xfff2f4f7),
                                   fontSize: 16,
@@ -91,6 +106,8 @@ class ContactPage extends StatelessWidget {
                               ),
                               TextSpan(
                                 text: "info@karaoke.mn",
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () => _launch('mailto:info@karaoke.mn'),
                                 style: GoogleFonts.mulish(
                                   color: const Color(0xfff2f4f7),
                                   fontSize: 16,
@@ -124,6 +141,8 @@ class ContactPage extends StatelessWidget {
                               ),
                               TextSpan(
                                 text: "www.karaoke.mn",
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () => _launch('https://www.karaoke.mn'),
                                 style: GoogleFonts.mulish(
                                   color: const Color(0xfff2f4f7),
                                   fontSize: 16,

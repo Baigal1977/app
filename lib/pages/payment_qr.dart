@@ -250,8 +250,14 @@ class _PaymentQrPageState extends State<PaymentQrPage> {
               : () async {
                   final uri = Uri.tryParse(link);
                   if (uri == null) return;
-                  if (await canLaunchUrl(uri)) {
+                  // Do NOT gate on canLaunchUrl: on iOS it returns false for any
+                  // bank scheme not listed in LSApplicationQueriesSchemes, which
+                  // silently swallowed the redirect (the reported bug). launchUrl
+                  // opens the installed bank app regardless; catch when none is.
+                  try {
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  } catch (_) {
+                    // Bank app not installed / scheme unhandled — no-op.
                   }
                 },
           behavior: HitTestBehavior.opaque,

@@ -176,15 +176,38 @@ class HomeSinger {
 class HomeSongs {
   final List<HomeSong> latest;
   final List<HomeSong> popular;
+  final List<HomeSong> suggested;
+  final List<HomeMonthGroup> monthly;
 
   const HomeSongs({
     this.latest = const [],
     this.popular = const [],
+    this.suggested = const [],
+    this.monthly = const [],
   });
 
   factory HomeSongs.fromJson(Map<String, dynamic> json) => _$HomeSongsFromJson(json);
 
   Map<String, dynamic> toJson() => _$HomeSongsToJson(this);
+}
+
+/// A "newly added" month bucket: `label` is a display string (e.g. "2026 оны
+/// 3-р сар"), `songs` the songs added that month.
+@JsonSerializable()
+class HomeMonthGroup {
+  final String month;
+  final String label;
+  final List<HomeSong> songs;
+
+  const HomeMonthGroup({
+    this.month = '',
+    this.label = '',
+    this.songs = const [],
+  });
+
+  factory HomeMonthGroup.fromJson(Map<String, dynamic> json) => _$HomeMonthGroupFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HomeMonthGroupToJson(this);
 }
 
 @JsonSerializable()

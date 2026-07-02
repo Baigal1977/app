@@ -94,7 +94,11 @@ class AppModel extends ChangeNotifier {
   set direction(Axis e) {
     _direction = e;
     // Vertical = Mongol-bichig mode → ask API to hide Cyrillic-only rows.
+    // Backend also routes payment by this: traditional → WeChat, else QPay.
     ApiService.script = e == Axis.vertical ? 'traditional' : null;
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setString('direction', e == Axis.vertical ? 'vertical' : 'horizontal');
+    });
     notifyListeners();
   }
 
@@ -122,6 +126,13 @@ class AppModel extends ChangeNotifier {
       final queueStr = value.getString('queue');
       if (queueStr != null) {
         songs = (jsonDecode(queueStr) as List).map((e) => SongDetailResponseData.fromJson(e)).toList();
+        notifyListeners();
+      }
+
+      final savedDirection = value.getString('direction');
+      if (savedDirection == 'vertical') {
+        _direction = Axis.vertical;
+        ApiService.script = 'traditional';
         notifyListeners();
       }
 

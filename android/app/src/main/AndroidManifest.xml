@@ -11,6 +11,44 @@
        including the persistent media notification audio_service posts. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
+  <!-- Android 11+ package visibility: launchUrl can only resolve/open apps for
+       schemes declared here. Covers the contact-page tel/mailto/web links and
+       the QPay bank/wallet payment deeplinks. Without this the tap silently
+       fails. Verify/extend the bank schemes against a live QPay `urls` list. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="https"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="tel"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.SENDTO"/>
+      <data android:scheme="mailto"/>
+    </intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="qpaywallet"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="khanbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="statebankmongolia"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="xacbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="tdbbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="most"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="socialpay-payment"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="capitronbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="bogdbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="nibank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="transbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="mbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="ckbank"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="arig"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="ard"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="monpay"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="toki"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="candy"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="candypay"/></intent>
+  </queries>
+
   <application
     android:label="HappyKara"
     android:name="${applicationName}"

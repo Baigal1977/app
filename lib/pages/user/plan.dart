@@ -39,15 +39,18 @@ class _Model extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Map<String, dynamic>?> createOrder() {
+  Future<Map<String, dynamic>?> createOrder({String? promo}) {
     final planId = selectedPlanId;
     if (planId == null || creatingOrder) return Future.value(null);
 
     creatingOrder = true;
     notifyListeners();
 
+    // Prefer the code passed in from PromoPage; fall back to the in-page field.
+    final effectivePromo =
+        (promo != null && promo.isNotEmpty) ? promo : this.promo;
     final api = service<ApiService>();
-    return api.createOrder(planId).whenComplete(() {
+    return api.createOrder(planId, promo: effectivePromo).whenComplete(() {
       creatingOrder = false;
       notifyListeners();
     }).then((value) {
@@ -550,7 +553,7 @@ class PlanPage extends StatelessWidget {
 
   void _onPay(BuildContext context) {
     final model = context.read<_Model>();
-    model.createOrder().then((order) {
+    model.createOrder(promo: promoCode).then((order) {
       if (!context.mounted) return;
       if (order == null || order['data'] == null) {
         ScaffoldMessenger.of(context).showSnackBar(

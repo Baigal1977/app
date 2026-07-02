@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/song_header.dart';
+import 'package:gerkaraoke/helpers/downloads.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
@@ -11,6 +12,7 @@ import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/helpers/services.dart';
+import 'package:gerkaraoke/helpers/toast.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/auth/login.dart';
@@ -26,13 +28,42 @@ class _Model extends ChangeNotifier {
   bool loading = true;
   bool saving = false;
   bool isSaved = false;
+  bool downloaded = false;
+  bool downloading = false;
   final int id;
 
   late SongDetailResponse data;
 
   bool get inQueue => service<AppModel>().songs.filter((e) => e.id == id).isNotEmpty;
 
+  Future<void> _resolveDownloaded() async {
+    downloaded = await service<DownloadsService>().isDownloaded(id);
+    notifyListeners();
+  }
+
+  /// Download the karaoke track for offline, or remove it if already saved.
+  Future<void> toggleDownload() async {
+    if (downloading) return;
+    final downloads = service<DownloadsService>();
+    if (downloaded) {
+      await downloads.remove(id);
+      downloaded = false;
+      notifyListeners();
+      return;
+    }
+    downloading = true;
+    notifyListeners();
+    try {
+      await downloads.download(data.data);
+      downloaded = true;
+    } finally {
+      downloading = false;
+      notifyListeners();
+    }
+  }
+
   _Model(this.id) {
+    _resolveDownloaded();
     final api = service<ApiService>();
     api
         .songDetail(id)
@@ -71,17 +102,22 @@ class _Model extends ChangeNotifier {
 
     final api = service<ApiService>();
     return api.saveSong(id).then((value) {
-      final api = service<ApiService>();
-      api.saved().then((value) {
-        final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
-        if (model == null) return;
-        model.setSavedItems(value);
-      });
+      // Only reflect a real success. A 401/404/5xx must NOT flip the heart on —
+      // that unconditional flip was the "favorite not added / desynced" bug.
+      if (value.statusCode >= 200 && value.statusCode < 300) {
+        isSaved = true;
+
+        final api = service<ApiService>();
+        api.saved().then((value) {
+          final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
+          if (model == null) return;
+          model.setSavedItems(value);
+        });
+      }
 
       return value;
     }).whenComplete(() {
       saving = false;
-      isSaved = true;
       notifyListeners();
     });
   }
@@ -92,17 +128,21 @@ class _Model extends ChangeNotifier {
 
     final api = service<ApiService>();
     return api.removeSong(id).then((value) {
-      final api = service<ApiService>();
-      api.saved().then((value) {
-        final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
-        if (model == null) return;
-        model.setSavedItems(value);
-      });
+      // Only clear the heart when the server actually removed it.
+      if (value.statusCode >= 200 && value.statusCode < 300) {
+        isSaved = false;
+
+        final api = service<ApiService>();
+        api.saved().then((value) {
+          final model = MyApp.navigatorKey.currentContext?.read<AppModel>();
+          if (model == null) return;
+          model.setSavedItems(value);
+        });
+      }
 
       return value;
     }).whenComplete(() {
       saving = false;
-      isSaved = false;
       notifyListeners();
     });
   }
@@ -167,6 +207,8 @@ class SongPage extends StatelessWidget with RouteAware {
                     _renderPlay(context),
                     const SizedBox(height: 20),
                     _renderSave(context),
+                    const SizedBox(height: 20),
+                    _renderDownload(context),
                   ],
                 )
               : Row(
@@ -178,6 +220,8 @@ class SongPage extends StatelessWidget with RouteAware {
                     _renderPlay(context),
                     w26(),
                     _renderSave(context),
+                    w26(),
+                    _renderDownload(context),
                   ],
                 ),
         ),
@@ -194,7 +238,9 @@ class SongPage extends StatelessWidget with RouteAware {
       return;
     }
 
-    _showSuccess(context);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      _showSuccess(context);
+    }
   }
 
   void _removeSong(BuildContext context) async {
@@ -206,7 +252,9 @@ class SongPage extends StatelessWidget with RouteAware {
       return;
     }
 
-    _showSuccess(context);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      _showSuccess(context);
+    }
   }
 
   void _queueSong(BuildContext context, SongDetailResponse data) {
@@ -219,16 +267,13 @@ class SongPage extends StatelessWidget with RouteAware {
     _showSuccess(context);
   }
 
-  void _showSuccess(BuildContext context) {
-    final snackBar = SnackBar(
-      content: HeroIcon(
-        HeroIcons.check,
-        color: Theme.of(context).primaryColor,
-      ),
-      duration: 1.seconds,
+  void _showSuccess(BuildContext context, [String message = 'Амжилттай']) {
+    showTopToast(
+      context,
+      message,
+      type: ToastType.success,
+      duration: const Duration(milliseconds: 1500),
     );
-
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
   void _playSong(BuildContext context, SongDetailResponse data) {
@@ -483,6 +528,69 @@ class SongPage extends StatelessWidget with RouteAware {
               'ᠬᠠᠳᠠᠭᠠᠯᠠᠬᠤ',
               style: TextStyle(
                 color: saved ? const Color(0xff9540ef) : Colors.white,
+                fontSize: 24,
+                fontFamily: 'ClassicalMongolianDashitseden',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _renderDownload(BuildContext context) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final downloaded = context.select((_Model v) => v.downloaded);
+    final downloading = context.select((_Model v) => v.downloading);
+    final icon = downloaded
+        ? Icons.download_done_rounded
+        : (downloading ? Icons.downloading_rounded : Icons.download_rounded);
+
+    Future<void> run() async {
+      if (downloading) return;
+      final wasDownloaded = downloaded;
+      try {
+        await context.read<_Model>().toggleDownload();
+        if (context.mounted) {
+          _showSuccess(context, wasDownloaded ? 'Устгалаа' : 'Татаж авлаа');
+        }
+      } catch (_) {
+        if (context.mounted) {
+          showTopToast(context, 'Татаж чадсангүй', type: ToastType.error);
+        }
+      }
+    }
+
+    if (horizontal) {
+      return _renderActionRow(
+        icon: _renderActionCircle(icon: icon, active: downloaded),
+        label: downloaded
+            ? 'Татсан'
+            : (downloading ? 'Татаж байна...' : 'Татах'),
+        active: downloaded,
+        disabled: downloading,
+        onTap: run,
+      );
+    }
+
+    return GestureDetector(
+      onTap: run,
+      behavior: HitTestBehavior.translucent,
+      child: Opacity(
+        opacity: downloading ? 0.5 : 1.0,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 24,
+              color: downloaded ? const Color(0xff9540ef) : Colors.white,
+            ),
+            h20(),
+            MongolText(
+              'ᠲᠠᠲᠠᠬᠤ',
+              style: TextStyle(
+                color: downloaded ? const Color(0xff9540ef) : Colors.white,
                 fontSize: 24,
                 fontFamily: 'ClassicalMongolianDashitseden',
               ),

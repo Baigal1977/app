@@ -5,7 +5,7 @@ import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/home.dart';
+import 'package:gerkaraoke/pages/onboarding.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/pages/song.dart';
 import 'package:gerkaraoke/views/loading.dart';
@@ -84,7 +84,7 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
       theme: buildTheme(true),
       darkTheme: buildTheme(false),
       themeMode: ThemeMode.dark,
-      home: const HomePage(),
+      home: const OnboardingGate(),
       navigatorObservers: [AppModel.routeObserver],
       builder: (context, child) {
         final isHome = context.select((AppModel v) => v.isHome);

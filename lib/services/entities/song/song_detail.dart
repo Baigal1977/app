@@ -29,6 +29,9 @@ class SongDetailResponseData {
   final List<SingerListResponseData> singers;
   final List<TypeListResponseData> types;
   final String? mp3Url;
+  // Original recording with the singer's vocals ("дуучин дуулдаг" mode). Null
+  // when only the karaoke/backing track (`mp3Url`) exists.
+  final String? mp3UrlOriginal;
   final String? xmlUrl;
   final String? xmlUrlNew;
   final String authorScript;
@@ -46,6 +49,7 @@ class SongDetailResponseData {
     this.singers = const [],
     this.types = const [],
     this.mp3Url,
+    this.mp3UrlOriginal,
     this.xmlUrl,
     this.xmlUrlNew,
     this.authorScript = '',

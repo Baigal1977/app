@@ -8,6 +8,7 @@ import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/new/lyrics.dart';
 import 'package:gerkaraoke/components/new/song_header_vertical.dart';
 import 'package:gerkaraoke/helpers/audio.dart';
+import 'package:gerkaraoke/helpers/downloads.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -73,6 +74,9 @@ class _Model extends ChangeNotifier {
   Duration? totalDuration;
 
   bool checkingPayment = false;
+
+  /// false = karaoke/backing track (mp3Url), true = original with vocals.
+  bool vocalMode = false;
 
   Duration get firstLyricStarts => Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
 
@@ -247,7 +251,9 @@ class _Model extends ChangeNotifier {
     isPlayLoading = true;
     notifyListeners();
 
-    totalDuration = await handler.load(data.data);
+    // Prefer an offline download when present — plays with no network.
+    final localPath = await service<DownloadsService>().localPath(data.data.id);
+    totalDuration = await handler.load(data.data, localPath: localPath);
     Future.delayed(10.milliseconds, () => context.read<AppModel>().totalDuration = totalDuration);
 
     subscribe();
@@ -266,6 +272,28 @@ class _Model extends ChangeNotifier {
     handler.currentSongId = 0;
     context.read<AppModel>().currentSongId = 0;
     return handler.player().stop();
+  }
+
+  /// Scrub to [pos] (clamped to the track length). Wired to the progress bar.
+  void seekTo(Duration pos) {
+    final total = totalDuration;
+    if (total == null) return;
+    final clamped = pos < Duration.zero
+        ? Duration.zero
+        : (pos > total ? total : pos);
+    handler.player().seek(clamped);
+    currentPosition = clamped;
+    notifyListeners();
+  }
+
+  /// Toggle karaoke (backing) ↔ vocal (original) track, keeping position.
+  Future<void> toggleVocal() async {
+    final karaoke = data.data.mp3Url;
+    final vocal = data.data.mp3UrlOriginal;
+    if (karaoke == null || vocal == null) return;
+    vocalMode = !vocalMode;
+    notifyListeners();
+    await handler.switchSource(vocalMode ? vocal : karaoke);
   }
 
   void subscribe() {
@@ -912,6 +940,55 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
     );
   }
 
+  /// Convert an x offset on the progress bar into a seek.
+  void _seekFromDx(
+      BuildContext context, double dx, double width, Duration? total) {
+    if (total == null || width <= 0) return;
+    final ratio = (dx / width).clamp(0.0, 1.0);
+    context.read<_Model>().seekTo(total * ratio);
+  }
+
+  /// Karaoke ↔ vocal (singer) track toggle. Only shown when a vocal track
+  /// exists (`mp3UrlOriginal`).
+  Widget _renderVocalToggle(BuildContext context) {
+    final vocal = context.select((_Model v) => v.vocalMode);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.read<_Model>().toggleVocal(),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withOpacity(0.12)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                vocal ? Icons.mic_rounded : Icons.music_note_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                vocal ? 'Дуучин дуулж байна' : 'Karaoke',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'Mulish',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _renderPlayerInfo(BuildContext context) {
     final position = context.select((_Model v) => v.currentPosition);
     final total = context.select((_Model v) => v.totalDuration);
@@ -925,42 +1002,55 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
               final ratio = (total == null || total.inSeconds == 0)
                   ? 0.0
                   : (position.inSeconds / total.inSeconds).clamp(0.0, 1.0);
-              return SizedBox(
-                width: constraints.maxWidth,
-                height: 4,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: Container(
-                        width: constraints.maxWidth * ratio,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xffa63de5),
-                          borderRadius: BorderRadius.circular(4),
-                          boxShadow: [
-                            BoxShadow(
-                              color:
-                                  const Color(0xffa63de5).withOpacity(0.35),
-                              blurRadius: 6,
-                              offset: const Offset(0, 1),
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) => _seekFromDx(
+                    context, d.localPosition.dx, constraints.maxWidth, total),
+                onHorizontalDragUpdate: (d) => _seekFromDx(
+                    context, d.localPosition.dx, constraints.maxWidth, total),
+                child: SizedBox(
+                  width: constraints.maxWidth,
+                  height: 24,
+                  child: Center(
+                    child: SizedBox(
+                      width: constraints.maxWidth,
+                      height: 4,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Container(
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            child: Container(
+                              width: constraints.maxWidth * ratio,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: const Color(0xffa63de5),
+                                borderRadius: BorderRadius.circular(4),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xffa63de5)
+                                        .withOpacity(0.35),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               );
             },
@@ -999,6 +1089,8 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
             ],
           ),
           h12(),
+          if (context.select((_Model v) => v.data.data.mp3UrlOriginal) != null)
+            _renderVocalToggle(context),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.center,

@@ -26,10 +26,18 @@ mixin ApiPayment {
     });
   }
 
-  Future<Map<String, dynamic>?> createOrder(int planId) {
+  Future<Map<String, dynamic>?> createOrder(int planId, {String? promo}) {
     return ApiService.token.then((token) {
-      return ApiService.post('/orders', body: {'plan_id': planId}, token: token)
-          .then((response) {
+      return ApiService.post(
+        '/orders',
+        body: {
+          'plan_id': planId,
+          // The API applies the discount from `promo` (CreateOrderDto.promo).
+          // Without this the entered code was dropped and full price charged.
+          if (promo != null && promo.isNotEmpty) 'promo': promo,
+        },
+        token: token,
+      ).then((response) {
         info(response.statusCode);
         info(response.body);
         if (response.statusCode < 200 || response.statusCode >= 300) {

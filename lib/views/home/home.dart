@@ -66,28 +66,6 @@ class HomeTabSectionView extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              // NewNavButton(
-              //   iconData: HeroIcons.menuAlt1,
-              //   opacity: 0.2,
-              //   onTap: () => push(context, const ContactPage()),
-              // ),
-              const Spacer(),
-              NewNavButton(
-                iconData: HeroIcons.refresh,
-                opacity: 0.2,
-                onTap: () {
-                  if (context.read<AppModel>().direction == Axis.horizontal) {
-                    context.read<AppModel>().direction = Axis.vertical;
-                  } else {
-                    context.read<AppModel>().direction = Axis.horizontal;
-                  }
-                },
-              ),
-            ],
-          ),
-          h26(),
           _renderSlider(context),
           h26(),
           _renderMenuNew(context),
@@ -95,8 +73,110 @@ class HomeTabSectionView extends StatelessWidget {
           _renderSection1(context),
           h26(),
           _renderSection2(context),
+          ..._extraSections(context),
         ],
       ),
+    );
+  }
+
+  /// Suggested (admin-curated) + "newly added" month buckets. Each is rendered
+  /// only when the backend returned songs for it.
+  List<Widget> _extraSections(BuildContext context) {
+    final songs = context.select((_Model v) => v.response.songs);
+    final out = <Widget>[];
+    if (songs.suggested.isNotEmpty) {
+      out.add(h26());
+      out.add(_renderSongSection(
+          context, 'Санал болгох', 'ᠰᠠᠨᠠᠯ ᠪᠣᠯᠭᠠᠬᠤ', songs.suggested));
+    }
+    for (final g in songs.monthly) {
+      if (g.songs.isEmpty) continue;
+      out.add(h26());
+      out.add(_renderSongSection(context, g.label, g.label, g.songs));
+    }
+    return out;
+  }
+
+  /// Generic titled horizontal song strip (mirrors _renderSection1), reused for
+  /// the suggested + monthly sections. Handles Cyrillic + Bichig layouts.
+  Widget _renderSongSection(
+    BuildContext context,
+    String cyrTitle,
+    String bichigTitle,
+    List<HomeSong> items,
+  ) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    if (horizontal) {
+      return Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                cyrTitle,
+                style: GoogleFonts.mulish(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              GestureDetector(
+                onTap: () =>
+                    push(context, SongListPage(cyrTitle, bichigTitle, items)),
+                child: Text(
+                  'Бүгдийг үзэх',
+                  style: GoogleFonts.mulish(
+                    color: const Color(0xfff2f4f7),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children:
+                  items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => push(context, SongListPage(cyrTitle, bichigTitle, items)),
+          child: MongolText(
+            bichigTitle,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontFamily: 'ClassicalMongolianDashitseden',
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        w20(),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children:
+                  items.map((e) => _renderSectionSongNew(context, e)).toList(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

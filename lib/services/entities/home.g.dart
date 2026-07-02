@@ -161,11 +161,38 @@ HomeSongs _$HomeSongsFromJson(Map<String, dynamic> json) => HomeSongs(
               ?.map((e) => HomeSong.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      suggested: (json['suggested'] as List<dynamic>?)
+              ?.map((e) => HomeSong.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      monthly: (json['monthly'] as List<dynamic>?)
+              ?.map((e) => HomeMonthGroup.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$HomeSongsToJson(HomeSongs instance) => <String, dynamic>{
       'latest': instance.latest,
       'popular': instance.popular,
+      'suggested': instance.suggested,
+      'monthly': instance.monthly,
+    };
+
+HomeMonthGroup _$HomeMonthGroupFromJson(Map<String, dynamic> json) =>
+    HomeMonthGroup(
+      month: json['month'] as String? ?? '',
+      label: json['label'] as String? ?? '',
+      songs: (json['songs'] as List<dynamic>?)
+              ?.map((e) => HomeSong.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$HomeMonthGroupToJson(HomeMonthGroup instance) =>
+    <String, dynamic>{
+      'month': instance.month,
+      'label': instance.label,
+      'songs': instance.songs,
     };
 
 HomeSong _$HomeSongFromJson(Map<String, dynamic> json) => HomeSong(

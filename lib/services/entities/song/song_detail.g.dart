@@ -38,6 +38,7 @@ SongDetailResponseData _$SongDetailResponseDataFromJson(
               .toList() ??
           const [],
       mp3Url: json['mp3_url'] as String?,
+      mp3UrlOriginal: json['mp3_url_original'] as String?,
       xmlUrl: json['xml_url'] as String?,
       xmlUrlNew: json['xml_url_new'] as String?,
       authorScript: json['author_script'] as String? ?? '',
@@ -58,6 +59,7 @@ Map<String, dynamic> _$SongDetailResponseDataToJson(
       'singers': instance.singers,
       'types': instance.types,
       'mp3_url': instance.mp3Url,
+      'mp3_url_original': instance.mp3UrlOriginal,
       'xml_url': instance.xmlUrl,
       'xml_url_new': instance.xmlUrlNew,
       'author_script': instance.authorScript,
