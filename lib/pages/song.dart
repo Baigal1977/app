@@ -34,6 +34,23 @@ class _Model extends ChangeNotifier {
 
   late SongDetailResponse data;
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  // The constructor kicks off async detail/saved/download fetches that each
+  // notify on completion. If the user navigates away first, guard against
+  // notifying a disposed notifier (which crashes the element tree).
+  @override
+  void notifyListeners() {
+    if (_disposed) return;
+    super.notifyListeners();
+  }
+
   bool get inQueue => service<AppModel>().songs.filter((e) => e.id == id).isNotEmpty;
 
   Future<void> _resolveDownloaded() async {
@@ -195,6 +212,7 @@ class SongPage extends StatelessWidget with RouteAware {
           data.data.singers.map((e) => horizontal ? e.name : e.nameScript).join(', '),
           horizontal ? data.data.nameNew : data.data.name,
           data.data.viewCount,
+          trailing: _renderDownloadIcon(context),
         ),
         Expanded(
           child: horizontal
@@ -207,8 +225,6 @@ class SongPage extends StatelessWidget with RouteAware {
                     _renderPlay(context),
                     const SizedBox(height: 20),
                     _renderSave(context),
-                    const SizedBox(height: 20),
-                    _renderDownload(context),
                   ],
                 )
               : Row(
@@ -220,8 +236,6 @@ class SongPage extends StatelessWidget with RouteAware {
                     _renderPlay(context),
                     w26(),
                     _renderSave(context),
-                    w26(),
-                    _renderDownload(context),
                   ],
                 ),
         ),
@@ -232,6 +246,7 @@ class SongPage extends StatelessWidget with RouteAware {
   void _saveSong(BuildContext context) async {
     final model = context.read<_Model>();
     final response = await model.save();
+    if (!context.mounted) return;
 
     if (response.statusCode == HttpStatus.unauthorized) {
       push(context, const LoginPage());
@@ -240,12 +255,16 @@ class SongPage extends StatelessWidget with RouteAware {
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       _showSuccess(context);
+    } else {
+      showTopToast(context, 'Хадгалж чадсангүй (${response.statusCode})',
+          type: ToastType.error);
     }
   }
 
   void _removeSong(BuildContext context) async {
     final model = context.read<_Model>();
     final response = await model.removeSong();
+    if (!context.mounted) return;
 
     if (response.statusCode == HttpStatus.unauthorized) {
       push(context, const LoginPage());
@@ -254,6 +273,9 @@ class SongPage extends StatelessWidget with RouteAware {
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       _showSuccess(context);
+    } else {
+      showTopToast(context, 'Устгаж чадсангүй (${response.statusCode})',
+          type: ToastType.error);
     }
   }
 
@@ -538,8 +560,9 @@ class SongPage extends StatelessWidget with RouteAware {
     );
   }
 
-  Widget _renderDownload(BuildContext context) {
-    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+  /// Compact download toggle shown in the header's play-count row (both script
+  /// modes). Download / downloading / done states.
+  Widget _renderDownloadIcon(BuildContext context) {
     final downloaded = context.select((_Model v) => v.downloaded);
     final downloading = context.select((_Model v) => v.downloading);
     final icon = downloaded
@@ -561,41 +584,15 @@ class SongPage extends StatelessWidget with RouteAware {
       }
     }
 
-    if (horizontal) {
-      return _renderActionRow(
-        icon: _renderActionCircle(icon: icon, active: downloaded),
-        label: downloaded
-            ? 'Татсан'
-            : (downloading ? 'Татаж байна...' : 'Татах'),
-        active: downloaded,
-        disabled: downloading,
-        onTap: run,
-      );
-    }
-
     return GestureDetector(
       onTap: run,
-      behavior: HitTestBehavior.translucent,
+      behavior: HitTestBehavior.opaque,
       child: Opacity(
         opacity: downloading ? 0.5 : 1.0,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 24,
-              color: downloaded ? const Color(0xff9540ef) : Colors.white,
-            ),
-            h20(),
-            MongolText(
-              'ᠲᠠᠲᠠᠬᠤ',
-              style: TextStyle(
-                color: downloaded ? const Color(0xff9540ef) : Colors.white,
-                fontSize: 24,
-                fontFamily: 'ClassicalMongolianDashitseden',
-              ),
-            ),
-          ],
+        child: Icon(
+          icon,
+          size: 22,
+          color: const Color(0xffa63de5),
         ),
       ),
     );

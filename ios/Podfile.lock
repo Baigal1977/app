@@ -18,6 +18,10 @@ PODS:
   - path_provider_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
+  - screen_protector (1.5.1):
+    - Flutter
+    - ScreenProtectorKit (= 1.5.1)
+  - ScreenProtectorKit (1.5.1)
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -38,6 +42,7 @@ DEPENDENCIES:
   - just_audio (from `.symlinks/plugins/just_audio/ios`)
   - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
   - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
+  - screen_protector (from `.symlinks/plugins/screen_protector/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
   - sqflite (from `.symlinks/plugins/sqflite/ios`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
@@ -46,6 +51,7 @@ DEPENDENCIES:
 SPEC REPOS:
   trunk:
     - FMDB
+    - ScreenProtectorKit
 
 EXTERNAL SOURCES:
   audio_service:
@@ -64,6 +70,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/package_info_plus/ios"
   path_provider_foundation:
     :path: ".symlinks/plugins/path_provider_foundation/darwin"
+  screen_protector:
+    :path: ".symlinks/plugins/screen_protector/ios"
   shared_preferences_foundation:
     :path: ".symlinks/plugins/shared_preferences_foundation/darwin"
   sqflite:
@@ -83,11 +91,13 @@ SPEC CHECKSUMS:
   just_audio: 6c031bb61297cf218b4462be616638e81c058e97
   package_info_plus: ae4a63389b62b5be8544b36bfc5b069617938813
   path_provider_foundation: 0f28622a447f952060798e710afcae6800d1dfa0
+  screen_protector: 18c6aca2dc5d2a832f6787a5318f97f03e9d3150
+  ScreenProtectorKit: 6ceb3e0808341a9bc15d175bff40dfdd4b32da71
   shared_preferences_foundation: 84ce365ee5ce19a94de8ece53db7142d35141a5b
   sqflite: 5b24d06a453c198c13b305ceea4b4286cc07cfe4
   url_launcher_ios: b7f13d9491e07f5230bf3e056ab68678f896980a
   wakelock: cc82bb76a8260a57c002d11c0a508b434618379f
 
-PODFILE CHECKSUM: b675739a68f11e32d0fb035bf056bfdba2067eb2
+PODFILE CHECKSUM: 435b7915edee0248eb170a27f3d0bbf25f770918
 
 COCOAPODS: 1.16.2

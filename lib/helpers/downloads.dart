@@ -13,13 +13,19 @@ class DownloadedSong {
   final SongDetailResponseData song;
   final String mp3Path;
 
-  DownloadedSong(this.song, this.mp3Path);
+  /// When it was downloaded (epoch millis). 0 for legacy entries saved before
+  /// this was tracked — they sort to the bottom.
+  final int downloadedAt;
 
-  Map<String, dynamic> toJson() => {'song': song.toJson(), 'path': mp3Path};
+  DownloadedSong(this.song, this.mp3Path, {this.downloadedAt = 0});
+
+  Map<String, dynamic> toJson() =>
+      {'song': song.toJson(), 'path': mp3Path, 'downloadedAt': downloadedAt};
 
   factory DownloadedSong.fromJson(Map<String, dynamic> j) => DownloadedSong(
         SongDetailResponseData.fromJson(j['song'] as Map<String, dynamic>),
         j['path'] as String,
+        downloadedAt: (j['downloadedAt'] as int?) ?? 0,
       );
 }
 
@@ -71,8 +77,12 @@ class DownloadsService {
     return await File(d.mp3Path).exists() ? d.mp3Path : null;
   }
 
-  Future<List<DownloadedSong>> list() async =>
-      (await _load()).values.toList();
+  /// Downloaded songs, newest download first.
+  Future<List<DownloadedSong>> list() async {
+    final items = (await _load()).values.toList();
+    items.sort((a, b) => b.downloadedAt.compareTo(a.downloadedAt));
+    return items;
+  }
 
   /// Download the karaoke/backing track to local storage. Throws on failure.
   Future<void> download(SongDetailResponseData song) async {
@@ -87,7 +97,11 @@ class DownloadsService {
     await file.writeAsBytes(res.bodyBytes);
 
     final map = await _load();
-    map[song.id.toString()] = DownloadedSong(song, file.path);
+    map[song.id.toString()] = DownloadedSong(
+      song,
+      file.path,
+      downloadedAt: DateTime.now().millisecondsSinceEpoch,
+    );
     await _save(map);
   }
 

@@ -16,17 +16,27 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
 
 class _Model extends ChangeNotifier {
   bool loading = true;
   late TypeListResponse items;
   var controller = ScrollController();
 
-  _Model() {
-    loading = true;
-    notifyListeners();
+  bool _disposed = false;
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (_disposed) return;
+    super.notifyListeners();
+  }
+
+  _Model() {
     final api = service<ApiService>();
     api.types().then((value) {
       items = value;
@@ -61,10 +71,7 @@ class TypesPage extends StatelessWidget {
       body: BackgroundImage(
         child: ChangeNotifierProvider(
           create: (_) => _Model(),
-          builder: (context, _) => AnimatedSwitcher(
-            duration: 300.milliseconds,
-            child: _renderBody(context),
-          ),
+          builder: (context, _) => _renderBody(context),
         ),
       ),
     );
@@ -87,8 +94,8 @@ class TypesPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (MediaQuery.of(context).padding.top > 0) h24(),
-            const Spacer(),
+            // Clear the transparent app-bar / back button, no more.
+            SizedBox(height: MediaQuery.of(context).padding.top + 64),
             Text(
               'Дуртай дуугаа сонсоод, дуул',
               style: GoogleFonts.mulish(

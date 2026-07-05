@@ -17,6 +17,7 @@ class NewSongHeader extends StatefulWidget {
     this.singerName,
     this.songName,
     this.playCount, {
+    this.trailing,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class NewSongHeader extends StatefulWidget {
   final String singerName;
   final String songName;
   final int playCount;
+
+  /// Optional widget shown to the left of the play-count (e.g. download icon).
+  final Widget? trailing;
 
   @override
   State<NewSongHeader> createState() => _NewSongHeaderState();
@@ -161,23 +165,32 @@ class _NewSongHeaderState extends State<NewSongHeader> {
               ),
             ),
           Positioned(
+            left: 35,
             right: 35,
             bottom: 18,
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const HeroIcon(
-                  HeroIcons.microphone,
-                  color: Color(0xffa63de5),
-                  size: 18,
-                ),
-                w6(),
-                Text(
-                  widget.playCount.toString(),
-                  style: GoogleFonts.mulish(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
+                // Download on the far left, play-count on the far right.
+                widget.trailing ?? const SizedBox.shrink(),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const HeroIcon(
+                      HeroIcons.microphone,
+                      color: Color(0xffa63de5),
+                      size: 18,
+                    ),
+                    w6(),
+                    Text(
+                      widget.playCount.toString(),
+                      style: GoogleFonts.mulish(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

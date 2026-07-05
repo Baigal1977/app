@@ -54,7 +54,7 @@ class QueueBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
         child: Material(
           elevation: 8,
           borderRadius: BorderRadius.circular(16),

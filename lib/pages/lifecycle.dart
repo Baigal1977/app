@@ -95,18 +95,10 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
         if (currentSongId <= 0) return child;
         if (!showNowPlaying) return child;
 
+        // Home already shows its own QueueBar mini-player in the bottom nav —
+        // don't stack a second (old-style) now-playing card over it.
         if (isHome) {
-          return Stack(
-            children: [
-              Positioned.fill(child: child),
-              Positioned(
-                left: 36,
-                right: 36,
-                bottom: MediaQuery.of(context).padding.bottom + 100,
-                child: _renderNowPlaying(context, false),
-              ),
-            ],
-          );
+          return child;
         }
 
         return Column(

@@ -97,7 +97,10 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayme
     return http.post(
       Uri.parse('${ApiService.baseUrl}$finalUrl'),
       headers: defaultHeaders,
-      body: jsonEncode(body),
+      // Body-less POSTs (save/remove/play/view) must still send a valid JSON
+      // object — `jsonEncode(null)` produces the string "null", which the
+      // server's strict JSON body-parser rejects with 400.
+      body: jsonEncode(body ?? {}),
     );
   }
 }

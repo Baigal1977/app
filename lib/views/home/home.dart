@@ -109,6 +109,7 @@ class HomeTabSectionView extends StatelessWidget {
 
     if (horizontal) {
       return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -186,6 +187,7 @@ class HomeTabSectionView extends StatelessWidget {
 
     if (horizontal) {
       return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -260,6 +262,7 @@ class HomeTabSectionView extends StatelessWidget {
 
     if (horizontal) {
       return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -76,7 +76,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
   Widget _renderBottomBar(BuildContext context) {
     final currentIndex = context.select((AppModel v) => v.tabIdx);
     return Container(
-      height: 84 + MediaQuery.of(context).padding.bottom,
+      height: 66 + MediaQuery.of(context).padding.bottom,
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
       decoration: const BoxDecoration(
         color: Colors.black,
@@ -220,7 +220,9 @@ class _HomePageState extends State<HomePage> with RouteAware {
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const QueueBar(),
+            // Hide the mini-player on the profile tab — it clutters that page.
+            if (context.select((AppModel v) => v.tabIdx) != AppModel.tabTypes)
+              const QueueBar(),
             _renderBottomBar(context),
           ],
         ),

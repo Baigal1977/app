@@ -33,6 +33,7 @@ import 'package:sprintf/sprintf.dart';
 import 'package:supercharged/supercharged.dart';
 import 'package:http/http.dart' as http;
 import 'package:wakelock/wakelock.dart';
+import 'package:screen_protector/screen_protector.dart';
 import 'package:xml2json/xml2json.dart';
 
 class _Model extends ChangeNotifier {
@@ -65,6 +66,9 @@ class _Model extends ChangeNotifier {
   late AudioPlayerHandler handler;
 
   int countdown = 0;
+  // Sticky: true once playback first reaches the lyrics. Keeps the lyrics view
+  // up when seeking back or switching source, instead of flipping to the header.
+  bool lyricsBegun = false;
   Duration currentPosition = 0.seconds;
   PlayerState playerState = PlayerState(false, ProcessingState.idle);
 
@@ -77,6 +81,11 @@ class _Model extends ChangeNotifier {
 
   /// false = karaoke/backing track (mp3Url), true = original with vocals.
   bool vocalMode = false;
+
+  /// True while switching source (karaoke↔vocal). `setUrl` briefly reports
+  /// position 0, which would jerk the lyrics back to the first line — ignore
+  /// position events until the seek-back completes.
+  bool _switching = false;
 
   Duration get firstLyricStarts => Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
 
@@ -207,6 +216,10 @@ class _Model extends ChangeNotifier {
   void updateCountdown() {
     if (lyrics.isEmpty) return;
 
+    if (currentPosition.inMilliseconds >= lyrics.first.startTime) {
+      lyricsBegun = true;
+    }
+
     if (currentPosition.inMilliseconds < lyrics.first.startTime) {
       final dur = Duration(milliseconds: lyrics.first.startTime);
       countdown = (dur - currentPosition).inSeconds;
@@ -293,7 +306,12 @@ class _Model extends ChangeNotifier {
     if (karaoke == null || vocal == null) return;
     vocalMode = !vocalMode;
     notifyListeners();
-    await handler.switchSource(vocalMode ? vocal : karaoke);
+    _switching = true;
+    try {
+      await handler.switchSource(vocalMode ? vocal : karaoke);
+    } finally {
+      _switching = false;
+    }
   }
 
   void subscribe() {
@@ -306,11 +324,17 @@ class _Model extends ChangeNotifier {
 
     _subscriptionPosition = handler.player().positionStream.listen((event) {
       if (!_mounted) return;
+      // Ignore the transient 0 that setUrl emits during a source switch so the
+      // lyrics don't snap back to the first line.
+      if (_switching) return;
 
       GetIt.instance<AppModel>().currentPosition = currentPosition;
 
       currentPosition = event;
-      totalDuration = handler.player().duration;
+      // Keep the last known duration — during a karaoke↔vocal source switch the
+      // player briefly reports null, which would otherwise blank the lyrics.
+      final dur = handler.player().duration;
+      if (dur != null) totalDuration = dur;
 
       updateCountdown();
 
@@ -384,6 +408,14 @@ class _Model extends ChangeNotifier {
     });
 
     notifyListeners();
+  }
+
+  // Async load/payment callbacks can land after the player is popped; don't
+  // notify a disposed notifier (crashes the element tree).
+  @override
+  void notifyListeners() {
+    if (!_mounted) return;
+    super.notifyListeners();
   }
 
   @override
@@ -486,6 +518,21 @@ class KaraokePage extends StatefulWidget {
 
 class _KaraokePageState extends State<KaraokePage> with RouteAware {
   @override
+  void initState() {
+    super.initState();
+    // Block screenshots / screen recording while the player (lyrics) is open.
+    // Android: FLAG_SECURE (fully blocks). iOS: content shows black in captures.
+    ScreenProtector.preventScreenshotOn();
+  }
+
+  @override
+  void dispose() {
+    ScreenProtector.preventScreenshotOff();
+    AppModel.routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
   void didChangeDependencies() {
     AppModel.routeObserver.subscribe(this, ModalRoute.of(context)!);
     super.didChangeDependencies();
@@ -524,14 +571,20 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
 
     final data = context.select((_Model v) => v.data);
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
-    final started = context.select((_Model v) => v.countdown <= 3);
+    // Sticky once lyrics begin, so seeking / source-switch keeps the lyrics up.
+    final started = context.select((_Model v) => v.lyricsBegun);
     final author = context.select((_Model v) => v.author);
     final composer = context.select((_Model v) => v.composer);
 
-    return Column(
+    return Stack(
       children: [
-        Expanded(
-          child: Stack(
+        // Cycling scenery backdrop only once lyrics begin. The intro keeps the
+        // singer header on the plain backdrop (no random image there).
+        if (started) const Positioned.fill(child: LyricsBackground()),
+        Column(
+          children: [
+            Expanded(
+              child: Stack(
             children: [
               Positioned.fill(
                 child: !started
@@ -549,8 +602,15 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
               _renderTimer(context),
               Positioned(
                 left: 26,
+                right: 26,
                 top: 26 + MediaQuery.of(context).padding.top,
-                child: renderLeading(context),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    renderLeading(context),
+                    _renderQueueButton(context),
+                  ],
+                ),
               ),
             ],
           ),
@@ -559,18 +619,8 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
         _renderPlayerInfo(context),
         h20(),
         SizedBox(height: MediaQuery.of(context).padding.bottom),
-      ],
-    );
-
-    return const Stack(
-      children: [
-        // _renderBackgroundSlide(context),
-        // _renderLyrics(context),
-        // _renderTimer(context),
-        // _renderProgressBar(context),
-        // _renderButtons(context),
-        // _renderInfo(context),
-        // _renderTopButtons(context),
+          ],
+        ),
       ],
     );
   }
@@ -637,20 +687,15 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
 
     if (totalDuration == null) return Container();
 
-    return Container(
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/icons/Layer_1-1.png'),
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: NewLyrics(
-        lyrics: horizontal ? _v(context).lyricsNew : _v(context).lyrics,
-        playing: playing,
-        currentPosition: currentPosition,
-        totalDuration: totalDuration,
-        key: ValueKey(started),
-      ),
+    // No decoration image here — the lyrics sit directly on the player's
+    // random scenery backdrop (BackgroundImage), which shows through only once
+    // lyrics render (the intro shows the singer header instead).
+    return NewLyrics(
+      lyrics: horizontal ? _v(context).lyricsNew : _v(context).lyrics,
+      playing: playing,
+      currentPosition: currentPosition,
+      totalDuration: totalDuration,
+      key: ValueKey(started),
     );
   }
 
@@ -948,42 +993,26 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
     context.read<_Model>().seekTo(total * ratio);
   }
 
-  /// Karaoke ↔ vocal (singer) track toggle. Only shown when a vocal track
-  /// exists (`mp3UrlOriginal`).
-  Widget _renderVocalToggle(BuildContext context) {
+  /// Karaoke ↔ vocal (singer) track toggle, shown as an icon in the controls
+  /// row. Only tappable when a vocal track exists (`mp3UrlOriginal`); otherwise
+  /// an empty slot keeps the row balanced. Crossed-mic = karaoke (no vocals),
+  /// mic = the singer's voice is on.
+  Widget _renderVocalToggleIcon(BuildContext context) {
+    final hasVocal =
+        context.select((_Model v) => v.data.data.mp3UrlOriginal) != null;
+    if (!hasVocal) return const SizedBox(width: 44);
+
     final vocal = context.select((_Model v) => v.vocalMode);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => context.read<_Model>().toggleVocal(),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withOpacity(0.12)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                vocal ? Icons.mic_rounded : Icons.music_note_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                vocal ? 'Дуучин дуулж байна' : 'Karaoke',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'Mulish',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+    return GestureDetector(
+      onTap: () => context.read<_Model>().toggleVocal(),
+      behavior: HitTestBehavior.translucent,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Icon(
+          vocal ? Icons.mic_rounded : Icons.mic_off_rounded,
+          color: vocal ? Colors.white : const Color(0xffa63de5),
+          size: 26,
         ),
       ),
     );
@@ -1089,17 +1118,15 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
             ],
           ),
           h12(),
-          if (context.select((_Model v) => v.data.data.mp3UrlOriginal) != null)
-            _renderVocalToggle(context),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _renderQueueButton(context),
+              const SizedBox(width: 44),
               _renderPrevButton(context),
               _renderPlayButton(context),
               _renderNextButton(context),
-              const SizedBox(width: 44),
+              _renderVocalToggleIcon(context),
             ],
           ),
         ],
@@ -1113,8 +1140,8 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
       onTap: () => push(context, const QueuePage()),
       behavior: HitTestBehavior.translucent,
       child: SizedBox(
-        width: 44,
-        height: 44,
+        width: 52,
+        height: 52,
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
@@ -1122,7 +1149,7 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
             const Icon(
               Icons.queue_music,
               color: Colors.white,
-              size: 26,
+              size: 34,
             ),
             if (count > 0)
               Positioned(
