@@ -12,7 +12,7 @@ import 'package:gerkaraoke/services/api/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayment {
-  static String baseUrl = 'https://www.gerkaraoke.com/api/v1';
+  static String baseUrl = 'https://karaokemn-production.up.railway.app/api/v1';
 
   ApiService() {
     if (MyApp.debug) {

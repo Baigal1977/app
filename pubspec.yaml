@@ -30,7 +30,7 @@ dependencies:
   just_audio: ^0.9.21
   just_debounce_it: ^4.1.0
   logger: ^1.1.0
-  mongol: ^6.0.1
+  mongol: ^5.0.0
   ms_material_color: ^1.0.0
   package_info_plus: ^3.1.2
   provider: ^6.0.2
