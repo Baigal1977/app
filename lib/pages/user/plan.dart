@@ -254,7 +254,7 @@ class PlanPage extends StatelessWidget {
       actions: [
         MongolTextButton(
           child: const MongolText(
-            "ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ᠎ᠠ",
+            "ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ ᠠ",
             style: TextStyle(
               fontFamily: 'ClassicalMongolianDashitseden',
               color: Color(0xfff2f4f7),

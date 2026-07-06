@@ -128,7 +128,7 @@ class PaymentPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             MongolText(
-              'ᠬᠤᠭᠤᠴᠠᠭ᠎ᠠ\nᠳᠠᠭᠤᠰᠤᠭᠰᠠᠨ\nᠲᠤᠯᠠ\nᠳᠠᠬᠢᠨ\nᠰᠤᠩᠭᠠᠨ᠎ᠠ\nᠤᠤ',
+              'ᠬᠤᠭᠤᠴᠠᠭ ᠠ\nᠳᠠᠭᠤᠰᠤᠭᠰᠠᠨ\nᠲᠤᠯᠠ\nᠳᠠᠬᠢᠨ\nᠰᠤᠩᠭᠠᠨ ᠠ\nᠤᠤ',
               textAlign: MongolTextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'MongolianScript'),
             ),

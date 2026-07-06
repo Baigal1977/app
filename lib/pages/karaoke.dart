@@ -162,7 +162,7 @@ class _Model extends ChangeNotifier {
         //     it heavily.
         var raw = utf8.decode(value.bodyBytes);
         if (raw.startsWith('﻿')) raw = raw.substring(1);
-        raw = raw.replaceAll('᠎', '');
+        raw = raw.replaceAll('\u180E', '');
         transformer.parse(raw);
 
         final jsonString = transformer.toBadgerfish();
@@ -1004,7 +1004,7 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
                   if (data.data.composerScript.isNotEmpty || data.data.authorScript.isNotEmpty) w12(),
                   if (data.data.composerScript.isNotEmpty)
                     MongolText(
-                      'ᠠᠶ᠎ᠠ: ${data.data.composerScript}',
+                      'ᠠᠶ ᠠ: ${data.data.composerScript}',
                       style: const TextStyle(
                         fontFamily: 'MongolianScript',
                         fontSize: 21,

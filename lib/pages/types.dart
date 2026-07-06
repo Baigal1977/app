@@ -141,7 +141,7 @@ class TypesPage extends StatelessWidget {
               ),
               h20(),
               const MongolText(
-                'ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ',
+                'ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ',
                 style: TextStyle(
                   color: Color(0xb2ffffff),
                   fontSize: 16,

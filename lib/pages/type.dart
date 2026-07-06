@@ -235,7 +235,7 @@ class TypePage extends StatelessWidget {
               bottom: 28 + MediaQuery.of(context).padding.bottom,
             ),
             child: NewSearchVertical(
-              hint: 'ᠳᠠᠭᠤᠨ ᠤ᠋ ᠨᠡᠷ᠎ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
+              hint: 'ᠳᠠᠭᠤᠨ ᠤ᠋ ᠨᠡᠷ ᠡ ᠪᠡᠷ ᠬᠠᠶᠢᠬᠤ',
               onChange: (e) => _v(context).setSearchValue(e),
             ),
           ),

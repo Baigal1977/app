@@ -478,7 +478,7 @@ class _PaymentQrPageState extends State<PaymentQrPage> {
           actions: [
             MongolTextButton(
               child: const MongolText(
-                'ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ᠎ᠠ',
+                'ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ ᠠ',
                 style: TextStyle(
                   fontFamily: 'MongolianScript',
                   color: Color(0xfff2f4f7),

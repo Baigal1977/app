@@ -242,7 +242,7 @@ class ForgotPasswordPage extends StatelessWidget {
             borderRadius: BorderRadius.all(Radius.circular(21)),
           ),
           content: const MongolText(
-            "ᠲᠠᠨ ᠤ᠋ ᠣᠷᠤᠭᠤᠯᠤᠭᠰᠠᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ\nᠪᠤᠷᠤᠭᠤ ᠪᠠᠶᠢᠨ᠎ᠠ᠃",
+            "ᠲᠠᠨ ᠤ᠋ ᠣᠷᠤᠭᠤᠯᠤᠭᠰᠠᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ\nᠪᠤᠷᠤᠭᠤ ᠪᠠᠶᠢᠨ ᠠ᠃",
             style: TextStyle(
               fontFamily: 'ClassicalMongolianDashitseden',
               color: Color(0xfff2f4f7),
@@ -255,7 +255,7 @@ class ForgotPasswordPage extends StatelessWidget {
           actions: [
             MongolTextButton(
               child: const MongolText(
-                "ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ᠎ᠠ",
+                "ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ ᠠ",
                 style: TextStyle(
                   fontFamily: 'ClassicalMongolianDashitseden',
                   color: Color(0xfff2f4f7),

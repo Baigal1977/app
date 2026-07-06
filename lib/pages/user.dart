@@ -113,7 +113,7 @@ class UserPage extends StatelessWidget with RouteAware {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const MongolText(
-            'ᠲᠠ ᠨᠡᠪᠲᠡᠷᠡᠨ ᠣᠷᠣᠭᠰᠠᠨ ᠢᠶᠠᠷ ᠪᠦᠬᠦ\nᠳᠠᠭᠤᠤ ᠶᠢ ᠳᠠᠭᠤᠯᠠᠬᠤ ᠪᠣᠯᠤᠮᠵᠢ ᠲᠠᠢ ᠪᠣᠯᠤᠨ᠎ᠠ',
+            'ᠲᠠ ᠨᠡᠪᠲᠡᠷᠡᠨ ᠣᠷᠣᠭᠰᠠᠨ ᠢᠶᠠᠷ ᠪᠦᠬᠦ\nᠳᠠᠭᠤᠤ ᠶᠢ ᠳᠠᠭᠤᠯᠠᠬᠤ ᠪᠣᠯᠤᠮᠵᠢ ᠲᠠᠢ ᠪᠣᠯᠤᠨ ᠠ',
             style: TextStyle(fontFamily: 'MongolianScript'),
             textAlign: MongolTextAlign.center,
           ),
@@ -152,7 +152,7 @@ class UserPage extends StatelessWidget with RouteAware {
     return MongolElevatedButton(
       onPressed: () => push(context, const PaymentPage()),
       child: const MongolText(
-        'ᠬᠤᠭᠤᠴᠠᠭ᠎ᠠ ᠰᠤᠩᠭᠠᠬᠤ',
+        'ᠬᠤᠭᠤᠴᠠᠭ ᠠ ᠰᠤᠩᠭᠠᠬᠤ',
         style: TextStyle(fontFamily: 'MongolianScript'),
       ),
     );

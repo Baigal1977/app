@@ -32,23 +32,66 @@ class HomeTabUserView extends StatelessWidget {
 
   Widget _renderAuth(BuildContext context) {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
-    if (horizontal) {
-      return Padding(
-        padding: const EdgeInsets.all(42),
+
+    // Login redesign: full-bleed photo fading into black, headline + gradient
+    // CTA. Same composition in both scripts; bichig lays the texts and the
+    // button out vertically.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Colors.black),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: MediaQuery.of(context).size.height * 0.88,
+          child: Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/img/login_bg.jpg'),
+                fit: BoxFit.cover,
+                alignment: Alignment(0, -0.4),
+              ),
+            ),
+            // Dim slightly overall and dissolve into the black lower half so
+            // the copy stays readable.
+            foregroundDecoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x33000000),
+                  Color(0x33000000),
+                  Colors.black,
+                ],
+                stops: [0.0, 0.42, 1.0],
+              ),
+            ),
+          ),
+        ),
+        horizontal
+            ? _renderAuthHorizontal(context)
+            : _renderAuthVertical(context),
+      ],
+    );
+  }
+
+  Widget _renderAuthHorizontal(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(42, 0, 42, 48),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            h24(),
             Text(
-              "ДУРТАЙ ДУУТАЙГАА ХАМТДАА",
+              "ДУРТАЙ ДУУТАЙГАА\nХАМТДАА",
               style: GoogleFonts.mulish(
-                color: const Color(0xffffffff),
+                color: Colors.white,
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
-                fontStyle: FontStyle.normal,
+                height: 1.3,
               ),
-              textAlign: TextAlign.center,
             ),
             h12(),
             Text(
@@ -57,24 +100,14 @@ class HomeTabUserView extends StatelessWidget {
                 color: const Color(0xfff2f4f7),
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
-                fontStyle: FontStyle.normal,
               ),
-              textAlign: TextAlign.center,
             ),
             h36(),
-            GestureDetector(
-              onTap: () => push(context, const LoginPage()),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xff9747ff),
-                      Color(0xff830276),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                ),
+            Center(
+              child: _gradientButton(
+                width: 220,
+                height: 51,
+                onTap: () => push(context, const LoginPage()),
                 child: Text(
                   'Нэвтрэх',
                   style: GoogleFonts.mulish(
@@ -86,109 +119,127 @@ class HomeTabUserView extends StatelessWidget {
               ),
             ),
             h20(),
-            GestureDetector(
-              onTap: () => push(context, const RegisterPage()),
-              child: Text(
-                'Бүртгүүлэх',
-                style: GoogleFonts.mulish(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+            Center(
+              child: GestureDetector(
+                onTap: () => push(context, const RegisterPage()),
+                behavior: HitTestBehavior.translucent,
+                child: Text(
+                  'Бүртгүүлэх',
+                  style: GoogleFonts.mulish(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            )
+            ),
           ],
         ),
-      );
-    }
+      ),
+    );
+  }
 
-    return Padding(
-      padding: const EdgeInsets.all(42),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MongolText(
-                'ᠳᠤᠷᠠᠲᠠᠢ ᠳᠠᠭᠤᠤ',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  fontFamily: 'ClassicalMongolianDashitseden',
-                ),
-              ),
-              MongolText(
-                'ᠲᠠᠢ ᠪᠠᠨ ᠬᠠᠮᠲᠤ',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  fontFamily: 'ClassicalMongolianDashitseden',
-                ),
-              ),
-              MongolText(
-                "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
-                style: TextStyle(
-                  fontFamily: 'ClassicalMongolianDashitseden',
-                  color: Color(0xb2ffffff),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  fontStyle: FontStyle.normal,
-                ),
-              ),
-            ],
-          ),
-          w12(),
-          Expanded(child: Container()),
-          w12(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              GestureDetector(
-                onTap: () => push(context, const LoginPage()),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [
-                        Color(0xff9747ff),
-                        Color(0xff830276),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(24),
+  Widget _renderAuthVertical(BuildContext context) {
+    return SafeArea(
+      child: Align(
+        // The design's content band sits just below the vertical middle.
+        alignment: const Alignment(0, 0.55),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 28, right: 44),
+          child: SizedBox(
+            height: 250,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const MongolText(
+                  'ᠳᠤᠷᠠᠲᠠᠢ ᠳᠠᠭᠤᠤ',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontFamily: 'ClassicalMongolianDashitseden',
                   ),
+                ),
+                const MongolText(
+                  'ᠲᠠᠢ ᠪᠠᠨ ᠬᠠᠮᠲᠤ',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                  ),
+                ),
+                w16(),
+                const MongolText(
+                  "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
+                  style: TextStyle(
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                    color: Color(0xb2f2f4f7),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                const Spacer(),
+                _gradientButton(
+                  width: 64,
+                  height: 233,
+                  vertical: true,
+                  onTap: () => push(context, const LoginPage()),
                   child: const MongolText(
                     "ᠨᠡᠪᠲᠡᠷᠡᠬᠦ",
                     style: TextStyle(
                       fontFamily: 'ClassicalMongolianDashitseden',
                       color: Color(0xfff2f4f7),
-                      fontSize: 26,
+                      fontSize: 24,
                       fontWeight: FontWeight.w400,
-                      fontStyle: FontStyle.normal,
                     ),
                   ),
                 ),
-              ),
-              w20(),
-              GestureDetector(
-                onTap: () => push(context, const RegisterPage()),
-                child: const MongolText(
-                  "ᠪᠥᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ",
-                  style: TextStyle(
-                    fontFamily: 'ClassicalMongolianDashitseden',
-                    color: Color(0xfff2f4f7),
-                    fontSize: 26,
-                    fontWeight: FontWeight.w400,
-                    fontStyle: FontStyle.normal,
+                w20(),
+                GestureDetector(
+                  onTap: () => push(context, const RegisterPage()),
+                  behavior: HitTestBehavior.translucent,
+                  child: const MongolText(
+                    "ᠪᠥᠷᠢᠳᠬᠡᠭᠦᠯᠬᠦ",
+                    style: TextStyle(
+                      fontFamily: 'ClassicalMongolianDashitseden',
+                      color: Color(0xfff2f4f7),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
-              ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _gradientButton({
+    required Widget child,
+    required VoidCallback onTap,
+    double? width,
+    double? height,
+    bool vertical = false,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: width,
+        height: height,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: vertical ? Alignment.topCenter : Alignment.centerLeft,
+            end: vertical ? Alignment.bottomCenter : Alignment.centerRight,
+            colors: const [
+              Color(0xff9747ff),
+              Color(0xff830276),
             ],
           ),
-        ],
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: child,
       ),
     );
   }
@@ -386,7 +437,7 @@ class HomeTabUserView extends StatelessWidget {
                     _renderCardNew(
                       context,
                       'Vector.svg',
-                      'ᠬᠣᠯᠪᠤᠭ᠎ᠠ ᠪᠠᠷᠢᠬᠤ',
+                      'ᠬᠣᠯᠪᠤᠭ ᠠ ᠪᠠᠷᠢᠬᠤ',
                       () => push(context, const ContactPage()),
                     ),
                   ],

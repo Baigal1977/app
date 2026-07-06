@@ -231,8 +231,8 @@ class PromoPage extends StatelessWidget {
         dialog = _dialog(
           context,
           success
-              ? 'ᠲᠠᠨ ᠤ ᠣᠷᠣᠭᠤᠯᠤᠭᠰᠠᠨ ᠫᠷᠣᠮᠣ ᠺᠣᠳ᠋ ᠠᠮᠵᠢᠯᠲᠠ ᠲᠠᠢ᠃'
-              : 'ᠲᠠᠨ ᠤ᠋ ᠣᠷᠤᠭᠤᠯᠤᠭᠰᠠᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ\nᠪᠤᠷᠤᠭᠤ ᠪᠠᠶᠢᠨ᠎ᠠ᠃',
+              ? 'ᠲᠠᠨ ᠤ ᠣᠷᠣᠭᠤᠯᠤᠭᠰᠠᠨ ᠫᠷᠣᠮᠣ ᠺᠣᠳ᠋ ᠠᠮᠵᠢᠯᠲᠠ ᠲᠠᠢ᠃'
+              : 'ᠲᠠᠨ ᠤ᠋ ᠣᠷᠤᠭᠤᠯᠤᠭᠰᠠᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ\nᠪᠤᠷᠤᠭᠤ ᠪᠠᠶᠢᠨ ᠠ᠃',
         );
       }
 
@@ -312,7 +312,7 @@ class PromoPage extends StatelessWidget {
       actions: [
         MongolTextButton(
           child: const MongolText(
-            "ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ᠎ᠠ",
+            "ᠣᠶᠢᠯᠠᠭᠠᠯᠤᠭ ᠠ",
             style: TextStyle(
               fontFamily: 'ClassicalMongolianDashitseden',
               color: Color(0xfff2f4f7),

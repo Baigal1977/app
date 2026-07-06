@@ -120,13 +120,13 @@ class HomeTabSectionView extends StatelessWidget {
 
   /// Traditional-script month title built from `month` ("YYYY-MM"), since the
   /// API's `label` is Cyrillic only ("2026 оны 7-р сар"). Uses Mongolian
-  /// digits (U+1810–U+1819): "᠒᠐᠒᠖ ᠣᠨ ᠤ ᠗ ᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ".
+  /// digits (U+1810–U+1819): "᠒᠐᠒᠖ ᠣᠨ ᠤ ᠗ ᠳᠤᠭᠠᠷ ᠰᠠᠷ ᠠ".
   String _bichigMonthLabel(HomeMonthGroup g) {
     final parts = g.month.split('-');
     if (parts.length < 2) return g.label;
     final year = _mongolDigits(parts[0]);
     final month = _mongolDigits('${int.tryParse(parts[1]) ?? parts[1]}');
-    return '$year ᠣᠨ ᠤ $month ᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ';
+    return '$year ᠣᠨ ᠤ $month ᠳᠤᠭᠠᠷ ᠰᠠᠷ ᠠ';
   }
 
   String _mongolDigits(String input) => input.replaceAllMapped(
@@ -237,7 +237,7 @@ class HomeTabSectionView extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', 'ᠰᠢᠨ᠎ᠡ᠎ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ', items)),
+                onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', 'ᠰᠢᠨ ᠡ ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ', items)),
                 child: Text(
                   'Бүгдийг үзэх',
                   style: GoogleFonts.mulish(
@@ -266,9 +266,9 @@ class HomeTabSectionView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
-          onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', 'ᠰᠢᠨ᠎ᠡ᠎ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ', items)),
+          onTap: () => push(context, SongListPage('Шинээр нэмэгдсэн', 'ᠰᠢᠨ ᠡ ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ', items)),
           child: const MongolText(
-            'ᠰᠢᠨ᠎ᠡ᠎ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ',
+            'ᠰᠢᠨ ᠡ ᠪᠡᠷ ᠨᠡᠮᠡᢉᠳᠡᢉᠰᠡᠨ',
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,

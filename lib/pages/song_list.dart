@@ -129,7 +129,7 @@ class SongListPage extends StatelessWidget {
               ),
               h36(),
               const MongolText(
-                "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
+                "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
                 style: TextStyle(
                   fontFamily: 'ClassicalMongolianDashitseden',
                   color: Color(0xb2ffffff),
