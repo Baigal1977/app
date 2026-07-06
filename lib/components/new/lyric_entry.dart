@@ -12,12 +12,16 @@ class NewLyricEntry extends StatefulWidget {
     this.entry,
     this.start,
     this.current, {
+    required this.vertical,
     super.key,
   });
 
   final LyricEntry entry;
   final int start;
   final Duration current;
+
+  /// Vertical Mongol-bichig rendering — set per song, not per app mode.
+  final bool vertical;
 
   @override
   State<NewLyricEntry> createState() => _NewLyricEntryState();
@@ -65,7 +69,7 @@ class _NewLyricEntryState extends State<NewLyricEntry> with AnimationMixin {
 
   @override
   Widget build(BuildContext context) {
-    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final horizontal = !widget.vertical;
     final style = horizontal ? styleHorizontal : styleVertical;
 
     double o = 0.8;

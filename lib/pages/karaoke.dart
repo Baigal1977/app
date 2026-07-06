@@ -89,6 +89,19 @@ class _Model extends ChangeNotifier {
 
   Duration get firstLyricStarts => Duration(milliseconds: lyrics.isEmpty ? 0 : lyrics.first.startTime);
 
+  /// True when the song ships a distinct Traditional-script XML. The API's
+  /// `xml_url` falls back to the Cyrillic XML when there is none — comparing
+  /// the URL paths (tokens/expiry differ per signing) detects that. Songs
+  /// without real Traditional lyrics must render horizontally even in
+  /// bichig mode; rotated-vertical Cyrillic is unreadable.
+  bool get hasScriptLyrics {
+    final script = data.data.xmlUrl;
+    final cyrillic = data.data.xmlUrlNew;
+    if (script == null) return false;
+    if (cyrillic == null) return true;
+    return Uri.parse(script).path != Uri.parse(cyrillic).path;
+  }
+
   _Model(this.context, this.id, this.autoStart) {
     _mounted = true;
 
@@ -96,6 +109,9 @@ class _Model extends ChangeNotifier {
 
     final api = service<ApiService>();
     api.me().then((value) {
+      // Guard every context use after an await — popping the page mid-load
+      // otherwise throws "Looking up a deactivated widget's ancestor".
+      if (!_mounted) return;
       final appModel = context.read<AppModel>();
       appModel.me = value;
 
@@ -108,7 +124,9 @@ class _Model extends ChangeNotifier {
       styles = styleResult;
 
       data = await api.songDetail(id);
+      if (!_mounted) return;
       await loadLyrics();
+      if (!_mounted) return;
       loadStyle();
 
       if (handler.currentSongId == id) subscribe();
@@ -258,6 +276,7 @@ class _Model extends ChangeNotifier {
   }
 
   start() async {
+    if (!_mounted) return;
     context.read<AppModel>().currentSongId = data.data.id;
     context.read<AppModel>().currentSong = data.data;
 
@@ -267,8 +286,12 @@ class _Model extends ChangeNotifier {
     // Prefer an offline download when present — plays with no network.
     final localPath = await service<DownloadsService>().localPath(data.data.id);
     totalDuration = await handler.load(data.data, localPath: localPath);
-    Future.delayed(10.milliseconds, () => context.read<AppModel>().totalDuration = totalDuration);
+    Future.delayed(10.milliseconds, () {
+      if (!_mounted) return;
+      context.read<AppModel>().totalDuration = totalDuration;
+    });
 
+    if (!_mounted) return;
     subscribe();
 
     handler.play();
@@ -571,11 +594,12 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
 
     final data = context.select((_Model v) => v.data);
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
-    // Lyrics show immediately on open (countdown starts at 0), the header only
-    // covers long intros, and the 3-2-1 timer hands back to the lyrics.
-    // lyricsBegun keeps it sticky after that, so seeking / source-switch
-    // doesn't flip back to the header.
-    final started = context.select((_Model v) => v.lyricsBegun || v.countdown <= 3);
+    // Lyrics show as soon as the audio is ready (countdown starts at 0), the
+    // header covers the load phase and long intros, and the 3-2-1 timer hands
+    // back to the lyrics. lyricsBegun keeps it sticky after that, so seeking /
+    // source-switch doesn't flip back to the header.
+    final started = context.select((_Model v) =>
+        v.lyricsBegun || (v.countdown <= 3 && v.totalDuration != null));
     final author = context.select((_Model v) => v.author);
     final composer = context.select((_Model v) => v.composer);
 
@@ -670,12 +694,17 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
     final loading = context.select((_Model v) => v.loading);
     if (loading) return Container();
 
-    final horizontal = context.select((AppModel v) => v.directionHorizontal);
-    if (horizontal && context.select((_Model v) => v.lyrics.isEmpty)) {
+    // Vertical rendering only when the app is in bichig mode AND the song
+    // actually has Traditional lyrics; otherwise fall back to the horizontal
+    // Cyrillic view (a Cyrillic XML through the vertical renderer comes out
+    // as unreadable rotated text).
+    final vertical = !context.select((AppModel v) => v.directionHorizontal) &&
+        context.select((_Model v) => v.hasScriptLyrics);
+    if (context.select(
+        (_Model v) => (vertical ? v.lyrics : v.lyricsNew).isEmpty)) {
       return Container();
     }
-
-    if (!horizontal && context.select((_Model v) => v.lyricsNew.isEmpty)) {
+    if (context.select((_Model v) => v.lyrics.isEmpty)) {
       return Container();
     }
 
@@ -694,7 +723,8 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
     // random scenery backdrop (BackgroundImage), which shows through only once
     // lyrics render (the intro shows the singer header instead).
     return NewLyrics(
-      lyrics: horizontal ? _v(context).lyricsNew : _v(context).lyrics,
+      lyrics: vertical ? _v(context).lyrics : _v(context).lyricsNew,
+      vertical: vertical,
       playing: playing,
       currentPosition: currentPosition,
       totalDuration: totalDuration,

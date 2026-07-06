@@ -12,6 +12,7 @@ class NewLyrics extends StatefulWidget {
     required this.playing,
     required this.currentPosition,
     required this.totalDuration,
+    required this.vertical,
     super.key,
   });
 
@@ -19,6 +20,11 @@ class NewLyrics extends StatefulWidget {
   final bool playing;
   final Duration currentPosition;
   final Duration totalDuration;
+
+  /// Render as vertical Mongol-bichig columns. Driven by the SONG (does it
+  /// actually have Traditional lyrics), not the app-wide script mode —
+  /// Cyrillic-fallback lyrics must never go through the vertical renderer.
+  final bool vertical;
 
   @override
   State<NewLyrics> createState() => _NewLyricsState();
@@ -157,7 +163,7 @@ class _NewLyricsState extends State<NewLyrics> {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
-      final horizontal = context.select((AppModel v) => v.directionHorizontal);
+      final horizontal = !widget.vertical;
       return Padding(
         padding: const EdgeInsets.all(24).copyWith(
           top: 24 + MediaQuery.of(context).padding.top,
@@ -186,12 +192,17 @@ class _NewLyricsState extends State<NewLyrics> {
     if (idx == null) return Container();
 
     final e = widget.lyrics[idx];
-    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final horizontal = !widget.vertical;
 
     final children = <Widget>[];
     int start = e.startTime;
     for (var entry in e.entries) {
-      children.add(NewLyricEntry(entry, start, widget.currentPosition));
+      children.add(NewLyricEntry(
+        entry,
+        start,
+        widget.currentPosition,
+        vertical: widget.vertical,
+      ));
       start += entry.duration;
     }
 
