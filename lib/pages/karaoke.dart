@@ -571,8 +571,11 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
 
     final data = context.select((_Model v) => v.data);
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
-    // Sticky once lyrics begin, so seeking / source-switch keeps the lyrics up.
-    final started = context.select((_Model v) => v.lyricsBegun);
+    // Lyrics show immediately on open (countdown starts at 0), the header only
+    // covers long intros, and the 3-2-1 timer hands back to the lyrics.
+    // lyricsBegun keeps it sticky after that, so seeking / source-switch
+    // doesn't flip back to the header.
+    final started = context.select((_Model v) => v.lyricsBegun || v.countdown <= 3);
     final author = context.select((_Model v) => v.author);
     final composer = context.select((_Model v) => v.composer);
 

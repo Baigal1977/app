@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -34,7 +35,20 @@ class _Model extends ChangeNotifier {
   bool loading = true;
   late HomeResponse response;
 
-  _Model() {
+  StreamSubscription? _directionSub;
+
+  _Model(AppModel appModel) {
+    _load();
+    // Script mode changed → refetch home so sections/sliders reflect the
+    // script=traditional filter.
+    _directionSub = appModel.directionSubject.listen((_) {
+      loading = true;
+      notifyListeners();
+      _load();
+    });
+  }
+
+  void _load() {
     final api = service<ApiService>();
     api.home().then((value) {
       response = value;
@@ -42,6 +56,12 @@ class _Model extends ChangeNotifier {
       loading = false;
       notifyListeners();
     });
+  }
+
+  @override
+  void dispose() {
+    _directionSub?.cancel();
+    super.dispose();
   }
 }
 
@@ -51,7 +71,7 @@ class HomeTabSectionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => _Model(),
+      create: (context) => _Model(context.read<AppModel>()),
       builder: (context, _) => _renderBody(context),
     );
   }
@@ -92,10 +112,26 @@ class HomeTabSectionView extends StatelessWidget {
     for (final g in songs.monthly) {
       if (g.songs.isEmpty) continue;
       out.add(h26());
-      out.add(_renderSongSection(context, g.label, g.label, g.songs));
+      out.add(_renderSongSection(
+          context, g.label, _bichigMonthLabel(g), g.songs));
     }
     return out;
   }
+
+  /// Traditional-script month title built from `month` ("YYYY-MM"), since the
+  /// API's `label` is Cyrillic only ("2026 оны 7-р сар"). Uses Mongolian
+  /// digits (U+1810–U+1819): "᠒᠐᠒᠖ ᠣᠨ ᠤ ᠗ ᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ".
+  String _bichigMonthLabel(HomeMonthGroup g) {
+    final parts = g.month.split('-');
+    if (parts.length < 2) return g.label;
+    final year = _mongolDigits(parts[0]);
+    final month = _mongolDigits('${int.tryParse(parts[1]) ?? parts[1]}');
+    return '$year ᠣᠨ ᠤ $month ᠳᠤᠭᠠᠷ ᠰᠠᠷ᠎ᠠ';
+  }
+
+  String _mongolDigits(String input) => input.replaceAllMapped(
+      RegExp(r'[0-9]'),
+      (m) => String.fromCharCode(0x1810 + (m[0]!.codeUnitAt(0) - 0x30)));
 
   /// Generic titled horizontal song strip (mirrors _renderSection1), reused for
   /// the suggested + monthly sections. Handles Cyrillic + Bichig layouts.

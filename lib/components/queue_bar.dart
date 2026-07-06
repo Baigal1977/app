@@ -6,6 +6,7 @@ import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/pages/user/queue.dart';
+import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
 /// Persistent bottom mini-player / queue indicator.
@@ -40,11 +41,21 @@ class QueueBar extends StatelessWidget {
             : null);
     if (song == null) return const SizedBox.shrink();
 
-    final title = song.nameNew.isNotEmpty ? song.nameNew : song.name;
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    // Serializer inversion: `name` = Traditional (falls back to Cyrillic),
+    // `nameNew` = Cyrillic — so bichig mode reads `name`.
+    final title = horizontal
+        ? (song.nameNew.isNotEmpty ? song.nameNew : song.name)
+        : (song.name.isNotEmpty ? song.name : song.nameNew);
     final artistName = song.singers.isNotEmpty
-        ? (song.singers.first.name.isNotEmpty
-            ? song.singers.first.name
-            : song.singers.first.nameScript)
+        ? (horizontal
+            ? (song.singers.first.name.isNotEmpty
+                ? song.singers.first.name
+                : song.singers.first.nameScript)
+            : (song.singers.first.nameScript.isNotEmpty
+                ? song.singers.first.nameScript
+                : song.singers.first.name))
         : '';
     final coverUrl = song.singers.isNotEmpty
         ? song.singers.first.smallImgUrl
@@ -85,35 +96,74 @@ class QueueBar extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: 'Mulish',
-                                color: Color(0xfff2f4f7),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            if (artistName.isNotEmpty)
-                              Text(
-                                artistName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'Mulish',
-                                  color: Color(0xaaf2f4f7),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w400,
+                        child: horizontal
+                            ? Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: 'Mulish',
+                                      color: Color(0xfff2f4f7),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  if (artistName.isNotEmpty)
+                                    Text(
+                                      artistName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontFamily: 'Mulish',
+                                        color: Color(0xaaf2f4f7),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                ],
+                              )
+                            // Bichig mode: vertical MongolText columns; the
+                            // fixed height makes the whole bar taller.
+                            : SizedBox(
+                                height: 96,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    MongolText(
+                                      title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontFamily:
+                                            'ClassicalMongolianDashitseden',
+                                        color: Color(0xfff2f4f7),
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    if (artistName.isNotEmpty) ...[
+                                      const SizedBox(width: 8),
+                                      MongolText(
+                                        artistName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily:
+                                              'ClassicalMongolianDashitseden',
+                                          color: Color(0xaaf2f4f7),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
-                          ],
-                        ),
                       ),
                       const SizedBox(width: 8),
                       _queueButton(context, queueCount),

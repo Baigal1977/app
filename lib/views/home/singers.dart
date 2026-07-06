@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/new/search.dart';
@@ -30,6 +32,8 @@ class _Model extends ChangeNotifier {
 
   String searchValue = '';
 
+  StreamSubscription? _directionSub;
+
   _Model(AppModel appModel) {
     controllerHorizontal.addListener(() => _listScrollEvent(controllerHorizontal));
     controllerVertical.addListener(() => _listScrollEvent(controllerVertical));
@@ -44,6 +48,20 @@ class _Model extends ChangeNotifier {
         searchController.text = '';
       }
     });
+
+    // Script mode changed → the list must be refetched so the API's
+    // script=traditional filter applies (or is lifted).
+    _directionSub = appModel.directionSubject.listen((_) {
+      loading = true;
+      notifyListeners();
+      loadSingers();
+    });
+  }
+
+  @override
+  void dispose() {
+    _directionSub?.cancel();
+    super.dispose();
   }
 
   void setSearchValue(String e) {

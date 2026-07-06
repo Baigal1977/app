@@ -301,12 +301,15 @@ class HomeTabUserView extends StatelessWidget {
       );
     }
 
-    return Padding(
+    // Scrollable: the 5 vertical cards (2 per row, ~1.4 aspect) don't fit on
+    // most screens — without this the profile overflows in bichig mode.
+    return SingleChildScrollView(
       padding: pagePadding(context).copyWith(
         top: MediaQuery.of(context).padding.top + 24,
         bottom: MediaQuery.of(context).padding.bottom + 24,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Column(
             children: [

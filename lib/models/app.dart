@@ -67,6 +67,11 @@ class AppModel extends ChangeNotifier {
 
   final tabIndexSubject = BehaviorSubject<int>();
 
+  /// Emits when the script mode (direction) changes so list models can
+  /// refetch with/without `script=traditional`. PublishSubject on purpose —
+  /// no replay, late subscribers already fetch with the right ApiService.script.
+  final directionSubject = PublishSubject<Axis>();
+
   set isHome(bool e) {
     _isHome = e;
     notifyListeners();
@@ -103,6 +108,7 @@ class AppModel extends ChangeNotifier {
     SharedPreferences.getInstance().then((prefs) {
       prefs.setString('direction', e == Axis.vertical ? 'vertical' : 'horizontal');
     });
+    directionSubject.add(e);
     notifyListeners();
   }
 
@@ -137,6 +143,9 @@ class AppModel extends ChangeNotifier {
       if (savedDirection == 'vertical') {
         _direction = Axis.vertical;
         ApiService.script = 'traditional';
+        // Tab models may have already fetched (this prefs read is async and
+        // races their constructors) — tell them to refetch filtered.
+        directionSubject.add(Axis.vertical);
         notifyListeners();
       }
 

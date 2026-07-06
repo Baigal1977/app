@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/new/search.dart';
 import 'package:gerkaraoke/components/new/song_item.dart';
@@ -27,6 +29,8 @@ class _Model extends ChangeNotifier {
 
   String searchValue = '';
 
+  StreamSubscription? _directionSub;
+
   _Model(AppModel appModel) {
     loadSongs();
     controllerHorizontal.addListener(() => _listScrollEvent(controllerHorizontal));
@@ -41,6 +45,19 @@ class _Model extends ChangeNotifier {
         searchController.text = '';
       }
     });
+
+    // Script mode changed → refetch so the script=traditional filter applies.
+    _directionSub = appModel.directionSubject.listen((_) {
+      loading = true;
+      notifyListeners();
+      loadSongs();
+    });
+  }
+
+  @override
+  void dispose() {
+    _directionSub?.cancel();
+    super.dispose();
   }
 
   void _listScrollEvent(ScrollController controller) {
