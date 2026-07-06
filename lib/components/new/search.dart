@@ -37,6 +37,10 @@ class NewSearchVertical extends StatelessWidget {
           fontFamily: 'ClassicalMongolianDashitseden',
         ),
         cursorColor: const Color(0xff9543f6),
+        // Without this the caret length falls back to the font's
+        // preferredLineWidth, which for Dashitseden is ~3x the glyph column —
+        // the caret then juts far out to the right of the text.
+        cursorWidth: 20,
         decoration: InputDecoration.collapsed(
           hintText: hint ?? '',
           hintStyle: const TextStyle(
