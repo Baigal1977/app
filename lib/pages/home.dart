@@ -221,12 +221,19 @@ class _HomePageState extends State<HomePage> with RouteAware {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Hide the mini-player on the profile tab — it clutters that page.
-            if (context.select((AppModel v) => v.tabIdx) != AppModel.tabTypes)
+            // Bichig mode uses the bottom-right vertical pill (FAB slot) below.
+            if (context.select((AppModel v) => v.directionHorizontal) &&
+                context.select((AppModel v) => v.tabIdx) != AppModel.tabTypes)
               const QueueBar(),
             _renderBottomBar(context),
           ],
         ),
-        //floatingActionButton: currentSongId <= 0 ? _renderFloatingActionButton(context) : null,
+        // Bichig mode: vertical mini-player pill, bottom-right above the nav.
+        floatingActionButton:
+            !context.select((AppModel v) => v.directionHorizontal) &&
+                    context.select((AppModel v) => v.tabIdx) != AppModel.tabTypes
+                ? const QueueBarVertical()
+                : null,
       ),
     );
   }

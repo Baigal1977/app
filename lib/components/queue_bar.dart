@@ -6,17 +6,19 @@ import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/pages/user/queue.dart';
+import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 
-/// Persistent bottom mini-player / queue indicator.
+/// Persistent mini-player / queue indicator.
 ///
-/// Shown on every primary screen when the queue is non-empty. Mirrors the
-/// pattern used by Spotify / Apple Music / Smule: the queue is always one tap
-/// away from the bottom of the screen instead of buried in the top-right corner
-/// (which is hard to reach one-handed).
+/// Cyrillic (horizontal) mode: [QueueBar], a full-width bar above the bottom
+/// nav — the Spotify / Apple Music pattern. Mongol-bichig (vertical) mode:
+/// [QueueBarVertical], a compact vertical pill anchored bottom-right (shown
+/// through the Scaffold FAB slot) so the bar follows the vertical-script
+/// layout instead of forcing a horizontal strip.
 ///
-/// - Tap the bar body → goto the karaoke page for the current song.
+/// - Tap the bar/pill body → goto the karaoke page for the current song.
 /// - Tap the queue icon → open the full QueuePage.
 /// - Hidden entirely when there are no songs queued.
 class QueueBar extends StatelessWidget {
@@ -24,43 +26,20 @@ class QueueBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final songs = context.select((AppModel v) => v.songs);
-    if (songs.isEmpty) return const SizedBox.shrink();
-
-    final currentSongId = context.select((AppModel v) => v.currentSongId);
-    final current = context.select((AppModel v) => v.currentSong);
-
-    final song = current ??
-        (songs.isNotEmpty
-            ? (currentSongId > 0
-                ? songs.firstWhere(
-                    (s) => s.id == currentSongId,
-                    orElse: () => songs.first,
-                  )
-                : songs.first)
-            : null);
+    final song = _currentQueueSong(context);
     if (song == null) return const SizedBox.shrink();
 
-    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    final queueCount = context.select((AppModel v) => v.songs.length);
 
-    // Serializer inversion: `name` = Traditional (falls back to Cyrillic),
-    // `nameNew` = Cyrillic — so bichig mode reads `name`.
-    final title = horizontal
-        ? (song.nameNew.isNotEmpty ? song.nameNew : song.name)
-        : (song.name.isNotEmpty ? song.name : song.nameNew);
+    final title = song.nameNew.isNotEmpty ? song.nameNew : song.name;
     final artistName = song.singers.isNotEmpty
-        ? (horizontal
-            ? (song.singers.first.name.isNotEmpty
-                ? song.singers.first.name
-                : song.singers.first.nameScript)
-            : (song.singers.first.nameScript.isNotEmpty
-                ? song.singers.first.nameScript
-                : song.singers.first.name))
+        ? (song.singers.first.name.isNotEmpty
+            ? song.singers.first.name
+            : song.singers.first.nameScript)
         : '';
     final coverUrl = song.singers.isNotEmpty
         ? song.singers.first.smallImgUrl
         : null;
-    final queueCount = songs.length;
 
     return SafeArea(
       top: false,
@@ -80,100 +59,45 @@ class QueueBar extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: coverUrl != null && coverUrl.isNotEmpty
-                              ? Image.network(
-                                  coverUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => _placeholder(),
-                                )
-                              : _placeholder(),
-                        ),
-                      ),
+                      _cover(coverUrl, 44),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: horizontal
-                            ? Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontFamily: 'Mulish',
-                                      color: Color(0xfff2f4f7),
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  if (artistName.isNotEmpty)
-                                    Text(
-                                      artistName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontFamily: 'Mulish',
-                                        color: Color(0xaaf2f4f7),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                ],
-                              )
-                            // Bichig mode: vertical MongolText columns; the
-                            // fixed height makes the whole bar taller.
-                            : SizedBox(
-                                height: 96,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // maxLines 2: a Cyrillic-fallback title is
-                                    // one unbreakable rotated run — with a
-                                    // single column it collapses to just "…".
-                                    MongolText(
-                                      title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontFamily:
-                                            'ClassicalMongolianDashitseden',
-                                        color: Color(0xfff2f4f7),
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    if (artistName.isNotEmpty) ...[
-                                      const SizedBox(width: 8),
-                                      MongolText(
-                                        artistName,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily:
-                                              'ClassicalMongolianDashitseden',
-                                          color: Color(0xaaf2f4f7),
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'Mulish',
+                                color: Color(0xfff2f4f7),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            if (artistName.isNotEmpty)
+                              Text(
+                                artistName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'Mulish',
+                                  color: Color(0xaaf2f4f7),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
+                          ],
+                        ),
                       ),
                       const SizedBox(width: 8),
                       _queueButton(context, queueCount),
                     ],
                   ),
                 ),
-                _ProgressLine(),
+                const _ProgressLine(),
               ],
             ),
           ),
@@ -181,106 +105,259 @@ class QueueBar extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _placeholder() {
-    return Container(
-      color: const Color(0xff2a2150),
-      child: const Icon(
-        Icons.music_note,
-        color: Color(0xaaffffff),
-        size: 24,
-      ),
-    );
-  }
+/// Bichig-mode mini-player: compact vertical pill for the Scaffold FAB slot
+/// (bottom-right, floats above the bottom nav). Vertical MongolText, vertical
+/// progress line along the left edge.
+class QueueBarVertical extends StatelessWidget {
+  const QueueBarVertical({super.key});
 
-  Widget _queueButton(BuildContext context, int count) {
+  @override
+  Widget build(BuildContext context) {
+    final song = _currentQueueSong(context);
+    if (song == null) return const SizedBox.shrink();
+
+    final queueCount = context.select((AppModel v) => v.songs.length);
+
+    // Serializer inversion: `name` = Traditional (falls back to Cyrillic),
+    // `nameNew` = Cyrillic — bichig mode reads `name`.
+    final title = song.name.isNotEmpty ? song.name : song.nameNew;
+    final artistName = song.singers.isNotEmpty
+        ? (song.singers.first.nameScript.isNotEmpty
+            ? song.singers.first.nameScript
+            : song.singers.first.name)
+        : '';
+    final coverUrl = song.singers.isNotEmpty
+        ? song.singers.first.smallImgUrl
+        : null;
+
     return Material(
-      color: Colors.transparent,
+      elevation: 8,
+      borderRadius: BorderRadius.circular(16),
+      color: const Color(0xff1a1530).withOpacity(0.95),
       child: InkWell(
-        onTap: () => push(context, const QueuePage()),
-        borderRadius: BorderRadius.circular(12),
+        onTap: () => _openPlayer(context, song.id),
+        borderRadius: BorderRadius.circular(16),
         child: Stack(
-          clipBehavior: Clip.none,
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: const Color(0xff9543f6).withOpacity(0.18),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.queue_music,
-                color: Color(0xffffffff),
-                size: 22,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _cover(coverUrl, 44),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 132,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // maxLines 2: a Cyrillic-fallback title is one
+                        // unbreakable rotated run — a single column collapses
+                        // it to a bare ellipsis.
+                        MongolText(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'ClassicalMongolianDashitseden',
+                            color: Color(0xfff2f4f7),
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (artistName.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          MongolText(
+                            artistName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'ClassicalMongolianDashitseden',
+                              color: Color(0xaaf2f4f7),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _queueButton(context, queueCount),
+                ],
               ),
             ),
-            if (count > 0)
-              Positioned(
-                top: -4,
-                right: -4,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xff9543f6),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: const Color(0xff1a1530),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Text(
-                    count > 99 ? '99+' : '$count',
-                    style: const TextStyle(
-                      fontFamily: 'Mulish',
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      height: 1.0,
-                    ),
-                  ),
-                ),
-              ),
+            // Vertical progress along the left edge — playback "flows down"
+            // like the script does.
+            const Positioned(
+              left: 0,
+              top: 12,
+              bottom: 12,
+              child: _ProgressLineVertical(),
+            ),
           ],
         ),
       ),
     );
   }
+}
 
-  void _openPlayer(BuildContext context, int songId) {
-    final handler = service<AudioPlayerHandler>();
-    final id = handler.currentSongId > 0 ? handler.currentSongId : songId;
-    ensureCanPlay(context, () => push(context, KaraokePage(id)));
-  }
+/// Current song shown in the mini-player: the playing song when set, else the
+/// first queued one. Null when the queue is empty.
+SongDetailResponseData? _currentQueueSong(BuildContext context) {
+  final songs = context.select((AppModel v) => v.songs);
+  if (songs.isEmpty) return null;
+
+  final currentSongId = context.select((AppModel v) => v.currentSongId);
+  final current = context.select((AppModel v) => v.currentSong);
+
+  return current ??
+      (currentSongId > 0
+          ? songs.firstWhere(
+              (s) => s.id == currentSongId,
+              orElse: () => songs.first,
+            )
+          : songs.first);
+}
+
+Widget _cover(String? url, double size) {
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: url != null && url.isNotEmpty
+          ? Image.network(
+              url,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => _placeholder(),
+            )
+          : _placeholder(),
+    ),
+  );
+}
+
+Widget _placeholder() {
+  return Container(
+    color: const Color(0xff2a2150),
+    child: const Icon(
+      Icons.music_note,
+      color: Color(0xaaffffff),
+      size: 24,
+    ),
+  );
+}
+
+Widget _queueButton(BuildContext context, int count) {
+  return Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: () => push(context, const QueuePage()),
+      borderRadius: BorderRadius.circular(12),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xff9543f6).withOpacity(0.18),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.queue_music,
+              color: Color(0xffffffff),
+              size: 22,
+            ),
+          ),
+          if (count > 0)
+            Positioned(
+              top: -4,
+              right: -4,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xff9543f6),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: const Color(0xff1a1530),
+                    width: 1.5,
+                  ),
+                ),
+                child: Text(
+                  count > 99 ? '99+' : '$count',
+                  style: const TextStyle(
+                    fontFamily: 'Mulish',
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+void _openPlayer(BuildContext context, int songId) {
+  final handler = service<AudioPlayerHandler>();
+  final id = handler.currentSongId > 0 ? handler.currentSongId : songId;
+  ensureCanPlay(context, () => push(context, KaraokePage(id)));
 }
 
 class _ProgressLine extends StatelessWidget {
+  const _ProgressLine();
+
   @override
   Widget build(BuildContext context) {
-    final handler = service<AudioPlayerHandler>();
-    return StreamBuilder<Duration>(
-      stream: handler.player().positionStream,
-      builder: (context, posSnap) {
-        final pos = posSnap.data?.inMilliseconds ?? 0;
-        return StreamBuilder<Duration?>(
-          stream: handler.player().durationStream,
-          builder: (context, durSnap) {
-            final dur = durSnap.data?.inMilliseconds ?? 0;
-            final ratio = dur > 0 ? (pos / dur).clamp(0.0, 1.0) : 0.0;
-            return SizedBox(
-              height: 2,
-              child: LinearProgressIndicator(
-                value: ratio,
-                backgroundColor: const Color(0x22ffffff),
-                valueColor:
-                    const AlwaysStoppedAnimation(Color(0xfff5d427)),
-              ),
-            );
-          },
-        );
-      },
+    return SizedBox(
+      height: 2,
+      child: _progressIndicator(),
     );
   }
+}
+
+class _ProgressLineVertical extends StatelessWidget {
+  const _ProgressLineVertical();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 3,
+      child: RotatedBox(
+        quarterTurns: 1,
+        child: _progressIndicator(),
+      ),
+    );
+  }
+}
+
+Widget _progressIndicator() {
+  final handler = service<AudioPlayerHandler>();
+  return StreamBuilder<Duration>(
+    stream: handler.player().positionStream,
+    builder: (context, posSnap) {
+      final pos = posSnap.data?.inMilliseconds ?? 0;
+      return StreamBuilder<Duration?>(
+        stream: handler.player().durationStream,
+        builder: (context, durSnap) {
+          final dur = durSnap.data?.inMilliseconds ?? 0;
+          final ratio = dur > 0 ? (pos / dur).clamp(0.0, 1.0) : 0.0;
+          return LinearProgressIndicator(
+            value: ratio,
+            backgroundColor: const Color(0x22ffffff),
+            valueColor: const AlwaysStoppedAnimation(Color(0xfff5d427)),
+          );
+        },
+      );
+    },
+  );
 }

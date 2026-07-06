@@ -91,20 +91,21 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
         final showNowPlaying = context.select((AppModel v) => v.showNowPlaying);
         final currentSongId = context.select((AppModel v) => v.currentSongId);
 
-        if (child == null) return const Loading();
-        if (currentSongId <= 0) return child;
-        if (!showNowPlaying) return child;
-
         // Home already shows its own QueueBar mini-player in the bottom nav —
         // don't stack a second (old-style) now-playing card over it.
-        if (isHome) {
-          return child;
-        }
+        final showBar = currentSongId > 0 && showNowPlaying && !isHome;
 
+        // IMPORTANT: the tree shape must be constant. `child` holds the app's
+        // Navigator (GlobalKey) — conditionally wrapping it in a Column used
+        // to reparent the whole element tree every time the player opened or
+        // closed, which corrupted LayoutBuilder slots mid-layout
+        // ("'slot == null': is not true" / notifyClients assertion spam) and
+        // intermittently broke navigation. Only the sibling bar is
+        // conditional now; the Navigator's ancestors never change.
         return Column(
           children: [
-            Expanded(child: child),
-            _renderNowPlaying(context, true),
+            Expanded(child: child ?? const Loading()),
+            if (showBar) _renderNowPlaying(context, true),
           ],
         );
       },

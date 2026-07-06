@@ -256,6 +256,7 @@ class HomeTabSingersView extends StatelessWidget {
                       style: const TextStyle(
                         color: Color(0xfff2f4f7),
                         fontSize: 16,
+                        fontWeight: FontWeight.bold,
                         //fontFamily: 'ClassicalMongolianDashitseden',
                         fontFamily: 'MongolianScript',
                       ),
