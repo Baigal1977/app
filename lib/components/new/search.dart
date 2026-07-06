@@ -25,6 +25,18 @@ class NewSearchVertical extends StatelessWidget {
       ),
       child: MongolTextField(
         onChanged: onChange,
+        // Center the text column (and its caret) in the field — the default
+        // for a collapsed decoration is left-aligned, which parks the cursor
+        // against the edge instead of over the hint column.
+        textAlignHorizontal: TextAlignHorizontal.center,
+        // Explicit style so the caret length/position matches the glyphs
+        // instead of the theme's default font metrics.
+        style: const TextStyle(
+          color: Color(0xfff2f4f7),
+          fontSize: 18,
+          fontFamily: 'ClassicalMongolianDashitseden',
+        ),
+        cursorColor: const Color(0xff9543f6),
         decoration: InputDecoration.collapsed(
           hintText: hint ?? '',
           hintStyle: const TextStyle(
