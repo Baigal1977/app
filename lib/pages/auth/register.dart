@@ -583,10 +583,10 @@ class RegisterPage extends StatelessWidget {
 
     if (!ready) return Opacity(opacity: 0.6, child: button);
     if (!loading) return button;
-    return LoopAnimation<double>(
+    return LoopAnimationBuilder<double>(
       tween: 0.1.tweenTo(0.5),
       duration: 1.seconds,
-      builder: (context, child, value) => Opacity(opacity: value, child: child),
+      builder: (context, value, child) => Opacity(opacity: value, child: child),
       child: button,
     );
   }

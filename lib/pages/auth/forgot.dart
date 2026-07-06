@@ -1,26 +1,18 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
-import 'package:gerkaraoke/components/nav_bar.dart';
-import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
-import 'package:gerkaraoke/pages/auth/forgot.dart';
 import 'package:gerkaraoke/pages/auth/reset.dart';
-import 'package:gerkaraoke/pages/contact.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
-import 'package:gerkaraoke/pages/auth/register.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:simple_animations/simple_animations.dart';
 import 'package:supercharged/supercharged.dart';
-import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {
   String identifier = '';

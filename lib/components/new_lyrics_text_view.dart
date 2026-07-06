@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/lyric_text.dart';
-import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:mongol/mongol.dart';
 import 'package:simple_animations/simple_animations.dart';
@@ -24,8 +23,7 @@ class NewLyricsTextView extends StatefulWidget {
   State<NewLyricsTextView> createState() => _NewLyricsTextViewState();
 }
 
-class _NewLyricsTextViewState extends State<NewLyricsTextView>
-    with AnimationMixin {
+class _NewLyricsTextViewState extends State<NewLyricsTextView> with AnimationMixin {
   late AnimationController _animationController;
   late Animation<double> _animation;
 

@@ -23,13 +23,24 @@ class _Model extends ChangeNotifier {
   late SongListResponse items;
   final controllerHorizontal = ScrollController();
   final controllerVertical = ScrollController();
+  final searchController = TextEditingController();
 
   String searchValue = '';
 
-  _Model() {
+  _Model(AppModel appModel) {
     loadSongs();
     controllerHorizontal.addListener(() => _listScrollEvent(controllerHorizontal));
     controllerVertical.addListener(() => _listScrollEvent(controllerVertical));
+
+    searchController.addListener(() {
+      setSearchValue(searchController.text);
+    });
+
+    appModel.tabIndexSubject.listen((event) {
+      if (event == AppModel.tabSongs && searchController.text != '') {
+        searchController.text = '';
+      }
+    });
   }
 
   void _listScrollEvent(ScrollController controller) {
@@ -92,7 +103,7 @@ class HomeTabSongsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => _Model(),
+      create: (context) => _Model(context.read<AppModel>()),
       builder: (context, _) => AnimatedSwitcher(
         duration: 300.milliseconds,
         child: _renderMain(context),
@@ -168,7 +179,10 @@ class HomeTabSongsView extends StatelessWidget {
               h6(),
               renderTitle('Бүх дуу'),
               h24(),
-              renderSearch(context, (e) => _v(context).setSearchValue(e)),
+              renderSearch(
+                context,
+                controller: context.read<_Model>().searchController,
+              ),
               h36(),
               _renderGrid(context),
             ],

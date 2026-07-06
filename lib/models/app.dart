@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart';
@@ -11,6 +12,7 @@ import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/services/entities/user/saved.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supercharged/supercharged.dart';
 
@@ -62,6 +64,8 @@ class AppModel extends ChangeNotifier {
   bool get directionHorizontal => _direction == Axis.horizontal;
 
   bool get isHome => _isHome;
+
+  final tabIndexSubject = BehaviorSubject<int>();
 
   set isHome(bool e) {
     _isHome = e;
@@ -187,6 +191,9 @@ class AppModel extends ChangeNotifier {
   void changeTab(int e) {
     Future.delayed(100.milliseconds, () {
       tabIdx = e;
+
+      tabIndexSubject.add(e);
+
       notifyListeners();
     });
   }
