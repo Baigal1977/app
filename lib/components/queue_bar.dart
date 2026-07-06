@@ -134,9 +134,12 @@ class QueueBar extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    // maxLines 2: a Cyrillic-fallback title is
+                                    // one unbreakable rotated run — with a
+                                    // single column it collapses to just "…".
                                     MongolText(
                                       title,
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontFamily:
@@ -150,7 +153,7 @@ class QueueBar extends StatelessWidget {
                                       const SizedBox(width: 8),
                                       MongolText(
                                         artistName,
-                                        maxLines: 1,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontFamily:

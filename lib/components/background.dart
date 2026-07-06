@@ -98,10 +98,15 @@ class _LyricsBackgroundState extends State<LyricsBackground> {
             child: Transform.scale(
               key: ValueKey(_index),
               scale: 1.2,
+              // cacheWidth: the raw jpgs are 2-8MB (several thousand px wide);
+              // decoded full-size they blow past the image cache limit and get
+              // disposed mid-crossfade ("Cannot clone a disposed image").
+              // Decoding at ~screen width fixes that and saves memory. The
+              // heavy blur on top hides any resolution loss.
               child: Image.asset(
                 _sceneryBackgrounds[_index],
                 fit: BoxFit.cover,
-                gaplessPlayback: true,
+                cacheWidth: 1200,
               ),
             ),
           ),

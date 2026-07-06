@@ -64,32 +64,38 @@ class HomeTabSavedView extends StatelessWidget {
             left: 28,
             top: 28 + MediaQuery.of(context).padding.top,
           ),
+          // Flexible so the vertical texts wrap to extra columns instead of
+          // overflowing when the body shrinks (e.g. QueueBar visible).
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const MongolText(
-                'ᠲᠠᠭᠠᠯᠠᠭᠳᠠᠭᠰᠠᠨ',
-                style: TextStyle(
-                  fontFamily: 'ClassicalMongolianDashitseden',
-                  color: Color(0xffffffff),
-                  fontSize: 26,
-                  fontWeight: FontWeight.w400,
-                  fontStyle: FontStyle.normal,
+              const Flexible(
+                child: MongolText(
+                  'ᠲᠠᠭᠠᠯᠠᠭᠳᠠᠭᠰᠠᠨ',
+                  style: TextStyle(
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                    color: Color(0xffffffff),
+                    fontSize: 26,
+                    fontWeight: FontWeight.w400,
+                    fontStyle: FontStyle.normal,
+                  ),
+                  textAlign: MongolTextAlign.center,
                 ),
-                textAlign: MongolTextAlign.center,
               ),
               h36(),
-              const MongolText(
-                "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
-                style: TextStyle(
-                  fontFamily: 'ClassicalMongolianDashitseden',
-                  color: Color(0xb2ffffff),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  fontStyle: FontStyle.normal,
+              const Flexible(
+                child: MongolText(
+                  "ᠳᠤᠷᠠᠲᠠᠢ ᠳ᠋ᠠᠭᠤ᠎ᠪᠠᠨ ᠰᠣᠨᠤᠰᠤᠭᠠᠳ᠂ ᠳᠤᠤᠯᠠ",
+                  style: TextStyle(
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                    color: Color(0xb2ffffff),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    fontStyle: FontStyle.normal,
+                  ),
+                  textAlign: MongolTextAlign.center,
                 ),
-                textAlign: MongolTextAlign.center,
               ),
             ],
           ),
