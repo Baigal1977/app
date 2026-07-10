@@ -5,14 +5,23 @@ import 'package:gerkaraoke/pages/auth/login.dart';
 import 'package:gerkaraoke/pages/user/plan.dart';
 import 'package:provider/provider.dart';
 
-/// True when the current user has an unexpired subscription window. Used at
-/// the 30-second preview boundary inside the karaoke player to decide whether
-/// to keep playing or pause + redirect to the plan page.
+/// Subscription field for the active script mode. Cyrillic and Mongol-bichig
+/// are SEPARATE paid products (QPay vs WeChat orders on the backend) — paying
+/// for one script grants no rights in the other, so every entitlement check
+/// must read the window that matches the mode the user is currently in.
+String validUntilKey(AppModel app) =>
+    app.directionHorizontal ? 'valid_until' : 'valid_until_script';
+
+/// True when the current user has an unexpired subscription window for the
+/// ACTIVE script mode. Used at the 30-second preview boundary inside the
+/// karaoke player to decide whether to keep playing or pause + redirect to
+/// the plan page.
 bool canPlay(BuildContext context) {
-  final user = context.read<AppModel>().me;
+  final app = context.read<AppModel>();
+  final user = app.me;
   if (user == null) return false;
 
-  final validUntil = user['valid_until'];
+  final validUntil = user[validUntilKey(app)];
   if (validUntil == null) return false;
 
   final dt = DateTime.tryParse(validUntil.toString());

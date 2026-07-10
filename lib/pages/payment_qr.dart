@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -24,7 +25,9 @@ class _Model extends ChangeNotifier {
     if (status == 'paid') return true;
     if (order['paid_at'] != null) return true;
 
-    final validUntil = appModel.me?['valid_until'];
+    // Read the window for the ACTIVE script mode — a WeChat (bichig) payment
+    // extends valid_until_script, not valid_until.
+    final validUntil = appModel.me?[validUntilKey(appModel)];
     if (validUntil != null) {
       final dt = DateTime.tryParse(validUntil.toString());
       if (dt != null && dt.isAfter(DateTime.now())) return true;

@@ -11,6 +11,7 @@ import 'package:gerkaraoke/helpers/audio.dart';
 import 'package:gerkaraoke/helpers/downloads.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:gerkaraoke/pages/user/plan.dart';
@@ -498,7 +499,9 @@ class _Model extends ChangeNotifier {
       });
     }
 
-    final validUntilRaw = user['valid_until'];
+    // Per-script entitlement: the bichig subscription (WeChat) doesn't unlock
+    // Cyrillic playback and vice versa.
+    final validUntilRaw = user[validUntilKey(context.read<AppModel>())];
     if (validUntilRaw != null) {
       final validUntil = DateTime.tryParse(validUntilRaw.toString());
       if (validUntil != null && validUntil.isAfter(DateTime.now())) {

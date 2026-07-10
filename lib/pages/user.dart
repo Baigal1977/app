@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/auth/login.dart';
@@ -87,9 +88,11 @@ class UserPage extends StatelessWidget with RouteAware {
               const HeroIcon(HeroIcons.calendar,
                   solid: true, color: Color(0xff5c6bef)),
               w12(),
-              Text(me['valid_until'] == null
+              // Expiry of the ACTIVE script mode's subscription — Cyrillic and
+              // bichig windows are separate products.
+              Text(me[validUntilKey(context.read<AppModel>())] == null
                   ? '-'
-                  : '${DateTime.parse(me['valid_until']).toLocal()}'),
+                  : '${DateTime.parse(me[validUntilKey(context.read<AppModel>())]).toLocal()}'),
             ],
           ),
           h36(),
