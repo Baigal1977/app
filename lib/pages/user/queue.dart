@@ -90,7 +90,11 @@ class QueuePage extends StatelessWidget {
               child: Wrap(
                 runSpacing: 20,
                 children: data
-                    .map((e) => NewSongItemVertical(_toListShape(e)))
+                    .map((e) => NewSongItemVertical(
+                          _toListShape(e),
+                          onRemove: () =>
+                              context.read<AppModel>().removeById(e.id),
+                        ))
                     .toList(),
               ),
             ),
@@ -301,6 +305,17 @@ class _QueueItem extends StatelessWidget {
                 size: 22,
               ),
               tooltip: 'Тоглуулах',
+            ),
+            // Visible remove button — the swipe-to-delete gesture alone is
+            // not discoverable enough (user report).
+            IconButton(
+              onPressed: () => context.read<AppModel>().removeById(song.id),
+              icon: const HeroIcon(
+                HeroIcons.trash,
+                color: Color(0x99ffffff),
+                size: 20,
+              ),
+              tooltip: 'Хасах',
             ),
           ],
         ),

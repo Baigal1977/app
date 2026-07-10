@@ -6,9 +6,13 @@ import 'package:gerkaraoke/services/entities/song/song.dart';
 import 'package:mongol/mongol.dart';
 
 class NewSongItemVertical extends StatelessWidget {
-  const NewSongItemVertical(this.data, {super.key});
+  const NewSongItemVertical(this.data, {this.onRemove, super.key});
 
   final SongListResponseData data;
+
+  /// When set, a small remove button renders below the card (used by the
+  /// queue page so bichig mode can delete queued songs too).
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +84,27 @@ class NewSongItemVertical extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onRemove != null) ...[
+                h12(),
+                GestureDetector(
+                  onTap: onRemove,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.08),
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 16,
+                      color: Color(0xaaffffff),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
