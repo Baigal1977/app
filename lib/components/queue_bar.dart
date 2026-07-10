@@ -219,9 +219,15 @@ bool _isBichig(String s) =>
 /// Current song shown in the mini-player: the playing song when set, else the
 /// first queued one. Null when the queue is empty and nothing is playing.
 SongDetailResponseData? _currentQueueSong(BuildContext context) {
-  final songs = context.select((AppModel v) => v.songs);
+  // NB: never `select((v) => v.songs)` — AppModel mutates the queue in place
+  // (add/remove/reorder), so the list instance keeps its identity and the
+  // subscription never fires: queueing a song left the bar hidden until some
+  // unrelated rebuild. Subscribe to an id signature that actually changes.
+  context.select((AppModel v) => v.songs.map((s) => s.id).join(','));
   final currentSongId = context.select((AppModel v) => v.currentSongId);
   final current = context.select((AppModel v) => v.currentSong);
+
+  final songs = context.read<AppModel>().songs;
 
   // Empty queue: still surface the actively-playing song, mirroring the
   // now-playing card in lifecycle.dart (which home suppresses in favor of

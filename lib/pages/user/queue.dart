@@ -47,7 +47,10 @@ class QueuePage extends StatelessWidget {
 
   Widget _renderList(BuildContext context) {
     final horizontal = context.select((AppModel v) => v.directionHorizontal);
-    final data = context.select((AppModel v) => v.songs);
+    // Same trap as queue_bar.dart: the queue list is mutated in place, so
+    // selecting the instance never rebuilds — subscribe to an id signature.
+    context.select((AppModel v) => v.songs.map((s) => s.id).join(','));
+    final data = context.read<AppModel>().songs;
 
     if (horizontal) {
       return Column(
