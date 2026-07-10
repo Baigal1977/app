@@ -206,13 +206,19 @@ class QueueBarVertical extends StatelessWidget {
 }
 
 /// Current song shown in the mini-player: the playing song when set, else the
-/// first queued one. Null when the queue is empty.
+/// first queued one. Null when the queue is empty and nothing is playing.
 SongDetailResponseData? _currentQueueSong(BuildContext context) {
   final songs = context.select((AppModel v) => v.songs);
-  if (songs.isEmpty) return null;
-
   final currentSongId = context.select((AppModel v) => v.currentSongId);
   final current = context.select((AppModel v) => v.currentSong);
+
+  // Empty queue: still surface the actively-playing song, mirroring the
+  // now-playing card in lifecycle.dart (which home suppresses in favor of
+  // this bar). Gate on currentSongId — stop() zeroes the id but leaves
+  // currentSong set, and a stopped song shouldn't keep the bar alive.
+  if (songs.isEmpty) {
+    return currentSongId > 0 ? current : null;
+  }
 
   return current ??
       (currentSongId > 0
