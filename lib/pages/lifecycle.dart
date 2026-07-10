@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
+import 'package:gerkaraoke/components/queue_bar.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/onboarding.dart';
 import 'package:gerkaraoke/pages/karaoke.dart';
@@ -90,22 +91,36 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
         final isHome = context.select((AppModel v) => v.isHome);
         final showNowPlaying = context.select((AppModel v) => v.showNowPlaying);
         final currentSongId = context.select((AppModel v) => v.currentSongId);
+        final horizontal =
+            context.select((AppModel v) => v.directionHorizontal);
 
         // Home already shows its own QueueBar mini-player in the bottom nav —
         // don't stack a second (old-style) now-playing card over it.
         final showBar = currentSongId > 0 && showNowPlaying && !isHome;
 
         // IMPORTANT: the tree shape must be constant. `child` holds the app's
-        // Navigator (GlobalKey) — conditionally wrapping it in a Column used
-        // to reparent the whole element tree every time the player opened or
-        // closed, which corrupted LayoutBuilder slots mid-layout
-        // ("'slot == null': is not true" / notifyClients assertion spam) and
-        // intermittently broke navigation. Only the sibling bar is
-        // conditional now; the Navigator's ancestors never change.
-        return Column(
+        // Navigator (GlobalKey) — conditionally wrapping it used to reparent
+        // the whole element tree every time the player opened or closed,
+        // which corrupted LayoutBuilder slots mid-layout ("'slot == null'"
+        // assertion spam) and intermittently broke navigation. Only the
+        // conditional SIBLINGS below vary; the Navigator's ancestor chain
+        // (Stack > Column > Expanded) never changes.
+        return Stack(
           children: [
-            Expanded(child: child ?? const Loading()),
-            if (showBar) _renderNowPlaying(context, true),
+            Column(
+              children: [
+                Expanded(child: child ?? const Loading()),
+                if (showBar && horizontal) _renderNowPlaying(context, true),
+              ],
+            ),
+            // Bichig mode: the horizontal Cyrillic card would break the
+            // vertical-script layout — float the same vertical pill home uses.
+            if (showBar && !horizontal)
+              Positioned(
+                right: 20,
+                bottom: 26 + MediaQuery.of(context).padding.bottom,
+                child: const QueueBarVertical(),
+              ),
           ],
         );
       },

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/helpers/services.dart';
@@ -132,6 +133,13 @@ class QueueBarVertical extends StatelessWidget {
         ? song.singers.first.smallImgUrl
         : null;
 
+    // Keep the pill narrow: real bichig text wraps between words, so one
+    // column suffices; only a Cyrillic fallback (one unbreakable rotated run)
+    // still needs the 2-column escape hatch to avoid collapsing to a bare
+    // ellipsis.
+    final titleLines = _isBichig(title) ? 1 : 2;
+    final artistLines = _isBichig(artistName) ? 1 : 2;
+
     return Material(
       elevation: 8,
       borderRadius: BorderRadius.circular(16),
@@ -154,12 +162,9 @@ class QueueBarVertical extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // maxLines 2: a Cyrillic-fallback title is one
-                        // unbreakable rotated run — a single column collapses
-                        // it to a bare ellipsis.
                         MongolText(
                           title,
-                          maxLines: 2,
+                          maxLines: titleLines,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontFamily: 'ClassicalMongolianDashitseden',
@@ -172,7 +177,7 @@ class QueueBarVertical extends StatelessWidget {
                           const SizedBox(width: 6),
                           MongolText(
                             artistName,
-                            maxLines: 2,
+                            maxLines: artistLines,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontFamily: 'ClassicalMongolianDashitseden',
@@ -204,6 +209,12 @@ class QueueBarVertical extends StatelessWidget {
     );
   }
 }
+
+/// True when [s] contains at least one Mongolian-Bichig code point
+/// (U+1800–U+18AF), i.e. it is real vertical-script text rather than a
+/// Cyrillic fallback.
+bool _isBichig(String s) =>
+    s.runes.any((r) => r >= 0x1800 && r <= 0x18AF);
 
 /// Current song shown in the mini-player: the playing song when set, else the
 /// first queued one. Null when the queue is empty and nothing is playing.
@@ -261,7 +272,10 @@ Widget _queueButton(BuildContext context, int count) {
   return Material(
     color: Colors.transparent,
     child: InkWell(
-      onTap: () => push(context, const QueuePage()),
+      onTap: () => push(
+        MyApp.navigatorKey.currentContext ?? context,
+        const QueuePage(),
+      ),
       borderRadius: BorderRadius.circular(12),
       child: Stack(
         clipBehavior: Clip.none,
@@ -316,7 +330,10 @@ Widget _queueButton(BuildContext context, int count) {
 void _openPlayer(BuildContext context, int songId) {
   final handler = service<AudioPlayerHandler>();
   final id = handler.currentSongId > 0 ? handler.currentSongId : songId;
-  ensureCanPlay(context, () => push(context, KaraokePage(id)));
+  // The bichig pill may be mounted above the Navigator (MaterialApp.builder
+  // slot in lifecycle.dart), so resolve navigation via the app navigator.
+  final navContext = MyApp.navigatorKey.currentContext ?? context;
+  ensureCanPlay(navContext, () => push(navContext, KaraokePage(id)));
 }
 
 class _ProgressLine extends StatelessWidget {

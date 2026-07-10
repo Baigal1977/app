@@ -116,6 +116,9 @@ class PlanPage extends StatelessWidget {
   }
 
   Widget _renderBody(BuildContext context) {
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+    if (!horizontal) return _renderBodyVertical(context);
+
     final idx = context.select((_Model v) => v.index);
     return Container(
       padding: pagePadding(context),
@@ -141,6 +144,376 @@ class PlanPage extends StatelessWidget {
           _renderTab(context),
           Expanded(child: _renderTabBody(context)),
         ],
+      ),
+    );
+  }
+
+  // ─── Mongol-bichig (vertical) variant ─────────────────────────────────────
+  //
+  // Bichig subscriptions are paid through WeChat (Cyrillic → QPay), and the
+  // whole page follows the vertical-script layout like the profile/login
+  // bichig variants. Strings reuse vocabulary already approved elsewhere in
+  // the app ('ᠲᠥᠯᠦᠪᠦᠷᠢ ᠶ᠋ᠢᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ' profile card, 'ᠲᠥᠯᠥᠪᠦᠷᠢ ᠤᠯᠭᠤᠬᠤ' old
+  // payment page). Final-a is written with a regular space, never U+180E.
+
+  static const _bichigFont = 'ClassicalMongolianDashitseden';
+
+  Widget _renderBodyVertical(BuildContext context) {
+    final idx = context.select((_Model v) => v.index);
+    return Padding(
+      padding: pagePadding(context).copyWith(
+        top: MediaQuery.of(context).padding.top + 24,
+        bottom: MediaQuery.of(context).padding.bottom + 24,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const MongolText(
+            'ᠲᠥᠯᠦᠪᠦᠷᠢ ᠶ᠋ᠢᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ',
+            style: TextStyle(
+              fontFamily: _bichigFont,
+              color: Color(0xfff2f2f2),
+              fontSize: 22,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          w20(),
+          _renderTabVertical(context),
+          w20(),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: 300.milliseconds,
+              child: idx == 0
+                  ? _renderTabOneVertical(context)
+                  : _renderTabTwoVertical(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _renderTabVertical(BuildContext context) {
+    final idx = context.select((_Model v) => v.index);
+
+    const style = TextStyle(
+      fontFamily: _bichigFont,
+      color: Color(0xfff2f2f2),
+      fontSize: 15,
+      fontWeight: FontWeight.w400,
+    );
+
+    final decoration = BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      color: const Color(0xffffffff).withOpacity(0.2),
+    );
+
+    return GestureDetector(
+      onTap: () => context.read<_Model>().setIndex(idx == 0 ? 1 : 0),
+      child: Container(
+        height: 340,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: const Color(0xffffffff).withOpacity(0.2),
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                alignment: Alignment.center,
+                decoration: idx == 0 ? decoration : null,
+                // "Төлбөр төлөх"
+                child: const MongolText(
+                  'ᠲᠥᠯᠥᠪᠦᠷᠢ ᠤᠯᠭᠤᠬᠤ',
+                  style: style,
+                  textAlign: MongolTextAlign.center,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                alignment: Alignment.center,
+                decoration: idx == 1 ? decoration : null,
+                // "Түүх"
+                child: const MongolText(
+                  'ᠲᠡᠦᢈᠡ',
+                  style: style,
+                  textAlign: MongolTextAlign.center,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// "N ᠰᠠᠷ ᠠ ᠶ᠋ᠢᠨ ᠡᠷᢈᠡ" (N сарын эрх) with Mongolian digits U+1810–1819.
+  /// Falls back to the plan name when duration is missing.
+  String _planSubtitleBichig(Map plan) {
+    final duration = plan['duration'];
+    int? months;
+    if (duration is int) months = duration;
+    if (duration is num) months = duration.toInt();
+    if (duration is String) months = int.tryParse(duration);
+
+    if (months == null || months <= 0) return _planName(plan);
+    final digits = months
+        .toString()
+        .split('')
+        .map((c) => String.fromCharCode(0x1810 + (c.codeUnitAt(0) - 0x30)))
+        .join();
+    return '$digits ᠰᠠᠷ ᠠ ᠶ᠋ᠢᠨ ᠡᠷᢈᠡ';
+  }
+
+  Widget _renderTabOneVertical(BuildContext context) {
+    return Container(
+      key: const ValueKey(0),
+      child: FutureBuilder(
+        future: service<ApiService>().plans(),
+        builder: (context, data) {
+          final loading = data.connectionState != ConnectionState.done ||
+              !data.hasData ||
+              data.hasError;
+          if (loading) {
+            return const Padding(
+              padding: EdgeInsets.only(left: 32),
+              child: Loading(),
+            );
+          }
+
+          final items = (data.data as List<Map<String, dynamic>>);
+          final selectedPlanId = context.select((_Model v) => v.selectedPlanId);
+
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final value in items) ...[
+                  _renderPlanCardVertical(context, value, selectedPlanId),
+                  w20(),
+                ],
+                _renderPayButtonVertical(context),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _renderPlanCardVertical(
+    BuildContext context,
+    Map<String, dynamic> value,
+    int? selectedPlanId,
+  ) {
+    final planId = value['id'] as int?;
+    final isSelected = planId != null && planId == selectedPlanId;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: planId == null
+          ? null
+          : () => context.read<_Model>().setSelectedPlanId(planId),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xff9543f6).withOpacity(0.18)
+              : Colors.transparent,
+          border: Border.all(
+            color: const Color(0xff9543f6),
+            width: isSelected ? 2 : 1,
+          ),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${value['amount'] ?? 0}₮',
+              style: const TextStyle(
+                fontFamily: 'Mulish',
+                color: Color(0xfff2f2f2),
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            h12(),
+            SizedBox(
+              height: 170,
+              child: MongolText(
+                _planSubtitleBichig(value),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: _bichigFont,
+                  color: Color(0xfff2f2f2),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+            h12(),
+            isSelected
+                ? const HeroIcon(
+                    HeroIcons.checkCircle,
+                    solid: true,
+                    color: Color(0xff9543f6),
+                    size: 28,
+                  )
+                : SvgPicture.asset('assets/icons/Group 48095927.svg'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _renderPayButtonVertical(BuildContext context) {
+    final selectedPlanId = context.select((_Model v) => v.selectedPlanId);
+    final creating = context.select((_Model v) => v.creatingOrder);
+    final disabled = selectedPlanId == null || creating;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Opacity(
+          opacity: disabled ? 0.4 : 1.0,
+          child: GestureDetector(
+            onTap: disabled ? null : () => _onPay(context),
+            child: Container(
+              width: 64,
+              height: 233,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xff9747ff), Color(0xff830276)],
+                ),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: creating
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const MongolText(
+                      'ᠲᠥᠯᠥᠪᠦᠷᠢ ᠤᠯᠭᠤᠬᠤ',
+                      style: TextStyle(
+                        fontFamily: _bichigFont,
+                        color: Color(0xfff2f4f7),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+        h12(),
+        // Brand name stays Latin/horizontal — bichig orders go through the
+        // WeChat QPay terminal (Cyrillic mode pays via plain QPay).
+        const Text(
+          'WeChat Pay',
+          style: TextStyle(
+            fontFamily: 'Mulish',
+            color: Color(0xccf2f4f7),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _renderTabTwoVertical(BuildContext context) {
+    return Container(
+      key: const ValueKey(1),
+      child: FutureBuilder(
+        future: service<ApiService>().orders(),
+        builder: (context, data) {
+          final loading = data.connectionState != ConnectionState.done ||
+              !data.hasData ||
+              data.hasError;
+          if (loading) {
+            return const Padding(
+              padding: EdgeInsets.only(left: 32),
+              child: Loading(),
+            );
+          }
+
+          final items = (data.data as List<Map<String, dynamic>>);
+
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final value in items) ...[
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${value['amount'] ?? 0}₮',
+                        style: const TextStyle(
+                          fontFamily: 'Mulish',
+                          color: Color(0xfff2f2f2),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      h12(),
+                      SizedBox(
+                        height: 170,
+                        child: MongolText(
+                          value['plan'] is Map
+                              ? _planSubtitleBichig(value['plan'] as Map)
+                              : '-',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: _bichigFont,
+                            color: Color(0xfff2f2f2),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      h12(),
+                      if (value['created_at'] != null)
+                        Text(
+                          _formatRange(
+                            value['created_at'] as String?,
+                            value['valid_until'] as String?,
+                          ),
+                          style: const TextStyle(
+                            fontFamily: 'Mulish',
+                            color: Color(0xccf2f2f2),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
+                  ),
+                  w16(),
+                  Container(
+                    width: 0.5,
+                    height: 240,
+                    color: const Color(0x4cffffff),
+                  ),
+                  w16(),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
