@@ -10,7 +10,7 @@ import 'package:gerkaraoke/pages/payment.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class _Model extends ChangeNotifier {}
 
@@ -67,8 +67,8 @@ class UserPage extends StatelessWidget with RouteAware {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.mail,
-                  solid: true, color: Color(0xff5c6bef)),
+              const HeroIcon(HeroIcons.envelope,
+                  style: HeroIconStyle.solid, color: Color(0xff5c6bef)),
               w12(),
               Text('${me['email']}'),
             ],
@@ -77,7 +77,7 @@ class UserPage extends StatelessWidget with RouteAware {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const HeroIcon(HeroIcons.userCircle,
-                  solid: true, color: Color(0xff5c6bef)),
+                  style: HeroIconStyle.solid, color: Color(0xff5c6bef)),
               w12(),
               Text('${me['name']}'),
             ],
@@ -86,7 +86,7 @@ class UserPage extends StatelessWidget with RouteAware {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const HeroIcon(HeroIcons.calendar,
-                  solid: true, color: Color(0xff5c6bef)),
+                  style: HeroIconStyle.solid, color: Color(0xff5c6bef)),
               w12(),
               // Expiry of the ACTIVE script mode's subscription — Cyrillic and
               // bichig windows are separate products.
@@ -101,7 +101,7 @@ class UserPage extends StatelessWidget with RouteAware {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _renderLogout(context),
-              _renderPurchase(context),
+              if (showPurchaseUI) _renderPurchase(context),
             ],
           )
         ],

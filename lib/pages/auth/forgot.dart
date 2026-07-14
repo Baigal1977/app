@@ -12,7 +12,7 @@ import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class _Model extends ChangeNotifier {
   String identifier = '';
@@ -125,7 +125,7 @@ class ForgotPasswordPage extends StatelessWidget {
               onChanged: (e) => _v(context).setIdentifier(e),
               decoration: getInputDecoration(
                 'email@example.com',
-                HeroIcons.mail,
+                HeroIcons.envelope,
               ),
             ),
             h24(),
@@ -164,7 +164,7 @@ class ForgotPasswordPage extends StatelessWidget {
             onChanged: (e) => _v(context).setIdentifier(e),
             decoration: getInputDecoration(
               'email@example',
-              HeroIcons.mail,
+              HeroIcons.envelope,
             ),
           ),
           h24(),

@@ -32,7 +32,7 @@ class CardImageView extends StatelessWidget {
           if (singerName != null)
             MongolText(
               singerName,
-              style: Theme.of(context).textTheme.caption?.copyWith(fontFamily: 'MongolianScript'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontFamily: 'MongolianScript'),
               maxLines: 1,
               overflow: TextOverflow.fade,
               softWrap: false,
@@ -63,7 +63,7 @@ class CardImageView extends StatelessWidget {
                       ),
                       child: Wrap(
                         children: [
-                          const HeroIcon(HeroIcons.heart, solid: false, size: 14),
+                          const HeroIcon(HeroIcons.heart, style: HeroIconStyle.outline, size: 14),
                           const SizedBox(width: 3),
                           Text(_getCountText(), style: const TextStyle(fontSize: 12)),
                         ],

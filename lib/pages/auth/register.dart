@@ -16,7 +16,7 @@ import 'package:http/http.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:simple_animations/simple_animations.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 const int _minNameLength = 2;
@@ -318,7 +318,7 @@ class RegisterPage extends StatelessWidget {
                         onSubmitted: (_) => _v(context).markEmailTouched(),
                         decoration: getInputDecoration(
                           'user@example.com',
-                          HeroIcons.mail,
+                          HeroIcons.envelope,
                           errorText: context.select((_Model v) => v.emailError),
                         ),
                         style: const TextStyle(
@@ -467,7 +467,7 @@ class RegisterPage extends StatelessWidget {
                       onSubmitted: (_) => _v(context).markEmailTouched(),
                       decoration: getInputDecoration(
                         'user@example.com',
-                        HeroIcons.mail,
+                        HeroIcons.envelope,
                         errorText: context.select((_Model v) => v.emailError),
                       ),
                       style: const TextStyle(
@@ -565,7 +565,7 @@ class RegisterPage extends StatelessWidget {
         children: [
           HeroIcon(
             HeroIcons.chevronRight,
-            solid: true,
+            style: HeroIconStyle.solid,
             color: Theme.of(context).textTheme.titleSmall?.color,
           ),
           h12(),
@@ -584,7 +584,7 @@ class RegisterPage extends StatelessWidget {
     if (!ready) return Opacity(opacity: 0.6, child: button);
     if (!loading) return button;
     return LoopAnimationBuilder<double>(
-      tween: 0.1.tweenTo(0.5),
+      tween: Tween<double>(begin: 0.1, end: 0.5),
       duration: 1.seconds,
       builder: (context, value, child) => Opacity(opacity: value, child: child),
       child: button,

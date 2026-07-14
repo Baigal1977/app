@@ -4,7 +4,7 @@ import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:simple_animations/simple_animations.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class LyricsScriptView extends StatefulWidget {
   const LyricsScriptView(

@@ -5,9 +5,11 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
 migrate_working_dir/
 
 # IntelliJ related
@@ -48,3 +50,7 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+# Signing secrets — never commit (old upload-keystore.jks was exposed here)
+assets/upload-keystore.jks
+**/upload-keystore.jks
+assets/_/keys/

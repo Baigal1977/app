@@ -63,7 +63,7 @@ class SongListItemView extends StatelessWidget {
               child: MongolText(
                 name,
                 overflow: TextOverflow.fade,
-                style: Theme.of(context).textTheme.bodyText2?.copyWith(
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontFamily: 'MongolianScript',
                       fontSize: 18,
                     ),

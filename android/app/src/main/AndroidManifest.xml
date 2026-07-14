@@ -50,7 +50,7 @@
   </queries>
 
   <application
-    android:label="HappyKara"
+    android:label="AyaDuu"
     android:name="${applicationName}"
     android:icon="@mipmap/launcher_icon">
     <activity

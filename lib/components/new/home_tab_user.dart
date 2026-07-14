@@ -4,6 +4,7 @@ import 'package:gerkaraoke/components/script_mode_toggle.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
+import 'package:gerkaraoke/helpers/payment_guard.dart';
 import 'package:gerkaraoke/pages/auth/login.dart';
 import 'package:gerkaraoke/pages/auth/register.dart';
 import 'package:gerkaraoke/pages/contact.dart';
@@ -312,20 +313,22 @@ class HomeTabUserView extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: ScriptModeToggle(),
             ),
-            h24(),
-            _renderCard(
-              context,
-              'sort 1.svg',
-              'Төлбөрийн мэдээлэл',
-              () => push(context, const PlanPage()),
-            ),
-            h24(),
-            _renderCard(
-              context,
-              'coupon 1.svg',
-              'Промо код оруулах',
-              () => push(context, const PromoPage()),
-            ),
+            if (showPurchaseUI) ...[
+              h24(),
+              _renderCard(
+                context,
+                'sort 1.svg',
+                'Төлбөрийн мэдээлэл',
+                () => push(context, const PlanPage()),
+              ),
+              h24(),
+              _renderCard(
+                context,
+                'coupon 1.svg',
+                'Промо код оруулах',
+                () => push(context, const PromoPage()),
+              ),
+            ],
             h24(),
             _renderCard(
               context,
@@ -410,18 +413,20 @@ class HomeTabUserView extends StatelessWidget {
                   runSpacing: 24,
                   spacing: 24,
                   children: [
-                    _renderCardNew(
-                      context,
-                      'sort 1.svg',
-                      'ᠲᠥᠯᠦᠪᠦᠷᠢ ᠶ᠋ᠢᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ',
-                      () => push(context, const PlanPage()),
-                    ),
-                    _renderCardNew(
-                      context,
-                      'coupon 1.svg',
-                      'ᢈᠥᠩᢉᠡᠯᠡᠯᠲᠡ ᠶ᠋ᠢᠨ ᠻᠣᠳ ᠣᠷᠤᠭᠤᠯᠬᠤ',
-                      () => push(context, const PromoPage()),
-                    ),
+                    if (showPurchaseUI) ...[
+                      _renderCardNew(
+                        context,
+                        'sort 1.svg',
+                        'ᠲᠥᠯᠦᠪᠦᠷᠢ ᠶ᠋ᠢᠨ ᠮᠡᠳᠡᢉᠡᠯᠡᠯ',
+                        () => push(context, const PlanPage()),
+                      ),
+                      _renderCardNew(
+                        context,
+                        'coupon 1.svg',
+                        'ᢈᠥᠩᢉᠡᠯᠡᠯᠲᠡ ᠶ᠋ᠢᠨ ᠻᠣᠳ ᠣᠷᠤᠭᠤᠯᠬᠤ',
+                        () => push(context, const PromoPage()),
+                      ),
+                    ],
                     _renderCardNew(
                       context,
                       'qa 1.svg',
@@ -529,7 +534,7 @@ class HomeTabUserView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              HeroIcon(HeroIcons.logout, size: 20),
+              HeroIcon(HeroIcons.arrowRightOnRectangle, size: 20),
             ],
           ),
         ),

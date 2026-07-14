@@ -14,7 +14,7 @@ import 'package:gerkaraoke/services/entities/user/saved.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class AppModel extends ChangeNotifier {
   int tabIdx = 0;

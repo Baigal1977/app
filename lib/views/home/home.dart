@@ -631,7 +631,7 @@ class HomeTabSectionView extends StatelessWidget {
               children: [
                 const HeroIcon(
                   HeroIcons.microphone,
-                  solid: true,
+                  style: HeroIconStyle.solid,
                   size: 16,
                   color: Color(0xffa63de5),
                 ),
@@ -722,7 +722,7 @@ class HomeTabSectionView extends StatelessWidget {
                   const SizedBox(width: 16),
                   const HeroIcon(
                     HeroIcons.microphone,
-                    solid: true,
+                    style: HeroIconStyle.solid,
                     size: 16,
                     color: Color(0xffa63de5),
                   ),

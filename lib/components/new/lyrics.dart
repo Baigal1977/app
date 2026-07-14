@@ -4,7 +4,7 @@ import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class NewLyrics extends StatefulWidget {
   const NewLyrics({

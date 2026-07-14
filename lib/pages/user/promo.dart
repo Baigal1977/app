@@ -14,7 +14,7 @@ import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class _Model extends ChangeNotifier {
   String promo = '';

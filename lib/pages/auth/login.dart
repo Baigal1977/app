@@ -18,7 +18,7 @@ import 'package:gerkaraoke/services/api.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:simple_animations/simple_animations.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 import 'package:provider/provider.dart';
 
 final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -182,7 +182,7 @@ class LoginPage extends StatelessWidget {
               onSubmitted: (_) => _v(context).markEmailTouched(),
               decoration: getInputDecoration(
                 'user@example.com',
-                HeroIcons.mail,
+                HeroIcons.envelope,
                 errorText: context.select((_Model v) => v.emailError),
               ),
               style: const TextStyle(
@@ -257,7 +257,7 @@ class LoginPage extends StatelessWidget {
             onSubmitted: (_) => _v(context).markEmailTouched(),
             decoration: getInputDecoration(
               'user@example.com',
-              HeroIcons.mail,
+              HeroIcons.envelope,
               errorText: context.select((_Model v) => v.emailError),
             ),
             style: const TextStyle(

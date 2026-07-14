@@ -22,7 +22,7 @@ import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class _Model extends ChangeNotifier {
   bool loading = true;

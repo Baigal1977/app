@@ -80,7 +80,7 @@ class _LifecycleWatcherState extends State<LifecycleWatcher> with WidgetsBinding
 
     return MaterialApp(
       navigatorKey: MyApp.navigatorKey,
-      title: 'Ger karaoke',
+      title: 'AyaDuu',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(true),
       darkTheme: buildTheme(false),

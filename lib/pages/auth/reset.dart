@@ -18,7 +18,7 @@ import 'package:gerkaraoke/services/api.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:simple_animations/simple_animations.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 import 'package:provider/provider.dart';
 
 class _Model extends ChangeNotifier {
@@ -134,7 +134,7 @@ class ResetPasswordPage extends StatelessWidget {
               onChanged: (e) => _v(context).setToken(e),
               decoration: getInputDecoration(
                 '6 оронтой тоо: 123456',
-                HeroIcons.code,
+                HeroIcons.codeBracket,
               ),
             ),
             h24(),
@@ -190,7 +190,7 @@ class ResetPasswordPage extends StatelessWidget {
             onChanged: (e) => _v(context).setToken(e),
             decoration: getInputDecoration(
               'email@example',
-              HeroIcons.mail,
+              HeroIcons.envelope,
             ),
           ),
           h24(),

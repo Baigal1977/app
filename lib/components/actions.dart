@@ -29,7 +29,7 @@ class RightActions extends StatelessWidget {
             icon: const HeroIcon(
               HeroIcons.userCircle,
               size: 24,
-              solid: true,
+              style: HeroIconStyle.solid,
               color: Color(0xff5c6bef),
             ),
           ),

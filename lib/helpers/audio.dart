@@ -2,7 +2,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/entities/song/song_detail.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class AudioPlayerHandler extends BaseAudioHandler {
   final _player = AudioPlayer();

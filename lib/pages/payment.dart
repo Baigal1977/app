@@ -161,7 +161,7 @@ class PaymentPage extends StatelessWidget {
         margin: const EdgeInsets.all(pagePaddingVal / 2),
         padding: const EdgeInsets.symmetric(vertical: pagePaddingVal),
         decoration: BoxDecoration(
-          color: Theme.of(context).backgroundColor.withOpacity(idx == currentIdx ? 0.5 : 0.1),
+          color: Theme.of(context).colorScheme.surface.withOpacity(idx == currentIdx ? 0.5 : 0.1),
           borderRadius: BorderRadius.circular(pagePaddingVal),
         ),
         alignment: Alignment.center,

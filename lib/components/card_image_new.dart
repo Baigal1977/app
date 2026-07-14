@@ -22,7 +22,7 @@ class CardImageViewNew extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const HeroIcon(HeroIcons.heart, solid: true, color: Colors.red, size: 14),
+            const HeroIcon(HeroIcons.heart, style: HeroIconStyle.solid, color: Colors.red, size: 14),
             Text(
               '${e.playCount}',
               style: const TextStyle(

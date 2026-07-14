@@ -4,57 +4,48 @@ publish_to: 'none'
 version: 2.0.1+106
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.38.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  auto_size_text: ^3.0.0
-  build: ^2.3.0
-  cached_network_image: ^3.2.3
-  cupertino_icons: ^1.0.2
-  custom_floating_action_button: ^0.0.3
-  flutter_blurhash: ^0.7.0
-  flutter_html: ^3.0.0-alpha.3
-  flutter_launcher_icons: ^0.13.1
-  flutter_native_splash: ^2.1.6
-  flutter_spinkit: ^5.1.0
-  flutter_svg: ^1.0.3
-  get_it: ^7.2.0
-  google_fonts: ^4.0.4
-  heroicons: ^0.5.0
-  http: ^0.13.4
-  intl: ^0.17.0
-  json_annotation: ^4.5.0
-  json_serializable: ^6.2.0
-  just_audio: ^0.9.21
-  just_debounce_it: ^4.1.0
-  logger: ^1.1.0
-  mongol: ^5.0.0
-  ms_material_color: ^1.0.0
-  package_info_plus: ^3.1.2
-  path_provider: ^2.0.0
-  provider: ^6.0.2
-  shared_preferences: ^2.0.15
+  audio_service: ^0.18.19
+  cached_network_image: ^3.4.1
+  cupertino_icons: ^1.0.9
+  flutter_blurhash: ^0.9.1
+  flutter_html: ^3.0.0
+  flutter_native_splash: ^2.4.7
+  flutter_spinkit: ^5.2.2
+  flutter_svg: ^2.3.0
+  get_it: ^9.2.1
+  google_fonts: ^8.1.0
+  heroicons: ^0.11.0
+  http: ^1.6.0
+  intl: ^0.20.3
+  json_annotation: ^4.12.0
+  just_audio: ^0.10.6
+  logger: ^2.7.0
+  mongol: ^9.2.1
+  package_info_plus: ^10.2.0
+  path_provider: ^2.1.6
+  provider: ^6.1.5+1
+  rxdart: ^0.28.0
+  screen_protector: ^1.5.2
+  shared_preferences: ^2.5.5
   simple_animations: ^5.0.2
-  supercharged: ^2.1.1
-  url_launcher: ^6.1.9
-  wakelock: ^0.6.2
-  screen_protector: ^1.4.2
-  xml2json: ^5.3.2
-  xml: ^6.3.0
-  audio_service: ^0.18.9
   sprintf: ^7.0.0
-  vector_math: ^2.1.4
-  just_throttle_it: ^2.1.0
-  floating_overlay: ^1.2.1
-  rxdart: ^0.27.7
+  url_launcher: ^6.3.2
+  wakelock_plus: ^1.6.1
+  xml2json: ^6.2.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.1
-  build_runner: ^2.1.10
+  build_runner: ^2.15.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_lints: ^6.0.0
+  json_serializable: ^6.14.0
 
 flutter:
   uses-material-design: true

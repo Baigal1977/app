@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:simple_animations/simple_animations.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class TextClipper extends CustomClipper<Rect> {
   TextClipper({this.clipWidth = 1.0, this.clipHeight = 1.0});
@@ -42,7 +42,7 @@ class _LyricTextViewState extends State<LyricTextView> with AnimationMixin {
   @override
   void initState() {
     _animationController = createController();
-    _animation = 0.0.tweenTo(1.0).animate(_animationController);
+    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(_animationController);
 
     super.initState();
   }

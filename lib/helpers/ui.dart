@@ -11,7 +11,6 @@ import 'package:gerkaraoke/pages/karaoke.dart';
 import 'package:gerkaraoke/pages/user.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:ms_material_color/ms_material_color.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
@@ -204,7 +203,7 @@ void checkVersion(BuildContext context) async {
             Text(
               'Шинэ хувилбар татах',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.subtitle1?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             h24(),
             const Text('Шинэ хувилбар гарлаа, татаж авна уу?', maxLines: 4, textAlign: TextAlign.center),
@@ -250,15 +249,6 @@ int hexToInt(String hex) {
   return val;
 }
 
-MsMaterialColor toMaterialColor(String hex) {
-  final intColor = hexToInt(hex) + 4278190080;
-  return MsMaterialColor(intColor);
-}
-
-MsMaterialColor toMaterialColor2(Color color) {
-  return MsMaterialColor(color.value);
-}
-
 Color genColor(String hex, double shade) {
   final intColor = hexToInt(hex) + 4278190080;
   final color = Color(intColor);
@@ -292,7 +282,7 @@ List<Widget> navActions(BuildContext context) {
         icon: HeroIcon(
           HeroIcons.userCircle,
           size: 24,
-          solid: true,
+          style: HeroIconStyle.solid,
           color: isLight ? const Color(0xff5c6bef) : Colors.white,
         ),
       ),

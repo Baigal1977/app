@@ -7,7 +7,7 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/services/entities/home.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class _Model extends ChangeNotifier {
   PageController controller = PageController();

@@ -277,7 +277,7 @@ class TypesPage extends StatelessWidget {
                     right: horizontal ? null : 15,
                     child: Row(
                       children: [
-                        const HeroIcon(HeroIcons.musicNote, size: 12),
+                        const HeroIcon(HeroIcons.musicalNote, size: 12),
                         w6(),
                         Text(
                           data.songsCount.toString(),

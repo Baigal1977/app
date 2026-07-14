@@ -79,7 +79,7 @@ class ProductPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: pagePaddingVal / 2),
           child: MongolText(
             data['content'],
-            style: Theme.of(context).textTheme.bodyText1?.copyWith(
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontFamily: 'MongolianScript',
                 ),
           ),

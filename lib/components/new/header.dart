@@ -86,7 +86,7 @@ class NewHeader extends StatelessWidget {
                         ),
                 ),
                 const HeroIcon(
-                  HeroIcons.musicNote,
+                  HeroIcons.musicalNote,
                   color: Color(0xffa63de5),
                   size: 18,
                 ),

@@ -31,9 +31,9 @@ import 'package:gerkaraoke/views/loading.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 import 'package:http/http.dart' as http;
-import 'package:wakelock/wakelock.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:screen_protector/screen_protector.dart';
 import 'package:xml2json/xml2json.dart';
 
@@ -339,7 +339,7 @@ class _Model extends ChangeNotifier {
   }
 
   void subscribe() {
-    Wakelock.enable();
+    WakelockPlus.enable();
 
     _subscriptionPosition?.cancel();
     _subscriptionState?.cancel();
@@ -446,7 +446,7 @@ class _Model extends ChangeNotifier {
   void dispose() {
     _mounted = false;
 
-    Wakelock.disable();
+    WakelockPlus.disable();
 
     _subscriptionPosition?.cancel();
     _subscriptionState?.cancel();
@@ -484,8 +484,42 @@ class _Model extends ChangeNotifier {
   Future<void> gotoPayment() {
     return pause().whenComplete(() {
       checkingPayment = false;
+      if (!showPurchaseUI) {
+        // Play build: no in-app purchase surface. Playback stays paused at the
+        // 30-second preview cutoff and we send the user back to browsing; they
+        // renew their subscription on the karaoke.mn website, out of band.
+        _showPreviewEndedDialog();
+        return;
+      }
       push(context, const PlanPage());
     });
+  }
+
+  void _showPreviewEndedDialog() {
+    if (!_mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xff1c1c1e),
+        content: const Text(
+          'Таны сонсох эрх дууссан байна.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontFamily: 'Mulish', color: Colors.white),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              pop(context);
+            },
+            child: const Text(
+              'Хаах',
+              style: TextStyle(fontFamily: 'Mulish'),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> checkPayment() {
@@ -675,7 +709,7 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
             },
             child: const HeroIcon(
               HeroIcons.home,
-              solid: true,
+              style: HeroIconStyle.solid,
               color: Color(0xff5664e2),
             ),
           ),

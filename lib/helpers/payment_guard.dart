@@ -1,9 +1,20 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/auth/login.dart';
 import 'package:gerkaraoke/pages/user/plan.dart';
 import 'package:provider/provider.dart';
+
+/// Whether to show in-app purchase surfaces (plan page, promo code, QPay/WeChat
+/// order flow). Google Play's Payments policy forbids selling digital
+/// subscriptions through non-Play billing for apps distributed in Mongolia
+/// (the 2026 external-billing allowance covers only US/EEA/UK). So on Android
+/// every purchase entry point is hidden: users renew on the karaoke.mn website
+/// and the app only READS the resulting `valid_until` entitlement. iOS keeps
+/// the existing flow.
+bool get showPurchaseUI => !Platform.isAndroid;
 
 /// Subscription field for the active script mode. Cyrillic and Mongol-bichig
 /// are SEPARATE paid products (QPay vs WeChat orders on the backend) — paying

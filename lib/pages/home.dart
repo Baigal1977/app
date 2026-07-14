@@ -125,13 +125,13 @@ class _HomePageState extends State<HomePage> with RouteAware {
       backgroundColor: Colors.black,
       items: const [
         BottomNavigationBarItem(
-          icon: HeroIcon(HeroIcons.home, solid: false),
+          icon: HeroIcon(HeroIcons.home, style: HeroIconStyle.outline),
           label: 'a',
         ),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicNote, solid: false), label: 'c'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, solid: false), label: 'b'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, solid: false), label: 'b'),
-        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardList, solid: false), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.musicalNote, style: HeroIconStyle.outline), label: 'c'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.user, style: HeroIconStyle.outline), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.heart, style: HeroIconStyle.outline), label: 'b'),
+        BottomNavigationBarItem(icon: HeroIcon(HeroIcons.clipboardDocumentList, style: HeroIconStyle.outline), label: 'b'),
       ],
       onTap: (e) {
         final currentFocus = FocusScope.of(context);
@@ -200,7 +200,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
         //         icon: const HeroIcon(
         //           HeroIcons.userCircle,
         //           size: 24,
-        //           solid: true,
+        //           style: HeroIconStyle.solid,
         //           color: Color(0xff5c6bef),
         //         ),
         //       ),
@@ -312,7 +312,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             HeroIcon(
-              HeroIcons.musicNote,
+              HeroIcons.musicalNote,
               color: Colors.white,
               size: 24,
             ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class LyricsTimerView extends StatefulWidget {
   const LyricsTimerView(this.countdown, {Key? key}) : super(key: key);

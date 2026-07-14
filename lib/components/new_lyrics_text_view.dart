@@ -3,7 +3,7 @@ import 'package:gerkaraoke/components/lyric_text.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
 import 'package:mongol/mongol.dart';
 import 'package:simple_animations/simple_animations.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class NewLyricsTextView extends StatefulWidget {
   const NewLyricsTextView({
@@ -30,7 +30,7 @@ class _NewLyricsTextViewState extends State<NewLyricsTextView> with AnimationMix
   @override
   void initState() {
     _animationController = createController();
-    _animation = 0.0.tweenTo(1.0).animate(_animationController);
+    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(_animationController);
 
     super.initState();
   }

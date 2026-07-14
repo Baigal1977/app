@@ -13,7 +13,7 @@ import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart';
 import 'package:mongol/mongol.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class _Model extends ChangeNotifier {
   String promo = '';
@@ -361,7 +361,7 @@ class PlanPage extends StatelessWidget {
             isSelected
                 ? const HeroIcon(
                     HeroIcons.checkCircle,
-                    solid: true,
+                    style: HeroIconStyle.solid,
                     color: Color(0xff9543f6),
                     size: 28,
                   )
@@ -855,7 +855,7 @@ class PlanPage extends StatelessWidget {
                       isSelected
                           ? const HeroIcon(
                               HeroIcons.checkCircle,
-                              solid: true,
+                              style: HeroIconStyle.solid,
                               color: Color(0xff9543f6),
                               size: 28,
                             )

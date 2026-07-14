@@ -13,9 +13,9 @@ import 'package:gerkaraoke/services/entities/type.dart';
 import 'package:gerkaraoke/views/empty/empty_state.dart';
 import 'package:gerkaraoke/views/loading.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:just_debounce_it/just_debounce_it.dart';
+import 'package:gerkaraoke/helpers/debounce.dart';
 import 'package:provider/provider.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class _Model extends ChangeNotifier {
   final int id;
@@ -174,7 +174,7 @@ class TypePage extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   color: const Color(0xff9540ef),
                   child: const HeroIcon(
-                    HeroIcons.search,
+                    HeroIcons.magnifyingGlass,
                     color: Colors.white,
                   ),
                 ),

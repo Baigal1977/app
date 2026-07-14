@@ -1,16 +1,5 @@
-buildscript {
-    ext.kotlin_version = '1.9.10'
-    repositories {
-        google()
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.1.4'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.4.0'
-    }
-}
+// Plugin versions now live in settings.gradle's declarative `plugins` block —
+// Flutter 3.44 removed the imperative `apply from: flutter.gradle` path.
 
 allprojects {
     repositories {
@@ -53,12 +42,12 @@ subprojects {
     afterEvaluate { project ->
         if (project.hasProperty('android')) {
             project.android {
-                // Force every transitive Flutter plugin to compileSdk 34.
+                // Force every transitive Flutter plugin to compileSdk 36.
                 // Several plugins (audio_session, just_audio, etc.) still ship
                 // with compileSdk 31, whose core-for-system-modules.jar fails
                 // `jlink` under JDK 21+ ("Could not resolve all files for
                 // configuration androidJdkImage").
-                compileSdkVersion 34
+                compileSdkVersion 36
 
                 compileOptions {
                     // Java 17 across the board: AGP 8.x JDK emits "source
@@ -70,8 +59,10 @@ subprojects {
             }
         }
         project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-            kotlinOptions {
-                jvmTarget = "17"
+            // `kotlinOptions` is deprecated in Kotlin Gradle Plugin 2.x and
+            // slated for removal; `compilerOptions` is the supported form.
+            compilerOptions {
+                jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
             }
         }
         // Plugin gradle files (audio_session, just_audio, etc.) opt into

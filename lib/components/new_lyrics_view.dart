@@ -5,7 +5,7 @@ import 'package:gerkaraoke/components/new_lyrics_text_view.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/services/entities/lyrics.dart';
-import 'package:supercharged/supercharged.dart';
+import 'package:gerkaraoke/helpers/ext.dart';
 
 class NewLyricsView extends StatefulWidget {
   const NewLyricsView({
