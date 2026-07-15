@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +81,11 @@ class _Model extends ChangeNotifier {
 
   bool checkingPayment = false;
 
+  /// True when the current playback source is a local download (offline file).
+  /// Such songs are exempt from the 30s payment gate — they were already
+  /// downloaded, and offline there's no way to reach the plan page anyway.
+  bool playingLocal = false;
+
   /// false = karaoke/backing track (mp3Url), true = original with vocals.
   bool vocalMode = false;
 
@@ -113,6 +119,9 @@ class _Model extends ChangeNotifier {
       // Guard every context use after an await — popping the page mid-load
       // otherwise throws "Looking up a deactivated widget's ancestor".
       if (!_mounted) return;
+      // Offline, me() resolves to null — don't wipe the cached account that
+      // AppModel restored, or the offline entitlement check loses `valid_until`.
+      if (value == null) return;
       final appModel = context.read<AppModel>();
       appModel.me = value;
 
@@ -126,6 +135,14 @@ class _Model extends ChangeNotifier {
 
       data = await api.songDetail(id);
       if (!_mounted) return;
+      // Offline (or the fetch failed): songDetail returns an empty response
+      // (id 0). Fall back to the detail cached alongside the download so the
+      // player, lyrics and header still work with no network.
+      if (data.data.id == 0) {
+        final cached = await service<DownloadsService>().get(id);
+        if (!_mounted) return;
+        if (cached != null) data = SongDetailResponse(data: cached.song);
+      }
       await loadLyrics();
       if (!_mounted) return;
       loadStyle();
@@ -142,18 +159,46 @@ class _Model extends ChangeNotifier {
   }
 
   Future<void> loadLyrics() async {
-    if (data.data.xmlUrl != null) {
-      lyrics = await loadLyricsNew(data.data.xmlUrl!);
+    // Prefer the XML cached at download time — the signed network URLs expire
+    // and, when offline, aren't reachable at all. Falls back to the URL only
+    // when there's no local copy (legacy downloads / online, non-downloaded).
+    final downloads = service<DownloadsService>();
+    final tradLocal = await downloads.localXmlTrad(id);
+    final cyrLocal = await downloads.localXmlCyr(id);
+
+    if (tradLocal != null || data.data.xmlUrl != null) {
+      lyrics = await loadLyricsFrom(url: data.data.xmlUrl, localPath: tradLocal);
     }
 
-    if (data.data.xmlUrlNew != null) {
-      lyricsNew = await loadLyricsNew(data.data.xmlUrlNew!);
+    if (cyrLocal != null || data.data.xmlUrlNew != null) {
+      lyricsNew =
+          await loadLyricsFrom(url: data.data.xmlUrlNew, localPath: cyrLocal);
     }
   }
 
-  Future<List<Lyric>> loadLyricsNew(String xml) async {
-    return await http.get(Uri.parse(xml)).then((value) {
-      try {
+  /// Read a lyric XML from a local cached file (offline) or the network, then
+  /// parse it. Returns an empty list on any failure (e.g. an expired/offline
+  /// URL) instead of hanging the loader.
+  Future<List<Lyric>> loadLyricsFrom({String? url, String? localPath}) async {
+    try {
+      final String xml;
+      if (localPath != null) {
+        xml = utf8.decode(await File(localPath).readAsBytes());
+      } else if (url != null) {
+        final res = await http.get(Uri.parse(url));
+        xml = utf8.decode(res.bodyBytes);
+      } else {
+        return [];
+      }
+      return parseLyrics(xml);
+    } catch (e) {
+      print(e);
+      return [];
+    }
+  }
+
+  List<Lyric> parseLyrics(String raw) {
+    try {
         final transformer = Xml2Json();
         // Strip UTF-8 BOM (﻿) and U+180E MONGOLIAN VOWEL SEPARATOR before
         // parsing. Xml2Json's underlying parser rejects both:
@@ -161,7 +206,7 @@ class _Model extends ChangeNotifier {
         //   - U+180E mid-text → same error (deprecated Unicode char that some
         //     XML parsers refuse). Laravel-served Traditional Mongol XMLs use
         //     it heavily.
-        var raw = utf8.decode(value.bodyBytes);
+        // `raw` is the XML text passed in (from the local cache or network).
         if (raw.startsWith('﻿')) raw = raw.substring(1);
         raw = raw.replaceAll('\u180E', '');
         transformer.parse(raw);
@@ -216,7 +261,6 @@ class _Model extends ChangeNotifier {
       }
 
       return [];
-    });
   }
 
   void loadStyle() {
@@ -286,6 +330,7 @@ class _Model extends ChangeNotifier {
 
     // Prefer an offline download when present — plays with no network.
     final localPath = await service<DownloadsService>().localPath(data.data.id);
+    playingLocal = localPath != null;
     totalDuration = await handler.load(data.data, localPath: localPath);
     Future.delayed(10.milliseconds, () {
       if (!_mounted) return;
@@ -364,8 +409,9 @@ class _Model extends ChangeNotifier {
 
       // 30-second free preview. After the cutoff, unpaid users get paused
       // and routed to the plan page so they can subscribe. Paid users
-      // (valid_until in the future) continue uninterrupted.
-      if (event > 30.seconds && !checkingPayment) {
+      // (valid_until in the future) continue uninterrupted. Downloaded songs
+      // played from local storage are exempt — they play in full offline.
+      if (event > 30.seconds && !checkingPayment && !playingLocal) {
         checkPayment();
       }
 

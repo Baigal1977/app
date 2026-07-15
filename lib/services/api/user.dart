@@ -31,6 +31,10 @@ mixin ApiUser {
         if (response.statusCode != 200) return SavedSongListResponse();
         return SavedSongListResponse.fromJson(jsonDecode(response.body));
       });
+    }).catchError((err) {
+      // Offline (SocketException) → no saved list. Don't reject.
+      trackError(err);
+      return SavedSongListResponse();
     });
   }
 
@@ -43,8 +47,13 @@ mixin ApiUser {
 
         SharedPreferences.getInstance()
             .then((value) => value.setString('user', response.body));
-        return jsonDecode(response.body);
+        return jsonDecode(response.body) as Map<String, dynamic>?;
       });
+    }).catchError((err) {
+      // Offline (SocketException) → treat as "couldn't refresh". Callers keep
+      // the cached account instead of logging the user out.
+      trackError(err);
+      return null;
     });
   }
 

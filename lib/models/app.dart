@@ -35,6 +35,11 @@ class AppModel extends ChangeNotifier {
 
   bool _showNowPlaying = false;
 
+  /// True when the app booted without a working network connection. Set by the
+  /// root gate; the offline home screen and the player read it (a downloaded
+  /// song plays in full offline instead of hitting the 30s payment gate).
+  bool _offline = false;
+
   Axis _direction = Axis.horizontal;
 
   static const tabHome = 0;
@@ -64,6 +69,13 @@ class AppModel extends ChangeNotifier {
   bool get directionHorizontal => _direction == Axis.horizontal;
 
   bool get isHome => _isHome;
+
+  bool get offline => _offline;
+
+  set offline(bool e) {
+    _offline = e;
+    notifyListeners();
+  }
 
   final tabIndexSubject = BehaviorSubject<int>();
 
@@ -148,6 +160,21 @@ class AppModel extends ChangeNotifier {
         directionSubject.add(Axis.vertical);
         notifyListeners();
       }
+
+      // Restore the previously-logged-in account from the local cache first, so
+      // a user with a saved session stays signed in even with no network. The
+      // network refresh below overwrites this when it succeeds; when it fails
+      // (offline) the cached account is kept instead of logging the user out.
+      ApiService.token.then((tokenValue) {
+        if (tokenValue == null) return;
+        ApiService.user.then((cachedUser) {
+          if (cachedUser == null) return;
+          if (_me != null) return;
+          _token = tokenValue;
+          _me = cachedUser;
+          notifyListeners();
+        });
+      });
 
       final api = service<ApiService>();
       api.me().then((value) {

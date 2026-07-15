@@ -25,8 +25,13 @@ class _LyricsTimerViewState extends State<LyricsTimerView> {
       return;
     }
 
-    if (widget.countdown >= 10) {
-      setState(() => _show = true);
+    // Arm as soon as a genuine countdown appears. The display window is 3-2-1
+    // (countdown < 4), so arming at >= 4 catches it just before it becomes
+    // visible. Songs whose first lyric / instrumental gap is only 4-9s in
+    // (e.g. Баяндалай "Дурлал гэдэг", first line at ~7.8s) used to never arm
+    // with the old >= 10 threshold, so their 3-2-1 never showed.
+    if (widget.countdown >= 4) {
+      if (!_show) setState(() => _show = true);
       return;
     }
   }

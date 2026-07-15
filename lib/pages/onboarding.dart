@@ -5,8 +5,11 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:gerkaraoke/components/background.dart';
+import 'package:gerkaraoke/helpers/connectivity.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/home.dart';
+import 'package:gerkaraoke/pages/offline_home.dart';
+import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/views/loading.dart';
 
 const _onboardedKey = 'onboarded';
@@ -46,8 +49,50 @@ class _OnboardingGateState extends State<OnboardingGate> {
   @override
   Widget build(BuildContext context) {
     if (_onboarded == null) return const Loading();
-    if (_onboarded!) return const HomePage();
+    if (_onboarded!) return const _RootRouter();
     return _OnboardingView(onSelect: _select);
+  }
+}
+
+/// Decides the boot destination once onboarding is done. Offline + a saved
+/// session → straight to the downloads-only [OfflineHomePage] (the normal home
+/// tabs would just show empty, network-backed lists). Otherwise the usual
+/// [HomePage].
+class _RootRouter extends StatefulWidget {
+  const _RootRouter();
+
+  @override
+  State<_RootRouter> createState() => _RootRouterState();
+}
+
+class _RootRouterState extends State<_RootRouter> {
+  bool _deciding = true;
+  bool _offline = false;
+  bool _hasSession = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _decide();
+  }
+
+  Future<void> _decide() async {
+    final online = await Connectivity.isOnline();
+    final token = await ApiService.token;
+    if (!mounted) return;
+    context.read<AppModel>().offline = !online;
+    setState(() {
+      _deciding = false;
+      _offline = !online;
+      _hasSession = token != null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_deciding) return const Loading();
+    if (_offline && _hasSession) return const OfflineHomePage();
+    return const HomePage();
   }
 }
 

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:http/http.dart';
+
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/api.dart';
 import 'package:gerkaraoke/services/entities/song/song.dart';
@@ -27,13 +29,21 @@ mixin ApiSongs {
 
   /// Fire after ≥30s of contiguous playback. Backend dedupes within a
   /// 5-minute window per (songId, identity), so retries / re-mounts are safe.
-  playSong(int id) {
-    ApiService.post('/song/$id/play');
+  /// Fire-and-forget: swallow offline errors so they don't surface as
+  /// unhandled future rejections.
+  void playSong(int id) {
+    ApiService.post('/song/$id/play').catchError((err) {
+      trackError(err);
+      return Response('', 599);
+    });
   }
 
   /// Fire when the song detail screen mounts. Backend dedupes within the
   /// same 5-minute window per (songId, identity).
-  viewSong(int id) {
-    ApiService.post('/song/$id/view');
+  void viewSong(int id) {
+    ApiService.post('/song/$id/view').catchError((err) {
+      trackError(err);
+      return Response('', 599);
+    });
   }
 }
