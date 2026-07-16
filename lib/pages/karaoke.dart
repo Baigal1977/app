@@ -264,6 +264,9 @@ class _Model extends ChangeNotifier {
   }
 
   void loadStyle() {
+    // parseLyrics fills styleCode from the XML flow; songs whose lyrics
+    // failed to parse still carry the genre in the detail response.
+    if (styleCode.isEmpty) styleCode = data.data.style;
     if (styleCode.isEmpty) return;
     if (styles == null) return;
     if (styles!.data.isEmpty) return;
@@ -690,7 +693,7 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
       children: [
         // Cycling scenery backdrop only once lyrics begin. The intro keeps the
         // singer header on the plain backdrop (no random image there).
-        if (started) const Positioned.fill(child: LyricsBackground()),
+        if (started) _renderBackgroundSlide(context),
         Column(
           children: [
             Expanded(
@@ -764,9 +767,14 @@ class _KaraokePageState extends State<KaraokePage> with RouteAware {
     );
   }
 
+  /// Cycling backdrop behind the lyrics. Prefers the genre's admin-uploaded
+  /// image set (song detail `style` = genre slug, matched against /styles);
+  /// songs without one keep the bundled static scenery images.
   Widget _renderBackgroundSlide(BuildContext context) {
     final style = context.select((_Model v) => v.style);
-    if (style == null) return Positioned.fill(child: Container());
+    if (style == null || style.data.isEmpty) {
+      return const Positioned.fill(child: LyricsBackground());
+    }
 
     return Positioned.fill(
       child: BackgroundImageSlider(images: style.data),
