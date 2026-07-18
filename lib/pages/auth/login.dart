@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/components/background.dart';
 import 'package:gerkaraoke/components/nav_bar.dart';
+import 'package:gerkaraoke/helpers/biometric.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/models/app.dart';
 import 'package:gerkaraoke/pages/auth/forgot.dart';
@@ -51,6 +52,14 @@ class _Model extends ChangeNotifier {
   }
 
   bool get isReady => emailValid && passwordValid;
+
+  /// Re-login with credentials pulled from the secure store after a biometric
+  /// check (see [BiometricAuth]). Feeds them through the normal [login] path.
+  Future<Response> loginWithCredentials(String identifier, String pw) {
+    email = identifier;
+    password = pw;
+    return login();
+  }
 
   Future<Response> login() {
     loading = true;
@@ -226,6 +235,7 @@ class LoginPage extends StatelessWidget {
                 _renderNext(context),
               ],
             ),
+            _BiometricLoginButton(onSuccess: onSuccess),
           ],
         ),
       );
@@ -301,6 +311,7 @@ class LoginPage extends StatelessWidget {
               _renderNext(context),
             ],
           ),
+          _BiometricLoginButton(onSuccess: onSuccess),
         ],
       ),
     );
@@ -368,17 +379,22 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  void _login(BuildContext context) {
+  Future<void> _login(BuildContext context) async {
     final model = _v(context);
     model.markAllTouched();
     if (!model.isReady) return;
-    model.login().then((value) {
-      if (value.statusCode == 200) {
-        onSuccess?.call();
-        Navigator.of(context).pop();
-        return;
-      }
+    final value = await model.login();
+    if (!context.mounted) return;
+    if (value.statusCode == 200) {
+      // Offer to enable biometric quick-login and save the account (only when
+      // the device supports it and it isn't already on).
+      await _maybeEnrollBiometric(context, model.email.trim(), model.password);
+      onSuccess?.call();
+      if (context.mounted) Navigator.of(context).pop();
+      return;
+    }
 
+    {
       final horizontal = context.read<AppModel>().directionHorizontal;
       late Widget dialog;
       if (horizontal) {
@@ -467,7 +483,109 @@ class LoginPage extends StatelessWidget {
           child: dialog,
         ),
       );
-    });
+    }
+  }
+
+  /// After a successful password login, ask whether to enable biometric
+  /// quick-login. Only when the device supports biometrics and it isn't already
+  /// enabled. On "yes" the credentials are saved to the secure store.
+  Future<void> _maybeEnrollBiometric(
+    BuildContext context,
+    String identifier,
+    String password,
+  ) async {
+    if (await BiometricAuth.isEnabled()) return;
+    if (!await BiometricAuth.isDeviceSupported()) return;
+    if (!context.mounted) return;
+
+    final horizontal = context.read<AppModel>().directionHorizontal;
+    final enable = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: horizontal
+            ? AlertDialog(
+                backgroundColor: const Color(0x231830b8),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(21)),
+                ),
+                title: const Text(
+                  'Хурдан нэвтрэлт',
+                  style: TextStyle(
+                    fontFamily: 'Mulish',
+                    color: Color(0xfff2f4f7),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                content: const Text(
+                  'Дараа нь Face ID / хурууны хээгээр хурдан нэвтрэх үү? Бүртгэл энэ төхөөрөмжид найдвартай хадгалагдана.',
+                  style: TextStyle(
+                    fontFamily: 'Mulish',
+                    color: Color(0xffffffff),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w300,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                    child: const Text('Одоо биш',
+                        style: TextStyle(
+                            fontFamily: 'Mulish', color: Color(0xffbfc4d1))),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    child: const Text('Тийм',
+                        style: TextStyle(
+                            fontFamily: 'Mulish',
+                            color: Color(0xffffffff),
+                            fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              )
+            : MongolAlertDialog(
+                backgroundColor: const Color(0x231830b8),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(21)),
+                ),
+                content: const MongolText(
+                  'ᠳᠠᠷᠠᠭ ᠠ ᠨᠢ ᠲᠦᠷᢉᠡᠨ\nᠨᠡᠪᠲᠡᠷᠡᢈᠦ ᠦᠦ？',
+                  style: TextStyle(
+                    fontFamily: 'ClassicalMongolianDashitseden',
+                    color: Color(0xfff2f4f7),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  textAlign: MongolTextAlign.center,
+                ),
+                actions: [
+                  MongolTextButton(
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                    child: const MongolText('ᠦᢉᠡᠢ',
+                        style: TextStyle(
+                            fontFamily: 'ClassicalMongolianDashitseden',
+                            color: Color(0xffbfc4d1),
+                            fontSize: 18)),
+                  ),
+                  MongolTextButton(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    child: const MongolText('ᠲᠡᠶᠢᠮᠦ',
+                        style: TextStyle(
+                            fontFamily: 'ClassicalMongolianDashitseden',
+                            color: Color(0xffffffff),
+                            fontSize: 18)),
+                  ),
+                ],
+              ),
+      ),
+    );
+
+    if (enable == true) {
+      await BiometricAuth.enable(identifier, password);
+    }
   }
 
   InputDecoration getInputDecoration(
@@ -604,6 +722,151 @@ class LoginPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Log in with Face ID / fingerprint" affordance shown on the login screen only
+/// when the user has enabled biometric quick-login. Auto-prompts once when the
+/// screen opens, and can be re-tapped. On success it re-logs in with the stored
+/// credentials and pops back. Renders nothing when biometric login is off.
+class _BiometricLoginButton extends StatefulWidget {
+  const _BiometricLoginButton({this.onSuccess});
+
+  final VoidCallback? onSuccess;
+
+  @override
+  State<_BiometricLoginButton> createState() => _BiometricLoginButtonState();
+}
+
+class _BiometricLoginButtonState extends State<_BiometricLoginButton> {
+  bool _enabled = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    final on = await BiometricAuth.isEnabled();
+    if (!mounted) return;
+    setState(() => _enabled = on);
+    if (on) {
+      // Prompt automatically once the screen is up (e.g. after a session
+      // expired) so a returning user can unlock with a single tap.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _authenticate();
+      });
+    }
+  }
+
+  Future<void> _authenticate() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final ok = await BiometricAuth.authenticate();
+      if (!ok || !mounted) return;
+      final creds = await BiometricAuth.credentials();
+      if (creds == null || !mounted) return;
+
+      final res =
+          await context.read<_Model>().loginWithCredentials(creds.id, creds.pw);
+      if (!mounted) return;
+
+      if (res.statusCode == 200) {
+        widget.onSuccess?.call();
+        Navigator.of(context).pop();
+      } else {
+        // Stored credentials no longer work (password changed server-side) —
+        // turn biometric off and fall back to manual entry.
+        await BiometricAuth.disable();
+        if (!mounted) return;
+        setState(() => _enabled = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Хадгалсан нэвтрэлт хүчингүй болжээ. Нууц үгээ дахин оруулна уу.',
+              style: TextStyle(fontFamily: 'Mulish'),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_enabled) return const SizedBox.shrink();
+    final horizontal = context.select((AppModel v) => v.directionHorizontal);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: GestureDetector(
+        onTap: _busy ? null : _authenticate,
+        behavior: HitTestBehavior.opaque,
+        child: _busy
+            ? const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xffb98bff),
+                ),
+              )
+            : (horizontal ? _horizontalLabel() : _verticalLabel()),
+      ),
+    );
+  }
+
+  Widget _horizontalLabel() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const HeroIcon(
+          HeroIcons.fingerPrint,
+          color: Color(0xffb98bff),
+          size: 22,
+        ),
+        const SizedBox(width: 8),
+        const Text(
+          'Хадгалсан бүртгэлээр нэвтрэх',
+          style: TextStyle(
+            fontFamily: 'Mulish',
+            color: Color(0xffe9defb),
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _verticalLabel() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const HeroIcon(
+          HeroIcons.fingerPrint,
+          color: Color(0xffb98bff),
+          size: 22,
+        ),
+        const SizedBox(width: 8),
+        const MongolText(
+          'ᠨᠡᠪᠲᠡᠷᠡᢈᠦ',
+          style: TextStyle(
+            fontFamily: 'ClassicalMongolianDashitseden',
+            color: Color(0xffe9defb),
+            fontSize: 18,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
     );
   }
 }

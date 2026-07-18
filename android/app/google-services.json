@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "447594480644",
-    "project_id": "karaokemn-c4888",
-    "storage_bucket": "karaokemn-c4888.firebasestorage.app"
+    "project_number": "495563653339",
+    "project_id": "karaokemn-b4e42",
+    "storage_bucket": "karaokemn-b4e42.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:447594480644:android:ffbb9f3a791f13f59da151",
+        "mobilesdk_app_id": "1:495563653339:android:72d0600958d941e0540cfe",
         "android_client_info": {
           "package_name": "com.karaokemn.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyA_wc_qdQJF-t01e0RyLjFcvHlcqzBN3DI"
+          "current_key": "AIzaSyCfFeSHS7O_kt7_sVhV-rnFzLBB4lFwz6I"
         }
       ],
       "services": {

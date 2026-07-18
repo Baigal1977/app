@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gerkaraoke/app.dart';
+import 'package:gerkaraoke/helpers/push.dart';
 import 'package:gerkaraoke/runner.dart';
 
 void main() async {
@@ -16,6 +17,10 @@ void main() async {
 
   await initKaraoke();
   await MyApp.init();
+
+  // Non-blocking + self-guarding: if Firebase config isn't in place yet the app
+  // still starts normally and push stays off.
+  PushNotifications.init();
 
   runApp(const MyApp());
 }

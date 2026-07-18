@@ -10,6 +10,8 @@
   <!-- Android 13 (API 33) requires runtime opt-in to show notifications,
        including the persistent media notification audio_service posts. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <!-- Biometric (Face/fingerprint) unlock for saved-account login (local_auth). -->
+  <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
 
   <!-- Android 11+ package visibility: launchUrl can only resolve/open apps for
        schemes declared here. Covers the contact-page tel/mailto/web links and

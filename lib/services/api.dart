@@ -5,13 +5,22 @@ import 'package:http/http.dart' as http;
 import 'package:gerkaraoke/app.dart';
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/api/home.dart';
+import 'package:gerkaraoke/services/api/notifications.dart';
 import 'package:gerkaraoke/services/api/singers.dart';
 import 'package:gerkaraoke/services/api/songs.dart';
 import 'package:gerkaraoke/services/api/types.dart';
 import 'package:gerkaraoke/services/api/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayment {
+class ApiService
+    with
+        ApiHome,
+        ApiTypes,
+        ApiSingers,
+        ApiSongs,
+        ApiUser,
+        ApiPayment,
+        ApiNotifications {
   static String baseUrl = 'https://karaokemn-production.up.railway.app/api/v1';
 
   /// Active script mode. When 'traditional', GET requests get `script=traditional`

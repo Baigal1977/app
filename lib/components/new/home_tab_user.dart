@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gerkaraoke/components/script_mode_toggle.dart';
+import 'package:gerkaraoke/helpers/biometric.dart';
 import 'package:gerkaraoke/helpers/navigation.dart';
+import 'package:gerkaraoke/helpers/push.dart';
+import 'package:gerkaraoke/pages/notifications.dart';
 import 'package:gerkaraoke/helpers/services.dart';
 import 'package:gerkaraoke/helpers/ui.dart';
 import 'package:gerkaraoke/models/app.dart';
@@ -19,6 +22,7 @@ import 'package:gerkaraoke/pages/user/qa.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:mongol/mongol.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 class HomeTabUserView extends StatelessWidget {
@@ -280,6 +284,8 @@ class HomeTabUserView extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                _renderNotifButton(context),
+                const SizedBox(width: 12),
                 _renderLogoutButton(context),
               ],
             ),
@@ -351,6 +357,8 @@ class HomeTabUserView extends StatelessWidget {
               'Холбоо барих',
               () => push(context, const ContactPage()),
             ),
+            h24(),
+            const Center(child: _AppVersionLabel()),
           ],
         ),
       );
@@ -401,6 +409,8 @@ class HomeTabUserView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
+                    _renderNotifButton(context),
+                    const SizedBox(width: 12),
                     _renderLogoutButton(context),
                   ],
                 ),
@@ -442,6 +452,11 @@ class HomeTabUserView extends StatelessWidget {
                       () => push(context, const ContactPage()),
                     ),
                   ],
+                ),
+                h24(),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: _AppVersionLabel(),
                 ),
               ],
             ),
@@ -516,6 +531,58 @@ class HomeTabUserView extends StatelessWidget {
     );
   }
 
+  Widget _renderNotifButton(BuildContext context) {
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            borderRadius: BorderRadius.circular(16),
+            color: Colors.white.withOpacity(0.5),
+            child: InkWell(
+              onTap: () {
+                push(context, const NotificationsPage());
+              },
+              borderRadius: BorderRadius.circular(16),
+              child: const Center(child: HeroIcon(HeroIcons.bell, size: 20)),
+            ),
+          ),
+          Positioned(
+            right: -3,
+            top: -3,
+            child: ValueListenableBuilder<int>(
+              valueListenable: PushNotifications.unread,
+              builder: (context, count, _) {
+                if (count <= 0) return const SizedBox.shrink();
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  constraints:
+                      const BoxConstraints(minWidth: 16, minHeight: 16),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xffef4444),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.black, width: 1.5),
+                  ),
+                  child: Text(
+                    count > 9 ? '9+' : '$count',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _renderLogoutButton(BuildContext context) {
     return SizedBox(
       width: 40,
@@ -524,7 +591,12 @@ class HomeTabUserView extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         color: Colors.white.withOpacity(0.5),
         child: InkWell(
-          onTap: () => context.read<AppModel>().logout(),
+          onTap: () {
+            // Explicit sign-out forgets the saved account too (session-expiry
+            // logout, by contrast, keeps it so biometric re-login still works).
+            BiometricAuth.disable();
+            context.read<AppModel>().logout();
+          },
           borderRadius: BorderRadius.circular(16),
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -831,6 +903,42 @@ class _SubscriptionStatusCardState extends State<_SubscriptionStatusCard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [SvgPicture.asset('assets/icons/$icon')],
+      ),
+    );
+  }
+}
+
+/// Small muted build identifier at the bottom of the profile so testers can see
+/// exactly which build they're running (e.g. `v2.0.1 (109)`). Rendered as plain
+/// horizontal text in both scripts — it's a Latin/numeric string.
+class _AppVersionLabel extends StatefulWidget {
+  const _AppVersionLabel();
+
+  @override
+  State<_AppVersionLabel> createState() => _AppVersionLabelState();
+}
+
+class _AppVersionLabelState extends State<_AppVersionLabel> {
+  String _label = '';
+
+  @override
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((info) {
+      if (!mounted) return;
+      setState(() => _label = 'v${info.version} (${info.buildNumber})');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_label.isEmpty) return const SizedBox.shrink();
+    return Text(
+      _label,
+      style: GoogleFonts.mulish(
+        color: const Color(0x66f2f2f2),
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
       ),
     );
   }
