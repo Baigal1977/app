@@ -139,6 +139,12 @@ class DownloadsService {
     if (res.statusCode != 200) {
       throw Exception('Татаж чадсангүй (${res.statusCode})');
     }
+    // Guard against a "successful" but empty/garbage body (e.g. an expired
+    // signed URL that returns a 200 error page): saving it would look like a
+    // finished download yet fail silently when played offline.
+    if (res.bodyBytes.length < 1024) {
+      throw Exception('Татаж чадсангүй (дутуу файл)');
+    }
     final dir = await _dir();
     final mp3Name = '${song.id}.mp3';
     await File('${dir.path}/$mp3Name').writeAsBytes(res.bodyBytes);
