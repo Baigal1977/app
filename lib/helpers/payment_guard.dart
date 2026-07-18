@@ -41,6 +41,27 @@ bool canPlay(BuildContext context) {
   return dt.isAfter(DateTime.now());
 }
 
+/// The subscription expiry for the ACTIVE script mode, parsed, or null when the
+/// user has never subscribed in this mode (or isn't logged in). Read directly
+/// off the cached `me`, so it also resolves offline.
+DateTime? subscriptionValidUntil(AppModel app) {
+  final user = app.me;
+  if (user == null) return null;
+  final raw = user[validUntilKey(app)];
+  if (raw == null) return null;
+  final s = raw.toString();
+  if (s.isEmpty) return null;
+  return DateTime.tryParse(s);
+}
+
+/// True when the current user's subscription for the ACTIVE script mode is
+/// still in its window. The read-only counterpart of [canPlay] that takes the
+/// model directly (no BuildContext), for status displays.
+bool subscriptionActive(AppModel app) {
+  final until = subscriptionValidUntil(app);
+  return until != null && until.isAfter(DateTime.now());
+}
+
 /// Entry-time gate: any logged-in user can start a song and listen for ~30
 /// seconds (handled mid-playback in karaoke.dart). Logged-out users get
 /// redirected to login so we have a `me` to read `valid_until` from later.
