@@ -450,6 +450,20 @@ class PlanPage extends StatelessWidget {
           }
 
           final items = (data.data as List<Map<String, dynamic>>);
+          if (items.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.only(left: 32),
+              child: Text(
+                'Төлбөрийн түүх алга байна.',
+                style: TextStyle(
+                  fontFamily: 'Mulish',
+                  color: Color(0x99f2f2f2),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            );
+          }
 
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -976,6 +990,22 @@ class PlanPage extends StatelessWidget {
 
           final children = <Widget>[];
           final items = (data.data as List<Map<String, dynamic>>);
+          if (items.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.only(top: 48),
+              child: Center(
+                child: Text(
+                  'Төлбөрийн түүх алга байна.',
+                  style: TextStyle(
+                    fontFamily: 'Mulish',
+                    color: Color(0x99f2f2f2),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            );
+          }
           for (var value in items) {
             children.addAll([
               Row(

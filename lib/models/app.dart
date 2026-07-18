@@ -51,6 +51,11 @@ class AppModel extends ChangeNotifier {
   String? _token;
   Map? _me;
 
+  /// Set once an authenticated request returned 401 (token expired). Blocks the
+  /// optimistic cached-user restore below from racing back in and resurrecting
+  /// the dead session after we've torn it down.
+  bool _sessionKilled = false;
+
   static RouteObserver<ModalRoute> routeObserver = RouteObserver<ModalRoute>();
 
   String? get token => _token;
@@ -143,7 +148,21 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A saved token came back 401 → it's expired/invalid. Drop the session so the
+  /// UI returns to the logged-out state and the user can sign in again; their
+  /// data (favorites, payment history, entitlement) then loads with a fresh
+  /// token. No-op if already signed out. Offline failures are SocketExceptions,
+  /// not 401s, so this never fires from a dropped connection.
+  void _onUnauthorized() {
+    _sessionKilled = true;
+    if (_token == null && _me == null) return;
+    logout();
+  }
+
   AppModel() {
+    // Wire session-expiry BEFORE any authenticated request fires below.
+    ApiService.onUnauthorized = _onUnauthorized;
+
     SharedPreferences.getInstance().then((value) {
       final queueStr = value.getString('queue');
       if (queueStr != null) {
@@ -170,6 +189,9 @@ class AppModel extends ChangeNotifier {
         ApiService.user.then((cachedUser) {
           if (cachedUser == null) return;
           if (_me != null) return;
+          // The network me() below may have already 401'd and torn the session
+          // down — don't restore a dead account over it.
+          if (_sessionKilled) return;
           _token = tokenValue;
           _me = cachedUser;
           notifyListeners();

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:http/http.dart';
+
 import 'package:gerkaraoke/helpers/log.dart';
 import 'package:gerkaraoke/services/api.dart';
 
@@ -7,7 +9,7 @@ mixin ApiPayment {
   Future<List<Map<String, dynamic>>> plans() {
     return ApiService.get('/plans').then((response) {
       info(response.body);
-      return (jsonDecode(response.body) as List).cast<Map<String, dynamic>>();
+      return _asList(response);
     }).catchError((err) {
       trackError(err);
       return <Map<String, dynamic>>[];
@@ -18,12 +20,24 @@ mixin ApiPayment {
     return ApiService.token.then((token) {
       return ApiService.get('/orders', token: token).then((response) {
         info(response.body);
-        return (jsonDecode(response.body) as List).cast<Map<String, dynamic>>();
+        return _asList(response);
       }).catchError((err) {
         trackError(err);
         return <Map<String, dynamic>>[];
       });
     });
+  }
+
+  /// Parse a list endpoint defensively. A non-200 (e.g. a 401 whose body is the
+  /// error object `{"message":"Unauthorized",...}`) or any non-list payload
+  /// yields an empty list instead of throwing `_Map is not a subtype of List`.
+  /// The 401 itself is surfaced to the session-expiry handler inside
+  /// ApiService.get, so callers just see "no rows".
+  List<Map<String, dynamic>> _asList(Response response) {
+    if (response.statusCode != 200) return <Map<String, dynamic>>[];
+    final decoded = jsonDecode(response.body);
+    if (decoded is! List) return <Map<String, dynamic>>[];
+    return decoded.cast<Map<String, dynamic>>();
   }
 
   Future<Map<String, dynamic>?> createOrder(int planId, {String? promo}) {

@@ -20,6 +20,17 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayme
   /// Toggled from AppModel.direction setter.
   static String? script;
 
+  /// Invoked when an AUTHENTICATED request (one that carried a token) comes back
+  /// 401 — the saved token is expired/invalid. AppModel wires this to drop the
+  /// session so the UI returns to the logged-out state and the user can sign in
+  /// again. Offline failures are SocketExceptions, not 401s, so this never fires
+  /// just because the network is down.
+  static void Function()? onUnauthorized;
+
+  static void _checkAuth(String? token, int statusCode) {
+    if (token != null && statusCode == 401) onUnauthorized?.call();
+  }
+
   ApiService() {
     if (MyApp.debug) {
       // baseUrl = 'http://10.0.2.2:3001/api/v1'; // Android emulator → host
@@ -69,7 +80,10 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayme
     return http.get(
       Uri.parse('${ApiService.baseUrl}$finalUrl'),
       headers: defaultHeaders,
-    );
+    ).then((res) {
+      _checkAuth(token, res.statusCode);
+      return res;
+    });
   }
 
   static Future<http.Response> post(String url, {Map? body, String? token}) {
@@ -101,6 +115,9 @@ class ApiService with ApiHome, ApiTypes, ApiSingers, ApiSongs, ApiUser, ApiPayme
       // object — `jsonEncode(null)` produces the string "null", which the
       // server's strict JSON body-parser rejects with 400.
       body: jsonEncode(body ?? {}),
-    );
+    ).then((res) {
+      _checkAuth(token, res.statusCode);
+      return res;
+    });
   }
 }
